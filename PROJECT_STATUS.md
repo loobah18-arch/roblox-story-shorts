@@ -46,9 +46,20 @@
   - Duration was 34.988s for a 30s preview target (voice retiming produced a longer story than target).
 - Earlier runs 48242231583 and 48242717689 failed before producing a video; both failures were fixed and pushed (`81d1e1f`, `3cc07dc`).
 
+### Phase A quality audit (2026-12-09)
+
+- Full audit written to [`docs/AUDIT_PHASE_A.md`](docs/AUDIT_PHASE_A.md).
+- Baseline measurements: 133 narration words, 5 scenes, 8 camera shots, 69 captions,
+  ~236 wpm preview delivery, 34.988s output for a 30s target.
+- Measured caption readability risk: 32/69 captions under 0.35s, median 28.4 chars/s.
+- Measured audio: -14.8 LUFS integrated, -1.4 dBFS true peak, only 3.0 LU loudness range.
+- Ranked gaps: story-to-visual mismatch, thin narrative engine, limited acting vocabulary,
+  template-driven cinematography, and permissive finish/QC.
+
 ### Not yet verified
 
 - **Final 50-60s production render** at 720x1280/24fps. The preview render is verified; the final run has not been executed yet.
+- The Phase A findings have not yet been fixed; Phases B–J are the implementation plan.
 
 ### Known limitations / risks
 
