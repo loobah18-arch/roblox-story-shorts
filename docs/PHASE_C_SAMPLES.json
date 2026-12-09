@@ -1,0 +1,4100 @@
+{
+  "samples": [
+    {
+      "label": "In This World",
+      "notes": "template=future_shadow archetype=in_this_world reason=explicit_archetype",
+      "archetype": "in_this_world",
+      "title": "In This World, Your Shadow Shows Your Future",
+      "seed": 101,
+      "target_duration": 60.0,
+      "storyboard_schema_version": "1.0",
+      "generator": "storyboard-hints",
+      "attempts": 1,
+      "coordinate_system": {
+        "units": "stage-metres",
+        "x": [
+          -6.0,
+          6.0
+        ],
+        "y": [
+          -3.5,
+          3.5
+        ],
+        "facing": "degrees, 0=toward audience, 90=stage right, 180=upstage, 270=stage left",
+        "layers": {
+          "foreground": "y >= 1.0",
+          "midground": "-1.0 < y < 1.0",
+          "background": "y <= -1.0"
+        }
+      },
+      "protagonist": "finn",
+      "twist_reveal_scene": 3,
+      "scenes": [
+        {
+          "index": 0,
+          "beat": "hook",
+          "environment": "square_shadow",
+          "objective": {
+            "audience_understanding": "Finn's shadow shows no future while other shadows show theirs.",
+            "focus": "Finn's shadow and the change it causes",
+            "change": "His identity becomes a problem.",
+            "narrative_event_scene": 0,
+            "why_scene_exists": "Finn tries to change his shadow.",
+            "relation_previous": "Opening image: establish the world, protagonist and problem.",
+            "relation_next": "Sets up scene 1 ('No Future'): Sports, games, and being loud all fail; Finn hides at home.",
+            "visual_objective": "Show Finn's shadow shows no future while other shadows show theirs through a visible action, not narration alone",
+            "emotional_effect": "sad"
+          },
+          "blocking": [
+            {
+              "character": "finn",
+              "start": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "end": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "facing": 0.0,
+              "orientation": "front",
+              "layer": "midground",
+              "attention_target": "finn_shadow",
+              "emotion_end": "sad"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s0_0",
+              "actor": "finn",
+              "action": "stand",
+              "target_character": null,
+              "target_prop": null,
+              "start": 0.3,
+              "end": 2.0,
+              "start_state": "before The Empty Shadow",
+              "end_state": "His identity becomes a problem.",
+              "purpose": "Finn's shadow shows no future while other shadows show theirs.",
+              "expected_result": "His identity becomes a problem."
+            }
+          ],
+          "visible_props": [
+            "finn_shadow",
+            "crown"
+          ],
+          "environment_events": [],
+          "camera": [
+            {
+              "id": "cam_s0_0",
+              "shot_purpose": "Finn's shadow shows no future while other shadows show theirs.",
+              "main_subject": "prop:finn_shadow",
+              "reveal": "His identity becomes a problem.",
+              "framing": "insert",
+              "required_details": [
+                "Finn's shadow shows no future while other shadows show theirs.",
+                "Finn's shadow must be visibly present",
+                "Clue: The shadow copies Finn with no costume or trophy.",
+                "Finn's shadow copies him exactly while other kids' shadows wear crowns and trophies."
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "finn_shadow"
+            }
+          ],
+          "visual_summary": "Finn stands. Camera: insert on prop:finn_shadow"
+        },
+        {
+          "index": 1,
+          "beat": "context",
+          "environment": "square_shadow",
+          "objective": {
+            "audience_understanding": "Sports, games, and being loud all fail; Finn hides at home.",
+            "focus": "Finn's shadow and the change it causes",
+            "change": "He isolates himself.",
+            "narrative_event_scene": 1,
+            "why_scene_exists": "Finn gives up.",
+            "relation_previous": "Follows scene 0 ('The Empty Shadow'): His identity becomes a problem.",
+            "relation_next": "Sets up scene 2 ('The Roof'): Sage gets stuck on the roof; every shadow points away, but Finn's climbs.",
+            "visual_objective": "Show Sports, games, and being loud all fail; Finn hides at home through a visible action, not narration alone",
+            "emotional_effect": "sad"
+          },
+          "blocking": [
+            {
+              "character": "finn",
+              "start": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "end": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "facing": 69.4,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "finn_shadow",
+              "emotion_end": "shocked"
+            },
+            {
+              "character": "sage",
+              "start": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "end": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "facing": 261.5,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "finn",
+              "emotion_end": "sad"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s1_0",
+              "actor": "finn",
+              "action": "look",
+              "target_character": null,
+              "target_prop": null,
+              "start": 0.6,
+              "end": 4.0,
+              "start_state": "before No Future",
+              "end_state": "He isolates himself.",
+              "purpose": "Sports, games, and being loud all fail; Finn hides at home.",
+              "expected_result": "He isolates himself."
+            },
+            {
+              "id": "act_s1_1",
+              "actor": "sage",
+              "action": "react",
+              "target_character": null,
+              "target_prop": "finn_shadow",
+              "start": 5.0,
+              "end": 7.4,
+              "start_state": "before No Future",
+              "end_state": "He isolates himself.",
+              "purpose": "Show Sage reacting to Finn",
+              "expected_result": "He isolates himself."
+            }
+          ],
+          "visible_props": [
+            "finn_shadow"
+          ],
+          "environment_events": [],
+          "camera": [
+            {
+              "id": "cam_s1_0",
+              "shot_purpose": "Sports, games, and being loud all fail; Finn hides at home.",
+              "main_subject": "prop:finn_shadow",
+              "reveal": "He isolates himself.",
+              "framing": "insert",
+              "required_details": [
+                "Sports, games, and being loud all fail; Finn hides at home.",
+                "Finn's shadow must be visibly present",
+                "Clue: Sage says his shadow is just late.",
+                "Sage glances at Finn's flat shadow and says it is just late."
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "finn_shadow"
+            }
+          ],
+          "visual_summary": "Finn looks. Camera: insert on prop:finn_shadow"
+        },
+        {
+          "index": 2,
+          "beat": "escalation",
+          "environment": "house_shadow",
+          "objective": {
+            "audience_understanding": "Sage gets stuck on the roof; every shadow points away, but Finn's climbs.",
+            "focus": "Finn's shadow and the change it causes",
+            "change": "He acts without a promised future.",
+            "narrative_event_scene": 2,
+            "why_scene_exists": "Finn follows his shadow.",
+            "relation_previous": "Follows scene 1 ('No Future'): He isolates himself.",
+            "relation_next": "Sets up scene 3 ('The Dare'): Finn pulls Sage through the window and his shadow smiles.",
+            "visual_objective": "Show Sage gets stuck on the roof; every shadow points away, but Finn's climbs through a visible action, not narration alone",
+            "emotional_effect": "shocked"
+          },
+          "blocking": [
+            {
+              "character": "finn",
+              "start": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "end": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "facing": 69.4,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "finn_shadow",
+              "emotion_end": "happy"
+            },
+            {
+              "character": "sage",
+              "start": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "end": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "facing": 261.5,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "finn",
+              "emotion_end": "shocked"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s2_0",
+              "actor": "finn",
+              "action": "reach",
+              "target_character": null,
+              "target_prop": "finn_shadow",
+              "start": 1.2,
+              "end": 8.0,
+              "start_state": "before The Roof",
+              "end_state": "He acts without a promised future.",
+              "purpose": "Sage gets stuck on the roof; every shadow points away, but Finn's climbs.",
+              "expected_result": "He acts without a promised future."
+            },
+            {
+              "id": "act_s2_1",
+              "actor": "sage",
+              "action": "react",
+              "target_character": null,
+              "target_prop": "finn_shadow",
+              "start": 10.0,
+              "end": 14.8,
+              "start_state": "before The Roof",
+              "end_state": "He acts without a promised future.",
+              "purpose": "Show Sage reacting to Finn",
+              "expected_result": "He acts without a promised future."
+            }
+          ],
+          "visible_props": [
+            "finn_shadow",
+            "roof_edge",
+            "window"
+          ],
+          "environment_events": [
+            "ev_shadow_climb"
+          ],
+          "camera": [
+            {
+              "id": "cam_s2_0",
+              "shot_purpose": "Sage gets stuck on the roof; every shadow points away, but Finn's climbs.",
+              "main_subject": "prop:finn_shadow",
+              "reveal": "He acts without a promised future.",
+              "framing": "insert",
+              "required_details": [
+                "Sage gets stuck on the roof; every shadow points away, but Finn's climbs.",
+                "Finn's shadow must be visibly present",
+                "Clue: When Sage is trapped, his shadow climbs the wall first.",
+                "When Sage is trapped, Finn's shadow reaches the wall first and climbs."
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "finn_shadow"
+            }
+          ],
+          "visual_summary": "Finn reaches for Finn's shadow. Finn's shadow peels off the ground and climbs the wall ahead of him.. Camera: insert on prop:finn_shadow"
+        },
+        {
+          "index": 3,
+          "beat": "climax",
+          "environment": "house_shadow",
+          "objective": {
+            "audience_understanding": "Finn pulls Sage through the window and his shadow smiles.",
+            "focus": "Finn's shadow and the change it causes",
+            "change": "His shadow shows a future.",
+            "narrative_event_scene": 3,
+            "why_scene_exists": "Finn saves his sister.",
+            "relation_previous": "Follows scene 2 ('The Roof'): He acts without a promised future.",
+            "relation_next": "Sets up scene 4 ('Still Moving'): The shadow now moves ahead of Finn.",
+            "visual_objective": "Show Finn pulls Sage through the window and his shadow smiles through a visible action, not narration alone",
+            "emotional_effect": "happy"
+          },
+          "blocking": [
+            {
+              "character": "finn",
+              "start": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "end": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "facing": 69.4,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "finn_shadow",
+              "emotion_end": "happy"
+            },
+            {
+              "character": "sage",
+              "start": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "end": {
+                "x": -1.65,
+                "y": -0.45
+              },
+              "facing": 278.0,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "finn",
+              "emotion_end": "happy"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s3_0",
+              "actor": "finn",
+              "action": "pull",
+              "target_character": null,
+              "target_prop": "finn_shadow",
+              "start": 0.9,
+              "end": 6.0,
+              "start_state": "before The Dare",
+              "end_state": "His shadow shows a future.",
+              "purpose": "Finn pulls Sage through the window and his shadow smiles.",
+              "expected_result": "His shadow shows a future."
+            },
+            {
+              "id": "act_s3_1",
+              "actor": "sage",
+              "action": "react",
+              "target_character": null,
+              "target_prop": "finn_shadow",
+              "start": 7.5,
+              "end": 11.1,
+              "start_state": "before The Dare",
+              "end_state": "His shadow shows a future.",
+              "purpose": "Show Sage reacting to Finn",
+              "expected_result": "His shadow shows a future."
+            }
+          ],
+          "visible_props": [
+            "finn_shadow",
+            "roof_edge",
+            "window"
+          ],
+          "environment_events": [
+            "ev_shadow_smile"
+          ],
+          "camera": [
+            {
+              "id": "cam_s3_0",
+              "shot_purpose": "Reveal the twist: The shadow was not empty because Finn had no future. It was waiting for the moment he chose courage.",
+              "main_subject": "prop:finn_shadow",
+              "reveal": "The shadow was not empty because Finn had no future. It was waiting for the moment he chose courage.",
+              "framing": "insert",
+              "required_details": [
+                "Finn pulls Sage through the window and his shadow smiles.",
+                "Finn's shadow must be visibly present"
+              ],
+              "needs_reveal": true,
+              "focus": "prop",
+              "focus_id": "finn_shadow"
+            }
+          ],
+          "visual_summary": "Finn pulls Finn's shadow. The shadow turns its head and smiles at Finn.. Camera: insert on prop:finn_shadow. Reveal: The shadow was not empty because Finn had no future. It was waiting for the moment he chose courage."
+        },
+        {
+          "index": 4,
+          "beat": "ending",
+          "environment": "square_shadow",
+          "objective": {
+            "audience_understanding": "The shadow now moves ahead of Finn.",
+            "focus": "Finn's shadow and the change it causes",
+            "change": "He accepts uncertainty.",
+            "narrative_event_scene": 4,
+            "why_scene_exists": "Finn keeps moving.",
+            "relation_previous": "Follows scene 3 ('The Dare'): His shadow shows a future.",
+            "relation_next": "Closing image: resolve the conflict and show the new normal.",
+            "visual_objective": "Show The shadow now moves ahead of Finn through a visible action, not narration alone",
+            "emotional_effect": "happy"
+          },
+          "blocking": [
+            {
+              "character": "finn",
+              "start": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "end": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "facing": 69.4,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "finn_shadow",
+              "emotion_end": "happy"
+            },
+            {
+              "character": "sage",
+              "start": {
+                "x": -1.65,
+                "y": -0.45
+              },
+              "end": {
+                "x": -1.65,
+                "y": -0.45
+              },
+              "facing": 278.0,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "finn",
+              "emotion_end": "happy"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s4_0",
+              "actor": "finn",
+              "action": "look",
+              "target_character": null,
+              "target_prop": null,
+              "start": 0.6,
+              "end": 4.0,
+              "start_state": "before Still Moving",
+              "end_state": "He accepts uncertainty.",
+              "purpose": "The shadow now moves ahead of Finn.",
+              "expected_result": "He accepts uncertainty."
+            },
+            {
+              "id": "act_s4_1",
+              "actor": "sage",
+              "action": "react",
+              "target_character": null,
+              "target_prop": "finn_shadow",
+              "start": 5.0,
+              "end": 7.4,
+              "start_state": "before Still Moving",
+              "end_state": "He accepts uncertainty.",
+              "purpose": "Show Sage reacting to Finn",
+              "expected_result": "He accepts uncertainty."
+            }
+          ],
+          "visible_props": [
+            "finn_shadow"
+          ],
+          "environment_events": [],
+          "camera": [
+            {
+              "id": "cam_s4_0",
+              "shot_purpose": "The shadow now moves ahead of Finn.",
+              "main_subject": "environment:square_shadow",
+              "reveal": "He accepts uncertainty.",
+              "framing": "wide",
+              "required_details": [
+                "The shadow now moves ahead of Finn.",
+                "Finn's shadow must be visibly present"
+              ],
+              "needs_reveal": false,
+              "focus": "environment",
+              "focus_id": "square_shadow"
+            },
+            {
+              "id": "cam_s4_1",
+              "shot_purpose": "Insert on Finn's shadow to anchor the story object",
+              "main_subject": "prop:finn_shadow",
+              "reveal": "He accepts uncertainty.",
+              "framing": "insert",
+              "required_details": [
+                "Finn's shadow in clear view",
+                "Still Moving"
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "finn_shadow"
+            }
+          ],
+          "visual_summary": "Finn looks. Camera: wide on environment:square_shadow"
+        }
+      ],
+      "props": [
+        {
+          "id": "finn_shadow",
+          "name": "Finn's shadow",
+          "importance": "critical",
+          "first_appearance": 0,
+          "holder": "finn",
+          "twist_related": true,
+          "appearances": [
+            {
+              "scene": 0,
+              "holder": "finn",
+              "position": {
+                "x": -1.65,
+                "y": -0.45
+              },
+              "state": "copies Finn exactly",
+              "transition": "Taken up by finn."
+            },
+            {
+              "scene": 1,
+              "holder": "finn",
+              "position": {
+                "x": -1.65,
+                "y": -0.45
+              },
+              "state": "still empty",
+              "transition": ""
+            },
+            {
+              "scene": 2,
+              "holder": "finn",
+              "position": {
+                "x": -1.65,
+                "y": -0.45
+              },
+              "state": "climbs ahead of Finn",
+              "transition": ""
+            },
+            {
+              "scene": 3,
+              "holder": "finn",
+              "position": {
+                "x": -1.65,
+                "y": -0.45
+              },
+              "state": "smiles",
+              "transition": ""
+            },
+            {
+              "scene": 4,
+              "holder": "finn",
+              "position": {
+                "x": -1.65,
+                "y": -0.45
+              },
+              "state": "moves before Finn does",
+              "transition": ""
+            }
+          ],
+          "state_changes": [
+            {
+              "scene": 1,
+              "state": "still empty",
+              "note": "Changed from copies Finn exactly to still empty."
+            },
+            {
+              "scene": 2,
+              "state": "climbs ahead of Finn",
+              "note": "Changed from still empty to climbs ahead of Finn."
+            },
+            {
+              "scene": 3,
+              "state": "smiles",
+              "note": "Changed from climbs ahead of Finn to smiles."
+            },
+            {
+              "scene": 4,
+              "state": "moves before Finn does",
+              "note": "Changed from smiles to moves before Finn does."
+            }
+          ]
+        },
+        {
+          "id": "roof_edge",
+          "name": "Roof edge",
+          "importance": "critical",
+          "first_appearance": 2,
+          "holder": null,
+          "twist_related": false,
+          "appearances": [
+            {
+              "scene": 2,
+              "holder": null,
+              "position": {
+                "x": -0.4,
+                "y": 0.2
+              },
+              "state": "Sage stranded",
+              "transition": ""
+            },
+            {
+              "scene": 3,
+              "holder": null,
+              "position": {
+                "x": 0.4,
+                "y": 0.5
+              },
+              "state": "Sage pulled clear",
+              "transition": ""
+            }
+          ],
+          "state_changes": [
+            {
+              "scene": 3,
+              "state": "Sage pulled clear",
+              "note": "Changed from Sage stranded to Sage pulled clear."
+            }
+          ]
+        },
+        {
+          "id": "window",
+          "name": "Upstairs window",
+          "importance": "supporting",
+          "first_appearance": 2,
+          "holder": null,
+          "twist_related": false,
+          "appearances": [
+            {
+              "scene": 2,
+              "holder": null,
+              "position": {
+                "x": -0.4,
+                "y": 0.2
+              },
+              "state": "too far below the roof",
+              "transition": ""
+            },
+            {
+              "scene": 3,
+              "holder": null,
+              "position": {
+                "x": 0.4,
+                "y": 0.5
+              },
+              "state": "open with both siblings inside",
+              "transition": ""
+            }
+          ],
+          "state_changes": [
+            {
+              "scene": 3,
+              "state": "open with both siblings inside",
+              "note": "Changed from too far below the roof to open with both siblings inside."
+            }
+          ]
+        },
+        {
+          "id": "crown",
+          "name": "The rich kid's shadow crown",
+          "importance": "background",
+          "first_appearance": 0,
+          "holder": null,
+          "twist_related": false,
+          "appearances": [
+            {
+              "scene": 0,
+              "holder": null,
+              "position": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "state": "worn by another kid's shadow",
+              "transition": ""
+            }
+          ],
+          "state_changes": []
+        }
+      ],
+      "environment_events": [
+        {
+          "id": "ev_shadow_climb",
+          "type": "environment_transform",
+          "trigger": "Sage gets stuck on the roof",
+          "scene": 2,
+          "affected": "house_shadow",
+          "visual_change": "Finn's shadow peels off the ground and climbs the wall ahead of him.",
+          "narrative_consequence": "Finn follows a future he has not earned yet.",
+          "persists": true,
+          "state_after": "shadow_climbing"
+        },
+        {
+          "id": "ev_shadow_smile",
+          "type": "environment_transform",
+          "trigger": "Finn pulls Sage through the window",
+          "scene": 3,
+          "affected": "house_shadow",
+          "visual_change": "The shadow turns its head and smiles at Finn.",
+          "narrative_consequence": "The future responds to his choice.",
+          "persists": true,
+          "state_after": "shadow_smiling"
+        }
+      ],
+      "twist_clues": [
+        {
+          "clue": "The shadow copies Finn with no costume or trophy.",
+          "planted_scene": 0,
+          "visual": "Finn's shadow copies him exactly while other kids' shadows wear crowns and trophies.",
+          "payoff_scene": 3,
+          "evidence": [
+            "prop:finn_shadow",
+            "action:act_s0_0",
+            "camera:cam_s0_0"
+          ]
+        },
+        {
+          "clue": "Sage says his shadow is just late.",
+          "planted_scene": 1,
+          "visual": "Sage glances at Finn's flat shadow and says it is just late.",
+          "payoff_scene": 3,
+          "evidence": [
+            "prop:finn_shadow",
+            "action:act_s1_0",
+            "camera:cam_s1_0"
+          ]
+        },
+        {
+          "clue": "When Sage is trapped, his shadow climbs the wall first.",
+          "planted_scene": 2,
+          "visual": "When Sage is trapped, Finn's shadow reaches the wall first and climbs.",
+          "payoff_scene": 3,
+          "evidence": [
+            "prop:finn_shadow",
+            "action:act_s2_0",
+            "camera:cam_s2_0"
+          ]
+        }
+      ],
+      "validation": {
+        "passed": true,
+        "checks": {
+          "story_contract": true,
+          "scene_mapping": true,
+          "scene_order": true,
+          "scene_objectives": true,
+          "empty_scenes": true,
+          "blocking_presence": true,
+          "blocking_references": true,
+          "protagonist_presence": true,
+          "blocking_bounds": true,
+          "blocking_continuity": true,
+          "action_agency": true,
+          "action_references": true,
+          "action_timing": true,
+          "generic_repetition": true,
+          "action_targets": true,
+          "narrative_event_coverage": true,
+          "prop_continuity": true,
+          "prop_ownership": true,
+          "environment_events": true,
+          "environment_contradictions": true,
+          "camera_intent": true,
+          "reveal_framing": true,
+          "twist_coverage": true,
+          "climax_continuity": true,
+          "scene_transitions": true
+        },
+        "issues": [],
+        "warnings": []
+      }
+    },
+    {
+      "label": "In This Town",
+      "notes": "template=laughing_law archetype=in_this_town reason=explicit_archetype",
+      "archetype": "in_this_town",
+      "title": "The Town Where Laughing Is the Law",
+      "seed": 102,
+      "target_duration": 60.0,
+      "storyboard_schema_version": "1.0",
+      "generator": "storyboard-hints",
+      "attempts": 1,
+      "coordinate_system": {
+        "units": "stage-metres",
+        "x": [
+          -6.0,
+          6.0
+        ],
+        "y": [
+          -3.5,
+          3.5
+        ],
+        "facing": "degrees, 0=toward audience, 90=stage right, 180=upstage, 270=stage left",
+        "layers": {
+          "foreground": "y >= 1.0",
+          "midground": "-1.0 < y < 1.0",
+          "background": "y <= -1.0"
+        }
+      },
+      "protagonist": "milo",
+      "twist_reveal_scene": 4,
+      "scenes": [
+        {
+          "index": 0,
+          "beat": "hook",
+          "environment": "town_evening",
+          "objective": {
+            "audience_understanding": "Milo explains the laughing law and his mom's silence.",
+            "focus": "Neighbour streetlamp and the change it causes",
+            "change": "A town legend becomes a family emergency.",
+            "narrative_event_scene": 0,
+            "why_scene_exists": "Milo decides the law is hurting his mom.",
+            "relation_previous": "Opening image: establish the world, protagonist and problem.",
+            "relation_next": "Sets up scene 1 ('Fake Laughs'): The street practises fake laughs while Mom hides.",
+            "visual_objective": "Show Milo explains the laughing law and his mom's silence through a visible action, not narration alone",
+            "emotional_effect": "shocked"
+          },
+          "blocking": [
+            {
+              "character": "milo",
+              "start": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "end": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "facing": 208.1,
+              "orientation": "back",
+              "layer": "midground",
+              "attention_target": "streetlamp",
+              "emotion_end": "sad"
+            },
+            {
+              "character": "mom",
+              "start": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "end": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "facing": 273.5,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "milo",
+              "emotion_end": "shocked"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s0_0",
+              "actor": "milo",
+              "action": "react",
+              "target_character": null,
+              "target_prop": null,
+              "start": 0.3,
+              "end": 2.0,
+              "start_state": "before The Rule",
+              "end_state": "A town legend becomes a family emergency.",
+              "purpose": "Milo explains the laughing law and his mom's silence.",
+              "expected_result": "A town legend becomes a family emergency."
+            },
+            {
+              "id": "act_s0_1",
+              "actor": "mom",
+              "action": "react",
+              "target_character": null,
+              "target_prop": "streetlamp",
+              "start": 2.5,
+              "end": 3.7,
+              "start_state": "before The Rule",
+              "end_state": "A town legend becomes a family emergency.",
+              "purpose": "Show Milo's Mom reacting to Milo",
+              "expected_result": "A town legend becomes a family emergency."
+            }
+          ],
+          "visible_props": [
+            "streetlamp"
+          ],
+          "environment_events": [],
+          "camera": [
+            {
+              "id": "cam_s0_0",
+              "shot_purpose": "Milo explains the laughing law and his mom's silence.",
+              "main_subject": "prop:streetlamp",
+              "reveal": "A town legend becomes a family emergency.",
+              "framing": "insert",
+              "required_details": [
+                "Milo explains the laughing law and his mom's silence.",
+                "Neighbour streetlamp must be visibly present",
+                "Clue: Milo says his mom has not laughed in three months.",
+                "Mom stands apart in the doorway, face flat, while the street laughs around her."
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "streetlamp"
+            }
+          ],
+          "visual_summary": "Milo reacts. Camera: insert on prop:streetlamp"
+        },
+        {
+          "index": 1,
+          "beat": "context",
+          "environment": "town_evening",
+          "objective": {
+            "audience_understanding": "The street practises fake laughs while Mom hides.",
+            "focus": "Mayor's box and the change it causes",
+            "change": "He doubts the rule.",
+            "narrative_event_scene": 1,
+            "why_scene_exists": "Milo refuses to accept fake laughter as the answer.",
+            "relation_previous": "Follows scene 0 ('The Rule'): A town legend becomes a family emergency.",
+            "relation_next": "Sets up scene 2 ('The Night I Refused'): Milo refuses; a neighbour becomes a lamp and the mayor threatens them.",
+            "visual_objective": "Show The street practises fake laughs while Mom hides through a visible action, not narration alone",
+            "emotional_effect": "sad"
+          },
+          "blocking": [
+            {
+              "character": "milo",
+              "start": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "end": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "facing": 138.4,
+              "orientation": "back",
+              "layer": "midground",
+              "attention_target": "mayor_box",
+              "emotion_end": "shocked"
+            },
+            {
+              "character": "mom",
+              "start": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "end": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "facing": 273.5,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "milo",
+              "emotion_end": "sad"
+            },
+            {
+              "character": "mayor",
+              "start": {
+                "x": 0.15,
+                "y": -0.9
+              },
+              "end": {
+                "x": 0.15,
+                "y": -0.9
+              },
+              "facing": 305.5,
+              "orientation": "three_quarter",
+              "layer": "midground",
+              "attention_target": "milo",
+              "emotion_end": "sad"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s1_0",
+              "actor": "milo",
+              "action": "look",
+              "target_character": null,
+              "target_prop": null,
+              "start": 0.6,
+              "end": 4.0,
+              "start_state": "before Fake Laughs",
+              "end_state": "He doubts the rule.",
+              "purpose": "The street practises fake laughs while Mom hides.",
+              "expected_result": "He doubts the rule."
+            },
+            {
+              "id": "act_s1_1",
+              "actor": "mom",
+              "action": "react",
+              "target_character": null,
+              "target_prop": "mayor_box",
+              "start": 5.0,
+              "end": 7.4,
+              "start_state": "before Fake Laughs",
+              "end_state": "He doubts the rule.",
+              "purpose": "Show Milo's Mom reacting to Milo",
+              "expected_result": "He doubts the rule."
+            }
+          ],
+          "visible_props": [
+            "mayor_box",
+            "curtains"
+          ],
+          "environment_events": [],
+          "camera": [
+            {
+              "id": "cam_s1_0",
+              "shot_purpose": "The street practises fake laughs while Mom hides.",
+              "main_subject": "prop:mayor_box",
+              "reveal": "He doubts the rule.",
+              "framing": "insert",
+              "required_details": [
+                "The street practises fake laughs while Mom hides.",
+                "Mayor's box must be visibly present",
+                "Clue: Mom sits alone in the dark with the curtains closed while the street practises fake laughs.",
+                "Mom sits alone behind closed curtains as the street practises its fake laugh outside."
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "mayor_box"
+            }
+          ],
+          "visual_summary": "Milo looks. Camera: insert on prop:mayor_box"
+        },
+        {
+          "index": 2,
+          "beat": "escalation",
+          "environment": "town_evening",
+          "objective": {
+            "audience_understanding": "Milo refuses; a neighbour becomes a lamp and the mayor threatens them.",
+            "focus": "Neighbour streetlamp and the change it causes",
+            "change": "The town starts going dark.",
+            "narrative_event_scene": 2,
+            "why_scene_exists": "Milo stands by his refusal.",
+            "relation_previous": "Follows scene 1 ('Fake Laughs'): He doubts the rule.",
+            "relation_next": "Sets up scene 3 ('The Worst Joke'): Mom tells a terrible dad joke; Milo laughs, then she laughs, then the street laughs.",
+            "visual_objective": "Show Milo refuses; a neighbour becomes a lamp and the mayor threatens them through a visible action, not narration alone",
+            "emotional_effect": "shocked"
+          },
+          "blocking": [
+            {
+              "character": "milo",
+              "start": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "end": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "facing": 97.1,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "streetlamp",
+              "emotion_end": "happy"
+            },
+            {
+              "character": "mayor",
+              "start": {
+                "x": 0.15,
+                "y": -0.9
+              },
+              "end": {
+                "x": 0.15,
+                "y": -0.9
+              },
+              "facing": 305.5,
+              "orientation": "three_quarter",
+              "layer": "midground",
+              "attention_target": "milo",
+              "emotion_end": "shocked"
+            },
+            {
+              "character": "mom",
+              "start": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "end": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "facing": 273.5,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "milo",
+              "emotion_end": "shocked"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s2_0",
+              "actor": "milo",
+              "action": "turn",
+              "target_character": null,
+              "target_prop": null,
+              "start": 1.2,
+              "end": 8.0,
+              "start_state": "before The Night I Refused",
+              "end_state": "The town starts going dark.",
+              "purpose": "Milo refuses; a neighbour becomes a lamp and the mayor threatens them.",
+              "expected_result": "The town starts going dark."
+            },
+            {
+              "id": "act_s2_1",
+              "actor": "mayor",
+              "action": "react",
+              "target_character": null,
+              "target_prop": "streetlamp",
+              "start": 10.0,
+              "end": 14.8,
+              "start_state": "before The Night I Refused",
+              "end_state": "The town starts going dark.",
+              "purpose": "Show Mayor Bell reacting to Milo",
+              "expected_result": "The town starts going dark."
+            }
+          ],
+          "visible_props": [
+            "streetlamp",
+            "groceries"
+          ],
+          "environment_events": [
+            "ev_lights_flicker",
+            "ev_neighbour_lamp"
+          ],
+          "camera": [
+            {
+              "id": "cam_s2_0",
+              "shot_purpose": "Milo refuses; a neighbour becomes a lamp and the mayor threatens them.",
+              "main_subject": "character:milo",
+              "reveal": "The town starts going dark.",
+              "framing": "tracking",
+              "required_details": [
+                "Milo refuses; a neighbour becomes a lamp and the mayor threatens them.",
+                "Neighbour streetlamp must be visibly present"
+              ],
+              "needs_reveal": false,
+              "focus": "character",
+              "focus_id": "milo"
+            },
+            {
+              "id": "cam_s2_1",
+              "shot_purpose": "Insert on Neighbour streetlamp to anchor the story object",
+              "main_subject": "prop:streetlamp",
+              "reveal": "The town starts going dark.",
+              "framing": "insert",
+              "required_details": [
+                "Neighbour streetlamp in clear view",
+                "The Night I Refused"
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "streetlamp"
+            }
+          ],
+          "visual_summary": "Milo turns. The streetlights stutter and dim as the rule reacts to the refusal.. Camera: tracking on character:milo"
+        },
+        {
+          "index": 3,
+          "beat": "climax",
+          "environment": "home_night",
+          "objective": {
+            "audience_understanding": "Mom tells a terrible dad joke; Milo laughs, then she laughs, then the street laughs.",
+            "focus": "The terrible dad joke and the change it causes",
+            "change": "Lamps turn back into people.",
+            "narrative_event_scene": 3,
+            "why_scene_exists": "Mom chooses to be silly to save the town.",
+            "relation_previous": "Follows scene 2 ('The Night I Refused'): The town starts going dark.",
+            "relation_next": "Sets up scene 4 ('Not Laughing Alone'): Milo explains the rule was about not laughing alone.",
+            "visual_objective": "Show Mom tells a terrible dad joke; Milo laughs, then she laughs, then the street laughs through a visible action, not narration alone",
+            "emotional_effect": "happy"
+          },
+          "blocking": [
+            {
+              "character": "milo",
+              "start": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "end": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "facing": 85.7,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "joke",
+              "emotion_end": "happy"
+            },
+            {
+              "character": "mom",
+              "start": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "end": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "facing": 273.5,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "milo",
+              "emotion_end": "happy"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s3_0",
+              "actor": "mom",
+              "action": "interact_prop",
+              "target_character": null,
+              "target_prop": "joke",
+              "start": 0.9,
+              "end": 6.0,
+              "start_state": "before The Worst Joke",
+              "end_state": "Lamps turn back into people.",
+              "purpose": "Mom tells a terrible dad joke; Milo laughs, then she laughs, then the street laughs.",
+              "expected_result": "Lamps turn back into people."
+            },
+            {
+              "id": "act_s3_1",
+              "actor": "milo",
+              "action": "react",
+              "target_character": null,
+              "target_prop": "joke",
+              "start": 7.5,
+              "end": 11.1,
+              "start_state": "before The Worst Joke",
+              "end_state": "Lamps turn back into people.",
+              "purpose": "Show Milo reacting to Milo's Mom",
+              "expected_result": "Lamps turn back into people."
+            }
+          ],
+          "visible_props": [
+            "joke"
+          ],
+          "environment_events": [
+            "ev_street_laugh"
+          ],
+          "camera": [
+            {
+              "id": "cam_s3_0",
+              "shot_purpose": "Mom tells a terrible dad joke; Milo laughs, then she laughs, then the street laughs.",
+              "main_subject": "prop:joke",
+              "reveal": "Lamps turn back into people.",
+              "framing": "reveal",
+              "required_details": [
+                "Mom tells a terrible dad joke; Milo laughs, then she laughs, then the street laughs.",
+                "The terrible dad joke must be visibly present"
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "joke"
+            },
+            {
+              "id": "cam_s3_1",
+              "shot_purpose": "Reaction shot on Milo watching Milo's Mom",
+              "main_subject": "character:milo",
+              "reveal": "Lamps turn back into people.",
+              "framing": "reaction",
+              "required_details": [
+                "The Worst Joke",
+                "The protagonist's face in frame"
+              ],
+              "needs_reveal": false,
+              "focus": "character",
+              "focus_id": "milo"
+            }
+          ],
+          "visual_summary": "Milo's Mom opens The terrible dad joke. Warm light spreads down the street and lamp posts soften back into people.. Camera: reveal on prop:joke"
+        },
+        {
+          "index": 4,
+          "beat": "ending",
+          "environment": "town_evening",
+          "objective": {
+            "audience_understanding": "Milo explains the rule was about not laughing alone.",
+            "focus": "The terrible dad joke and the change it causes",
+            "change": "Grief becomes shared joy.",
+            "narrative_event_scene": 4,
+            "why_scene_exists": "Milo keeps laughing with his mom.",
+            "relation_previous": "Follows scene 3 ('The Worst Joke'): Lamps turn back into people.",
+            "relation_next": "Closing image: resolve the conflict and show the new normal.",
+            "visual_objective": "Show Milo explains the rule was about not laughing alone through a visible action, not narration alone",
+            "emotional_effect": "happy"
+          },
+          "blocking": [
+            {
+              "character": "milo",
+              "start": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "end": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "facing": 80.9,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "joke",
+              "emotion_end": "happy"
+            },
+            {
+              "character": "mom",
+              "start": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "end": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "facing": 273.5,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "milo",
+              "emotion_end": "happy"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s4_0",
+              "actor": "milo",
+              "action": "look",
+              "target_character": null,
+              "target_prop": null,
+              "start": 0.6,
+              "end": 4.0,
+              "start_state": "before Not Laughing Alone",
+              "end_state": "Grief becomes shared joy.",
+              "purpose": "Milo explains the rule was about not laughing alone.",
+              "expected_result": "Grief becomes shared joy."
+            },
+            {
+              "id": "act_s4_1",
+              "actor": "mom",
+              "action": "react",
+              "target_character": null,
+              "target_prop": "joke",
+              "start": 5.0,
+              "end": 7.4,
+              "start_state": "before Not Laughing Alone",
+              "end_state": "Grief becomes shared joy.",
+              "purpose": "Show Milo's Mom reacting to Milo",
+              "expected_result": "Grief becomes shared joy."
+            }
+          ],
+          "visible_props": [
+            "joke"
+          ],
+          "environment_events": [],
+          "camera": [
+            {
+              "id": "cam_s4_0",
+              "shot_purpose": "Reveal the twist: The law was never about laughing on command. It was a warning against laughing alone, and real shared laughter restores people.",
+              "main_subject": "prop:joke",
+              "reveal": "The law was never about laughing on command. It was a warning against laughing alone, and real shared laughter restores people.",
+              "framing": "insert",
+              "required_details": [
+                "Milo explains the rule was about not laughing alone.",
+                "The terrible dad joke must be visibly present"
+              ],
+              "needs_reveal": true,
+              "focus": "prop",
+              "focus_id": "joke"
+            }
+          ],
+          "visual_summary": "Milo looks. Camera: insert on prop:joke. Reveal: The law was never about laughing on command. It was a warning against laughing alone, and real shared laughter restores people."
+        }
+      ],
+      "props": [
+        {
+          "id": "streetlamp",
+          "name": "Neighbour streetlamp",
+          "importance": "critical",
+          "first_appearance": 0,
+          "holder": null,
+          "twist_related": true,
+          "appearances": [
+            {
+              "scene": 0,
+              "holder": null,
+              "position": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "state": "a rumoured transformation",
+              "transition": ""
+            },
+            {
+              "scene": 2,
+              "holder": null,
+              "position": {
+                "x": -0.4,
+                "y": 0.2
+              },
+              "state": "a person turned into a lamp post",
+              "transition": "Off-screen between scenes 0 and 2; reintroduced here."
+            }
+          ],
+          "state_changes": [
+            {
+              "scene": 2,
+              "state": "a person turned into a lamp post",
+              "note": "Changed from a rumoured transformation to a person turned into a lamp post."
+            }
+          ]
+        },
+        {
+          "id": "groceries",
+          "name": "Dropped groceries",
+          "importance": "supporting",
+          "first_appearance": 2,
+          "holder": null,
+          "twist_related": false,
+          "appearances": [
+            {
+              "scene": 2,
+              "holder": null,
+              "position": {
+                "x": -0.4,
+                "y": 0.2
+              },
+              "state": "hanging from a lamp-post hand",
+              "transition": ""
+            }
+          ],
+          "state_changes": []
+        },
+        {
+          "id": "mayor_box",
+          "name": "Mayor's box",
+          "importance": "supporting",
+          "first_appearance": 1,
+          "holder": "mayor",
+          "twist_related": false,
+          "appearances": [
+            {
+              "scene": 1,
+              "holder": "mayor",
+              "position": {
+                "x": 0.5,
+                "y": -0.95
+              },
+              "state": "used as a podium",
+              "transition": "Taken up by mayor."
+            }
+          ],
+          "state_changes": []
+        },
+        {
+          "id": "curtains",
+          "name": "Closed curtains",
+          "importance": "supporting",
+          "first_appearance": 1,
+          "holder": null,
+          "twist_related": false,
+          "appearances": [
+            {
+              "scene": 1,
+              "holder": null,
+              "position": {
+                "x": -1.2,
+                "y": -0.1
+              },
+              "state": "shut tight",
+              "transition": ""
+            }
+          ],
+          "state_changes": []
+        },
+        {
+          "id": "joke",
+          "name": "The terrible dad joke",
+          "importance": "critical",
+          "first_appearance": 3,
+          "holder": "mom",
+          "twist_related": true,
+          "appearances": [
+            {
+              "scene": 3,
+              "holder": "mom",
+              "position": {
+                "x": 2.05,
+                "y": 0.1
+              },
+              "state": "told for the first time",
+              "transition": "Taken up by mom."
+            },
+            {
+              "scene": 4,
+              "holder": "mom",
+              "position": {
+                "x": 2.05,
+                "y": 0.1
+              },
+              "state": "retold every night",
+              "transition": ""
+            }
+          ],
+          "state_changes": [
+            {
+              "scene": 4,
+              "state": "retold every night",
+              "note": "Changed from told for the first time to retold every night."
+            }
+          ]
+        }
+      ],
+      "environment_events": [
+        {
+          "id": "ev_lights_flicker",
+          "type": "lights_off",
+          "trigger": "Milo refuses to laugh at eight PM",
+          "scene": 2,
+          "affected": "town_evening",
+          "visual_change": "The streetlights stutter and dim as the rule reacts to the refusal.",
+          "narrative_consequence": "The town's punishment becomes visible, not just a rumour.",
+          "persists": false,
+          "state_after": "streetlights_flickering"
+        },
+        {
+          "id": "ev_neighbour_lamp",
+          "type": "environment_transform",
+          "trigger": "The neighbour fails to laugh",
+          "scene": 2,
+          "affected": "town_evening",
+          "visual_change": "The neighbour stiffens into a lamp post, groceries still swinging from one arm.",
+          "narrative_consequence": "Milo sees the cost of refusing and runs home to his mom.",
+          "persists": true,
+          "state_after": "neighbour_is_lamp_post"
+        },
+        {
+          "id": "ev_street_laugh",
+          "type": "environment_transform",
+          "trigger": "Mom tells a genuinely terrible joke",
+          "scene": 3,
+          "affected": "town_evening",
+          "visual_change": "Warm light spreads down the street and lamp posts soften back into people.",
+          "narrative_consequence": "Shared laughter breaks the punishment.",
+          "persists": true,
+          "state_after": "town_laughing_together"
+        }
+      ],
+      "twist_clues": [
+        {
+          "clue": "Milo says his mom has not laughed in three months.",
+          "planted_scene": 0,
+          "visual": "Mom stands apart in the doorway, face flat, while the street laughs around her.",
+          "payoff_scene": 4,
+          "evidence": [
+            "prop:streetlamp",
+            "action:act_s0_0",
+            "camera:cam_s0_0"
+          ]
+        },
+        {
+          "clue": "Mom sits alone in the dark with the curtains closed while the street practises fake laughs.",
+          "planted_scene": 1,
+          "visual": "Mom sits alone behind closed curtains as the street practises its fake laugh outside.",
+          "payoff_scene": 4,
+          "evidence": [
+            "prop:mayor_box",
+            "action:act_s1_0",
+            "camera:cam_s1_0"
+          ]
+        }
+      ],
+      "validation": {
+        "passed": true,
+        "checks": {
+          "story_contract": true,
+          "scene_mapping": true,
+          "scene_order": true,
+          "scene_objectives": true,
+          "empty_scenes": true,
+          "blocking_presence": true,
+          "blocking_references": true,
+          "protagonist_presence": true,
+          "blocking_bounds": true,
+          "blocking_continuity": true,
+          "action_agency": true,
+          "action_references": true,
+          "action_timing": true,
+          "action_targets": true,
+          "generic_repetition": true,
+          "narrative_event_coverage": true,
+          "prop_continuity": true,
+          "prop_ownership": true,
+          "environment_events": true,
+          "environment_contradictions": true,
+          "camera_intent": true,
+          "reveal_framing": true,
+          "twist_coverage": true,
+          "climax_continuity": true,
+          "scene_transitions": true
+        },
+        "issues": [],
+        "warnings": []
+      }
+    },
+    {
+      "label": "School Drama",
+      "notes": "template=never_say_no archetype=school_drama reason=explicit_archetype",
+      "archetype": "school_drama",
+      "title": "The New Kid Had One Rule: Never Say No",
+      "seed": 103,
+      "target_duration": 60.0,
+      "storyboard_schema_version": "1.0",
+      "generator": "storyboard-hints",
+      "attempts": 1,
+      "coordinate_system": {
+        "units": "stage-metres",
+        "x": [
+          -6.0,
+          6.0
+        ],
+        "y": [
+          -3.5,
+          3.5
+        ],
+        "facing": "degrees, 0=toward audience, 90=stage right, 180=upstage, 270=stage left",
+        "layers": {
+          "foreground": "y >= 1.0",
+          "midground": "-1.0 < y < 1.0",
+          "background": "y <= -1.0"
+        }
+      },
+      "protagonist": "kai",
+      "twist_reveal_scene": 2,
+      "scenes": [
+        {
+          "index": 0,
+          "beat": "hook",
+          "environment": "school_ren",
+          "objective": {
+            "audience_understanding": "Ren agrees to every dare and insult; Kai tells him to say no.",
+            "focus": "Ren's lunch and the change it causes",
+            "change": "Kai becomes curious.",
+            "narrative_event_scene": 0,
+            "why_scene_exists": "Kai decides to test Ren.",
+            "relation_previous": "Opening image: establish the world, protagonist and problem.",
+            "relation_next": "Sets up scene 1 ('The Dare'): Ren admits he cannot say no and mentions his little brother.",
+            "visual_objective": "Show Ren agrees to every dare and insult; Kai tells him to say no through a visible action, not narration alone",
+            "emotional_effect": "neutral"
+          },
+          "blocking": [
+            {
+              "character": "ren",
+              "start": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "end": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "facing": 0.0,
+              "orientation": "front",
+              "layer": "midground",
+              "attention_target": "kai",
+              "emotion_end": "neutral"
+            },
+            {
+              "character": "kai",
+              "start": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "end": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "facing": 183.6,
+              "orientation": "back",
+              "layer": "midground",
+              "attention_target": "lunch_bag",
+              "emotion_end": "sad"
+            },
+            {
+              "character": "dex2",
+              "start": {
+                "x": 0.15,
+                "y": -0.9
+              },
+              "end": {
+                "x": -1.65,
+                "y": -0.45
+              },
+              "facing": 3.6,
+              "orientation": "front",
+              "layer": "midground",
+              "attention_target": "kai",
+              "emotion_end": "neutral"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s0_0",
+              "actor": "kai",
+              "action": "receive",
+              "target_character": null,
+              "target_prop": "lunch_bag",
+              "start": 0.3,
+              "end": 2.0,
+              "start_state": "before The New Kid",
+              "end_state": "Kai becomes curious.",
+              "purpose": "Ren agrees to every dare and insult; Kai tells him to say no.",
+              "expected_result": "Kai becomes curious."
+            },
+            {
+              "id": "act_s0_1",
+              "actor": "ren",
+              "action": "react",
+              "target_character": null,
+              "target_prop": "lunch_bag",
+              "start": 2.5,
+              "end": 3.7,
+              "start_state": "before The New Kid",
+              "end_state": "Kai becomes curious.",
+              "purpose": "Show Ren reacting to Kai",
+              "expected_result": "Kai becomes curious."
+            }
+          ],
+          "visible_props": [
+            "lunch_bag"
+          ],
+          "environment_events": [],
+          "camera": [
+            {
+              "id": "cam_s0_0",
+              "shot_purpose": "Ren agrees to every dare and insult; Kai tells him to say no.",
+              "main_subject": "prop:lunch_bag",
+              "reveal": "Kai becomes curious.",
+              "framing": "insert",
+              "required_details": [
+                "Ren agrees to every dare and insult; Kai tells him to say no.",
+                "Ren's lunch must be visibly present",
+                "Clue: Ren never says no to anything.",
+                "Ren's lunch is taken from his hands and he nods, fingers tightening on the empty bag."
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "lunch_bag"
+            }
+          ],
+          "visual_summary": "Kai receives it from Ren's lunch. Camera: insert on prop:lunch_bag"
+        },
+        {
+          "index": 1,
+          "beat": "context",
+          "environment": "class_ren",
+          "objective": {
+            "audience_understanding": "Ren admits he cannot say no and mentions his little brother.",
+            "focus": "Ren and the change it causes",
+            "change": "Kai sees the fear.",
+            "narrative_event_scene": 1,
+            "why_scene_exists": "Ren admits why.",
+            "relation_previous": "Follows scene 0 ('The New Kid'): Kai becomes curious.",
+            "relation_next": "Sets up scene 2 ('The House'): Ren's house catches fire; the town reveals he raises his brother alone.",
+            "visual_objective": "Show Ren admits he cannot say no and mentions his little brother through a visible action, not narration alone",
+            "emotional_effect": "sad"
+          },
+          "blocking": [
+            {
+              "character": "ren",
+              "start": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "end": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "facing": 0.0,
+              "orientation": "front",
+              "layer": "midground",
+              "attention_target": "kai",
+              "emotion_end": "sad"
+            },
+            {
+              "character": "kai",
+              "start": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "end": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "facing": 208.1,
+              "orientation": "back",
+              "layer": "midground",
+              "attention_target": "scene",
+              "emotion_end": "sad"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s1_0",
+              "actor": "ren",
+              "action": "react",
+              "target_character": null,
+              "target_prop": null,
+              "start": 0.6,
+              "end": 4.0,
+              "start_state": "before The Dare",
+              "end_state": "Kai sees the fear.",
+              "purpose": "Ren admits he cannot say no and mentions his little brother.",
+              "expected_result": "Kai sees the fear."
+            },
+            {
+              "id": "act_s1_1",
+              "actor": "kai",
+              "action": "react",
+              "target_character": null,
+              "target_prop": null,
+              "start": 5.0,
+              "end": 7.4,
+              "start_state": "before The Dare",
+              "end_state": "Kai sees the fear.",
+              "purpose": "Show Kai reacting to Ren",
+              "expected_result": "Kai sees the fear."
+            }
+          ],
+          "visible_props": [],
+          "environment_events": [],
+          "camera": [
+            {
+              "id": "cam_s1_0",
+              "shot_purpose": "Ren admits he cannot say no and mentions his little brother.",
+              "main_subject": "character:kai",
+              "reveal": "Kai sees the fear.",
+              "framing": "closeup",
+              "required_details": [
+                "Ren admits he cannot say no and mentions his little brother.",
+                "Clue: His hands shake and he says 'I can't' when asked why.",
+                "Clue: Ren says his little brother is the only person he has taken care of, so leaving feels impossible.",
+                "Close on Ren's trembling hands as he says he cannot, then his eyes drop to the floor.",
+                "Ren's voice catches when he mentions his little brother and the only person he has cared for."
+              ],
+              "needs_reveal": false,
+              "focus": "character",
+              "focus_id": "kai"
+            },
+            {
+              "id": "cam_s1_1",
+              "shot_purpose": "Reaction shot on Kai watching Ren",
+              "main_subject": "character:kai",
+              "reveal": "Kai sees the fear.",
+              "framing": "reaction",
+              "required_details": [
+                "The Dare",
+                "The protagonist's face in frame"
+              ],
+              "needs_reveal": false,
+              "focus": "character",
+              "focus_id": "kai"
+            }
+          ],
+          "visual_summary": "Ren reacts. Camera: closeup on character:kai"
+        },
+        {
+          "index": 2,
+          "beat": "escalation",
+          "environment": "school_ren",
+          "objective": {
+            "audience_understanding": "Ren's house catches fire; the town reveals he raises his brother alone.",
+            "focus": "Kai and the change it causes",
+            "change": "The town rallies.",
+            "narrative_event_scene": 2,
+            "why_scene_exists": "Kai chooses to help.",
+            "relation_previous": "Follows scene 1 ('The Dare'): Kai sees the fear.",
+            "relation_next": "Sets up scene 3 ('You Can Say No'): Kai tells Ren he can say no; Ren says it and cries.",
+            "visual_objective": "Show Ren's house catches fire; the town reveals he raises his brother alone through a visible action, not narration alone",
+            "emotional_effect": "sad"
+          },
+          "blocking": [
+            {
+              "character": "ren",
+              "start": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "end": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "facing": 0.0,
+              "orientation": "front",
+              "layer": "midground",
+              "attention_target": "kai",
+              "emotion_end": "sad"
+            },
+            {
+              "character": "kai",
+              "start": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "end": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "facing": 208.1,
+              "orientation": "back",
+              "layer": "midground",
+              "attention_target": "scene",
+              "emotion_end": "crying"
+            },
+            {
+              "character": "dex2",
+              "start": {
+                "x": -1.65,
+                "y": -0.45
+              },
+              "end": {
+                "x": -1.65,
+                "y": -0.45
+              },
+              "facing": 3.6,
+              "orientation": "front",
+              "layer": "midground",
+              "attention_target": "kai",
+              "emotion_end": "sad"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s2_0",
+              "actor": "kai",
+              "action": "pull",
+              "target_character": "ren",
+              "target_prop": null,
+              "start": 1.2,
+              "end": 8.0,
+              "start_state": "before The House",
+              "end_state": "The town rallies.",
+              "purpose": "Ren's house catches fire; the town reveals he raises his brother alone.",
+              "expected_result": "The town rallies."
+            },
+            {
+              "id": "act_s2_1",
+              "actor": "ren",
+              "action": "react",
+              "target_character": null,
+              "target_prop": null,
+              "start": 10.0,
+              "end": 14.8,
+              "start_state": "before The House",
+              "end_state": "The town rallies.",
+              "purpose": "Show Ren reacting to Kai",
+              "expected_result": "The town rallies."
+            }
+          ],
+          "visible_props": [],
+          "environment_events": [
+            "ev_house_fire"
+          ],
+          "camera": [
+            {
+              "id": "cam_s2_0",
+              "shot_purpose": "Reveal the twist: Ren's compliance is not weakness. It is a survival habit from raising his brother alone, and saying no feels like leaving.",
+              "main_subject": "character:kai",
+              "reveal": "Ren's compliance is not weakness. It is a survival habit from raising his brother alone, and saying no feels like leaving.",
+              "framing": "reveal",
+              "required_details": [
+                "Ren's house catches fire; the town reveals he raises his brother alone."
+              ],
+              "needs_reveal": true,
+              "focus": "character",
+              "focus_id": "kai"
+            }
+          ],
+          "visual_summary": "Kai pulls Ren. Smoke climbs behind the school fence and red light washes over the street.. Camera: reveal on character:kai. Reveal: Ren's compliance is not weakness. It is a survival habit from raising his brother alone, and saying no feels like leaving."
+        },
+        {
+          "index": 3,
+          "beat": "climax",
+          "environment": "park_ren",
+          "objective": {
+            "audience_understanding": "Kai tells Ren he can say no; Ren says it and cries.",
+            "focus": "Park bench and the change it causes",
+            "change": "He learns boundaries are safe.",
+            "narrative_event_scene": 3,
+            "why_scene_exists": "Ren says no for the first time.",
+            "relation_previous": "Follows scene 2 ('The House'): The town rallies.",
+            "relation_next": "Sets up scene 4 ('Still Learning'): Ren says no to small things and the group cheers.",
+            "visual_objective": "Show Kai tells Ren he can say no; Ren says it and cries through a visible action, not narration alone",
+            "emotional_effect": "crying"
+          },
+          "blocking": [
+            {
+              "character": "ren",
+              "start": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "end": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "facing": 69.4,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "kai",
+              "emotion_end": "crying"
+            },
+            {
+              "character": "kai",
+              "start": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "end": {
+                "x": 0.4,
+                "y": 0.5
+              },
+              "facing": 0.0,
+              "orientation": "front",
+              "layer": "midground",
+              "attention_target": "park_bench",
+              "emotion_end": "happy"
+            },
+            {
+              "character": "dex2",
+              "start": {
+                "x": -1.65,
+                "y": -0.45
+              },
+              "end": {
+                "x": -1.65,
+                "y": -0.45
+              },
+              "facing": 65.1,
+              "orientation": "three_quarter",
+              "layer": "midground",
+              "attention_target": "kai",
+              "emotion_end": "crying"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s3_0",
+              "actor": "ren",
+              "action": "sit",
+              "target_character": null,
+              "target_prop": null,
+              "start": 0.9,
+              "end": 6.0,
+              "start_state": "before You Can Say No",
+              "end_state": "He learns boundaries are safe.",
+              "purpose": "Kai tells Ren he can say no; Ren says it and cries.",
+              "expected_result": "He learns boundaries are safe."
+            },
+            {
+              "id": "act_s3_1",
+              "actor": "kai",
+              "action": "give",
+              "target_character": "ren",
+              "target_prop": null,
+              "start": 7.5,
+              "end": 11.1,
+              "start_state": "before You Can Say No",
+              "end_state": "He learns boundaries are safe.",
+              "purpose": "Show Kai reacting to Ren",
+              "expected_result": "He learns boundaries are safe."
+            }
+          ],
+          "visible_props": [
+            "park_bench",
+            "dinner_plate"
+          ],
+          "environment_events": [
+            "ev_town_rallies"
+          ],
+          "camera": [
+            {
+              "id": "cam_s3_0",
+              "shot_purpose": "Kai tells Ren he can say no; Ren says it and cries.",
+              "main_subject": "prop:park_bench",
+              "reveal": "He learns boundaries are safe.",
+              "framing": "reveal",
+              "required_details": [
+                "Kai tells Ren he can say no; Ren says it and cries.",
+                "Park bench must be visibly present"
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "park_bench"
+            },
+            {
+              "id": "cam_s3_1",
+              "shot_purpose": "Reaction shot on Kai watching Ren",
+              "main_subject": "character:kai",
+              "reveal": "He learns boundaries are safe.",
+              "framing": "reaction",
+              "required_details": [
+                "You Can Say No",
+                "The protagonist's face in frame"
+              ],
+              "needs_reveal": false,
+              "focus": "character",
+              "focus_id": "kai"
+            }
+          ],
+          "visual_summary": "Ren sits. Neighbours arrive with boxes and blankets; the bully sets down a dinner plate.. Camera: reveal on prop:park_bench"
+        },
+        {
+          "index": 4,
+          "beat": "ending",
+          "environment": "park_ren",
+          "objective": {
+            "audience_understanding": "Ren says no to small things and the group cheers.",
+            "focus": "Terrible sandwich and the change it causes",
+            "change": "Ren gains confidence.",
+            "narrative_event_scene": 4,
+            "why_scene_exists": "Kai keeps supporting Ren.",
+            "relation_previous": "Follows scene 3 ('You Can Say No'): He learns boundaries are safe.",
+            "relation_next": "Closing image: resolve the conflict and show the new normal.",
+            "visual_objective": "Show Ren says no to small things and the group cheers through a visible action, not narration alone",
+            "emotional_effect": "happy"
+          },
+          "blocking": [
+            {
+              "character": "ren",
+              "start": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "end": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "facing": 69.4,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "kai",
+              "emotion_end": "happy"
+            },
+            {
+              "character": "kai",
+              "start": {
+                "x": 0.4,
+                "y": 0.5
+              },
+              "end": {
+                "x": 0.4,
+                "y": 0.5
+              },
+              "facing": 245.1,
+              "orientation": "back",
+              "layer": "midground",
+              "attention_target": "sandwich",
+              "emotion_end": "happy"
+            },
+            {
+              "character": "dex2",
+              "start": {
+                "x": -1.65,
+                "y": -0.45
+              },
+              "end": {
+                "x": -1.65,
+                "y": -0.45
+              },
+              "facing": 65.1,
+              "orientation": "three_quarter",
+              "layer": "midground",
+              "attention_target": "kai",
+              "emotion_end": "happy"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s4_0",
+              "actor": "kai",
+              "action": "look",
+              "target_character": null,
+              "target_prop": null,
+              "start": 0.6,
+              "end": 4.0,
+              "start_state": "before Still Learning",
+              "end_state": "Ren gains confidence.",
+              "purpose": "Ren says no to small things and the group cheers.",
+              "expected_result": "Ren gains confidence."
+            },
+            {
+              "id": "act_s4_1",
+              "actor": "ren",
+              "action": "react",
+              "target_character": null,
+              "target_prop": "sandwich",
+              "start": 5.0,
+              "end": 7.4,
+              "start_state": "before Still Learning",
+              "end_state": "Ren gains confidence.",
+              "purpose": "Show Ren reacting to Kai",
+              "expected_result": "Ren gains confidence."
+            }
+          ],
+          "visible_props": [
+            "sandwich"
+          ],
+          "environment_events": [],
+          "camera": [
+            {
+              "id": "cam_s4_0",
+              "shot_purpose": "Ren says no to small things and the group cheers.",
+              "main_subject": "environment:park_ren",
+              "reveal": "Ren gains confidence.",
+              "framing": "wide",
+              "required_details": [
+                "Ren says no to small things and the group cheers.",
+                "Terrible sandwich must be visibly present"
+              ],
+              "needs_reveal": false,
+              "focus": "environment",
+              "focus_id": "park_ren"
+            },
+            {
+              "id": "cam_s4_1",
+              "shot_purpose": "Insert on Terrible sandwich to anchor the story object",
+              "main_subject": "prop:sandwich",
+              "reveal": "Ren gains confidence.",
+              "framing": "insert",
+              "required_details": [
+                "Terrible sandwich in clear view",
+                "Still Learning"
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "sandwich"
+            }
+          ],
+          "visual_summary": "Kai looks. Camera: wide on environment:park_ren"
+        }
+      ],
+      "props": [
+        {
+          "id": "lunch_bag",
+          "name": "Ren's lunch",
+          "importance": "critical",
+          "first_appearance": 0,
+          "holder": "ren",
+          "twist_related": true,
+          "appearances": [
+            {
+              "scene": 0,
+              "holder": "ren",
+              "position": {
+                "x": -1.65,
+                "y": -0.45
+              },
+              "state": "taken without protest",
+              "transition": "Taken up by ren."
+            }
+          ],
+          "state_changes": []
+        },
+        {
+          "id": "park_bench",
+          "name": "Park bench",
+          "importance": "supporting",
+          "first_appearance": 3,
+          "holder": null,
+          "twist_related": false,
+          "appearances": [
+            {
+              "scene": 3,
+              "holder": null,
+              "position": {
+                "x": 0.4,
+                "y": 0.5
+              },
+              "state": "shared by Kai and Ren",
+              "transition": ""
+            }
+          ],
+          "state_changes": []
+        },
+        {
+          "id": "dinner_plate",
+          "name": "Dinner plate",
+          "importance": "supporting",
+          "first_appearance": 3,
+          "holder": "dex2",
+          "twist_related": false,
+          "appearances": [
+            {
+              "scene": 3,
+              "holder": "dex2",
+              "position": {
+                "x": -1.3,
+                "y": -0.5
+              },
+              "state": "offered awkwardly",
+              "transition": "Taken up by dex2."
+            }
+          ],
+          "state_changes": []
+        },
+        {
+          "id": "sandwich",
+          "name": "Terrible sandwich",
+          "importance": "background",
+          "first_appearance": 4,
+          "holder": "ren",
+          "twist_related": false,
+          "appearances": [
+            {
+              "scene": 4,
+              "holder": "ren",
+              "position": {
+                "x": -1.65,
+                "y": -0.45
+              },
+              "state": "refused",
+              "transition": "Taken up by ren."
+            }
+          ],
+          "state_changes": []
+        }
+      ],
+      "environment_events": [
+        {
+          "id": "ev_house_fire",
+          "type": "fire",
+          "trigger": "Ren's house catches fire while he is raising his brother alone",
+          "scene": 2,
+          "affected": "school_ren",
+          "visual_change": "Smoke climbs behind the school fence and red light washes over the street.",
+          "narrative_consequence": "The town learns why Ren cannot risk saying no.",
+          "persists": true,
+          "state_after": "house_burnt"
+        },
+        {
+          "id": "ev_town_rallies",
+          "type": "other",
+          "trigger": "Ren whispers his first no",
+          "scene": 3,
+          "affected": "park_ren",
+          "visual_change": "Neighbours arrive with boxes and blankets; the bully sets down a dinner plate.",
+          "narrative_consequence": "Ren discovers saying no does not mean being abandoned.",
+          "persists": true,
+          "state_after": "town_supporting_ren"
+        }
+      ],
+      "twist_clues": [
+        {
+          "clue": "Ren never says no to anything.",
+          "planted_scene": 0,
+          "visual": "Ren's lunch is taken from his hands and he nods, fingers tightening on the empty bag.",
+          "payoff_scene": 2,
+          "evidence": [
+            "prop:lunch_bag",
+            "action:act_s0_0",
+            "camera:cam_s0_0"
+          ]
+        },
+        {
+          "clue": "His hands shake and he says 'I can't' when asked why.",
+          "planted_scene": 1,
+          "visual": "Close on Ren's trembling hands as he says he cannot, then his eyes drop to the floor.",
+          "payoff_scene": 2,
+          "evidence": [
+            "action:act_s1_0",
+            "camera:cam_s1_0"
+          ]
+        },
+        {
+          "clue": "Ren says his little brother is the only person he has taken care of, so leaving feels impossible.",
+          "planted_scene": 1,
+          "visual": "Ren's voice catches when he mentions his little brother and the only person he has cared for.",
+          "payoff_scene": 2,
+          "evidence": [
+            "action:act_s1_0",
+            "camera:cam_s1_0"
+          ]
+        }
+      ],
+      "validation": {
+        "passed": true,
+        "checks": {
+          "story_contract": true,
+          "scene_mapping": true,
+          "scene_order": true,
+          "scene_objectives": true,
+          "empty_scenes": true,
+          "blocking_presence": true,
+          "blocking_references": true,
+          "protagonist_presence": true,
+          "blocking_bounds": true,
+          "blocking_continuity": true,
+          "action_agency": true,
+          "action_references": true,
+          "action_timing": true,
+          "action_targets": true,
+          "generic_repetition": true,
+          "narrative_event_coverage": true,
+          "prop_continuity": true,
+          "prop_ownership": true,
+          "environment_events": true,
+          "camera_intent": true,
+          "reveal_framing": true,
+          "twist_coverage": true,
+          "climax_continuity": true,
+          "scene_transitions": true
+        },
+        "issues": [],
+        "warnings": []
+      }
+    },
+    {
+      "label": "Mystery",
+      "notes": "template=locker_thirteen archetype=mystery reason=explicit_archetype",
+      "archetype": "mystery",
+      "title": "Locker 13 Was Never Supposed to Open",
+      "seed": 104,
+      "target_duration": 60.0,
+      "storyboard_schema_version": "1.0",
+      "generator": "storyboard-hints",
+      "attempts": 1,
+      "coordinate_system": {
+        "units": "stage-metres",
+        "x": [
+          -6.0,
+          6.0
+        ],
+        "y": [
+          -3.5,
+          3.5
+        ],
+        "facing": "degrees, 0=toward audience, 90=stage right, 180=upstage, 270=stage left",
+        "layers": {
+          "foreground": "y >= 1.0",
+          "midground": "-1.0 < y < 1.0",
+          "background": "y <= -1.0"
+        }
+      },
+      "protagonist": "nia",
+      "twist_reveal_scene": 3,
+      "scenes": [
+        {
+          "index": 0,
+          "beat": "hook",
+          "environment": "locker_hall",
+          "objective": {
+            "audience_understanding": "Locker thirteen opens for Nia.",
+            "focus": "Locker 13 and the change it causes",
+            "change": "A school legend becomes real.",
+            "narrative_event_scene": 0,
+            "why_scene_exists": "Nia looks inside.",
+            "relation_previous": "Opening image: establish the world, protagonist and problem.",
+            "relation_next": "Sets up scene 1 ('The Rule'): The janitor warns her and a music box plays inside.",
+            "visual_objective": "Show Locker thirteen opens for Nia through a visible action, not narration alone",
+            "emotional_effect": "shocked"
+          },
+          "blocking": [
+            {
+              "character": "nia",
+              "start": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "end": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "facing": 208.1,
+              "orientation": "back",
+              "layer": "midground",
+              "attention_target": "locker_thirteen",
+              "emotion_end": "surprised"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s0_0",
+              "actor": "nia",
+              "action": "look",
+              "target_character": null,
+              "target_prop": null,
+              "start": 0.3,
+              "end": 2.0,
+              "start_state": "before The Map",
+              "end_state": "A school legend becomes real.",
+              "purpose": "Locker thirteen opens for Nia.",
+              "expected_result": "A school legend becomes real."
+            }
+          ],
+          "visible_props": [
+            "locker_thirteen"
+          ],
+          "environment_events": [
+            "ev_locker_open"
+          ],
+          "camera": [
+            {
+              "id": "cam_s0_0",
+              "shot_purpose": "Locker thirteen opens for Nia.",
+              "main_subject": "character:nia",
+              "reveal": "A school legend becomes real.",
+              "framing": "closeup",
+              "required_details": [
+                "Locker thirteen opens for Nia.",
+                "Locker 13 must be visibly present"
+              ],
+              "needs_reveal": false,
+              "focus": "character",
+              "focus_id": "nia"
+            },
+            {
+              "id": "cam_s0_1",
+              "shot_purpose": "Insert on Locker 13 to anchor the story object",
+              "main_subject": "prop:locker_thirteen",
+              "reveal": "A school legend becomes real.",
+              "framing": "insert",
+              "required_details": [
+                "Locker 13 in clear view",
+                "The Map"
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "locker_thirteen"
+            }
+          ],
+          "visual_summary": "Nia looks. Locker 13 swings open with a long metallic groan.. Camera: closeup on character:nia"
+        },
+        {
+          "index": 1,
+          "beat": "context",
+          "environment": "locker_hall",
+          "objective": {
+            "audience_understanding": "The janitor warns her and a music box plays inside.",
+            "focus": "Locker 13 and the change it causes",
+            "change": "Curiosity becomes fear.",
+            "narrative_event_scene": 1,
+            "why_scene_exists": "Nia tells herself she is imagining it.",
+            "relation_previous": "Follows scene 0 ('The Map'): A school legend becomes real.",
+            "relation_next": "Sets up scene 2 ('Lost Things'): Nia finds lost things and her own teddy bear.",
+            "visual_objective": "Show The janitor warns her and a music box plays inside through a visible action, not narration alone",
+            "emotional_effect": "surprised"
+          },
+          "blocking": [
+            {
+              "character": "nia",
+              "start": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "end": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "facing": 138.4,
+              "orientation": "back",
+              "layer": "midground",
+              "attention_target": "locker_thirteen",
+              "emotion_end": "shocked"
+            },
+            {
+              "character": "janitor",
+              "start": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "end": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "facing": 273.5,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "nia",
+              "emotion_end": "surprised"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s1_0",
+              "actor": "janitor",
+              "action": "look",
+              "target_character": null,
+              "target_prop": null,
+              "start": 0.6,
+              "end": 4.0,
+              "start_state": "before The Rule",
+              "end_state": "Curiosity becomes fear.",
+              "purpose": "The janitor warns her and a music box plays inside.",
+              "expected_result": "Curiosity becomes fear."
+            },
+            {
+              "id": "act_s1_1",
+              "actor": "nia",
+              "action": "react",
+              "target_character": null,
+              "target_prop": "locker_thirteen",
+              "start": 5.0,
+              "end": 7.4,
+              "start_state": "before The Rule",
+              "end_state": "Curiosity becomes fear.",
+              "purpose": "Show Nia reacting to Mr. Hale",
+              "expected_result": "Curiosity becomes fear."
+            }
+          ],
+          "visible_props": [
+            "locker_thirteen",
+            "music_box"
+          ],
+          "environment_events": [],
+          "camera": [
+            {
+              "id": "cam_s1_0",
+              "shot_purpose": "The janitor warns her and a music box plays inside.",
+              "main_subject": "prop:locker_thirteen",
+              "reveal": "Curiosity becomes fear.",
+              "framing": "insert",
+              "required_details": [
+                "The janitor warns her and a music box plays inside.",
+                "Locker 13 must be visibly present",
+                "Clue: The janitor crosses himself and says some doors open when you are ready.",
+                "Clue: A music box plays inside the closed locker.",
+                "The janitor crosses himself and hurries past the closed locker while Nia watches.",
+                "The camera holds on the closed metal door as a faint music-box melody leaks out."
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "locker_thirteen"
+            },
+            {
+              "id": "cam_s1_1",
+              "shot_purpose": "Reaction shot on Nia watching Mr. Hale",
+              "main_subject": "character:nia",
+              "reveal": "Curiosity becomes fear.",
+              "framing": "reaction",
+              "required_details": [
+                "The Rule",
+                "The protagonist's face in frame"
+              ],
+              "needs_reveal": false,
+              "focus": "character",
+              "focus_id": "nia"
+            }
+          ],
+          "visual_summary": "Mr. Hale looks. Camera: insert on prop:locker_thirteen"
+        },
+        {
+          "index": 2,
+          "beat": "escalation",
+          "environment": "locker_hall",
+          "objective": {
+            "audience_understanding": "Nia finds lost things and her own teddy bear.",
+            "focus": "Locker 13 and the change it causes",
+            "change": "A painful memory surfaces.",
+            "narrative_event_scene": 2,
+            "why_scene_exists": "Nia picks up the bear.",
+            "relation_previous": "Follows scene 1 ('The Rule'): Curiosity becomes fear.",
+            "relation_next": "Sets up scene 3 ('The Letter'): The letter from her mom reveals the locker is a waiting room.",
+            "visual_objective": "Show Nia finds lost things and her own teddy bear through a visible action, not narration alone",
+            "emotional_effect": "shocked"
+          },
+          "blocking": [
+            {
+              "character": "nia",
+              "start": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "end": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "facing": 97.1,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "locker_thirteen",
+              "emotion_end": "crying"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s2_0",
+              "actor": "nia",
+              "action": "turn",
+              "target_character": null,
+              "target_prop": null,
+              "start": 1.2,
+              "end": 8.0,
+              "start_state": "before Lost Things",
+              "end_state": "A painful memory surfaces.",
+              "purpose": "Nia finds lost things and her own teddy bear.",
+              "expected_result": "A painful memory surfaces."
+            }
+          ],
+          "visible_props": [
+            "locker_thirteen",
+            "teddy_bear",
+            "letter"
+          ],
+          "environment_events": [
+            "ev_hall_silent"
+          ],
+          "camera": [
+            {
+              "id": "cam_s2_0",
+              "shot_purpose": "Nia finds lost things and her own teddy bear.",
+              "main_subject": "prop:locker_thirteen",
+              "reveal": "A painful memory surfaces.",
+              "framing": "insert",
+              "required_details": [
+                "Nia finds lost things and her own teddy bear.",
+                "Locker 13 must be visibly present",
+                "Clue: A teddy bear with Nia's name sits in the pile of lost things.",
+                "Nia's fingers find her own name stitched into the teddy bear's ear."
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "locker_thirteen"
+            }
+          ],
+          "visual_summary": "Nia turns. The hallway sound drops to nothing and every locker seems to lean in.. Camera: insert on prop:locker_thirteen"
+        },
+        {
+          "index": 3,
+          "beat": "climax",
+          "environment": "classroom_dusk",
+          "objective": {
+            "audience_understanding": "The letter from her mom reveals the locker is a waiting room.",
+            "focus": "Locker 13 and the change it causes",
+            "change": "Mystery becomes grief and hope.",
+            "narrative_event_scene": 3,
+            "why_scene_exists": "Nia reads the letter.",
+            "relation_previous": "Follows scene 2 ('Lost Things'): A painful memory surfaces.",
+            "relation_next": "Sets up scene 4 ('Not Yet'): Nia puts the bear back and closes the door.",
+            "visual_objective": "Show The letter from her mom reveals the locker is a waiting room through a visible action, not narration alone",
+            "emotional_effect": "crying"
+          },
+          "blocking": [
+            {
+              "character": "nia",
+              "start": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "end": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "facing": 85.7,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "locker_thirteen",
+              "emotion_end": "sad"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s3_0",
+              "actor": "nia",
+              "action": "look",
+              "target_character": null,
+              "target_prop": null,
+              "start": 0.9,
+              "end": 6.0,
+              "start_state": "before The Letter",
+              "end_state": "Mystery becomes grief and hope.",
+              "purpose": "The letter from her mom reveals the locker is a waiting room.",
+              "expected_result": "Mystery becomes grief and hope."
+            }
+          ],
+          "visible_props": [
+            "locker_thirteen",
+            "teddy_bear",
+            "letter"
+          ],
+          "environment_events": [],
+          "camera": [
+            {
+              "id": "cam_s3_0",
+              "shot_purpose": "Reveal the twist: The locker is not a monster or a puzzle; it is a waiting room for things and people who are not ready to return.",
+              "main_subject": "prop:locker_thirteen",
+              "reveal": "The locker is not a monster or a puzzle; it is a waiting room for things and people who are not ready to return.",
+              "framing": "insert",
+              "required_details": [
+                "The letter from her mom reveals the locker is a waiting room.",
+                "Locker 13 must be visibly present"
+              ],
+              "needs_reveal": true,
+              "focus": "prop",
+              "focus_id": "locker_thirteen"
+            }
+          ],
+          "visual_summary": "Nia looks. Camera: insert on prop:locker_thirteen. Reveal: The locker is not a monster or a puzzle; it is a waiting room for things and people who are not ready to return."
+        },
+        {
+          "index": 4,
+          "beat": "ending",
+          "environment": "locker_hall",
+          "objective": {
+            "audience_understanding": "Nia puts the bear back and closes the door.",
+            "focus": "Locker 13 and the change it causes",
+            "change": "She accepts the waiting.",
+            "narrative_event_scene": 4,
+            "why_scene_exists": "Nia chooses not to force her mom's return.",
+            "relation_previous": "Follows scene 3 ('The Letter'): Mystery becomes grief and hope.",
+            "relation_next": "Closing image: resolve the conflict and show the new normal.",
+            "visual_objective": "Show Nia puts the bear back and closes the door through a visible action, not narration alone",
+            "emotional_effect": "sad"
+          },
+          "blocking": [
+            {
+              "character": "nia",
+              "start": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "end": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "facing": 80.9,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "locker_thirteen",
+              "emotion_end": "sad"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s4_0",
+              "actor": "nia",
+              "action": "interact_prop",
+              "target_character": null,
+              "target_prop": "locker_thirteen",
+              "start": 0.6,
+              "end": 4.0,
+              "start_state": "before Not Yet",
+              "end_state": "She accepts the waiting.",
+              "purpose": "Nia puts the bear back and closes the door.",
+              "expected_result": "She accepts the waiting."
+            }
+          ],
+          "visible_props": [
+            "locker_thirteen",
+            "teddy_bear"
+          ],
+          "environment_events": [
+            "ev_locker_close"
+          ],
+          "camera": [
+            {
+              "id": "cam_s4_0",
+              "shot_purpose": "Nia puts the bear back and closes the door.",
+              "main_subject": "environment:locker_hall",
+              "reveal": "She accepts the waiting.",
+              "framing": "wide",
+              "required_details": [
+                "Nia puts the bear back and closes the door.",
+                "Locker 13 must be visibly present"
+              ],
+              "needs_reveal": false,
+              "focus": "environment",
+              "focus_id": "locker_hall"
+            },
+            {
+              "id": "cam_s4_1",
+              "shot_purpose": "Insert on Locker 13 to anchor the story object",
+              "main_subject": "prop:locker_thirteen",
+              "reveal": "She accepts the waiting.",
+              "framing": "insert",
+              "required_details": [
+                "Locker 13 in clear view",
+                "Not Yet"
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "locker_thirteen"
+            }
+          ],
+          "visual_summary": "Nia opens Locker 13. The door closes softly, the music box stops and the hallway exhales.. Camera: wide on environment:locker_hall"
+        }
+      ],
+      "props": [
+        {
+          "id": "locker_thirteen",
+          "name": "Locker 13",
+          "importance": "critical",
+          "first_appearance": 0,
+          "holder": null,
+          "twist_related": true,
+          "appearances": [
+            {
+              "scene": 0,
+              "holder": null,
+              "position": {
+                "x": -2.0,
+                "y": -0.4
+              },
+              "state": "closed and forbidden",
+              "transition": ""
+            },
+            {
+              "scene": 1,
+              "holder": null,
+              "position": {
+                "x": -1.2,
+                "y": -0.1
+              },
+              "state": "handle turning",
+              "transition": ""
+            },
+            {
+              "scene": 2,
+              "holder": null,
+              "position": {
+                "x": -0.4,
+                "y": 0.2
+              },
+              "state": "open",
+              "transition": ""
+            },
+            {
+              "scene": 3,
+              "holder": null,
+              "position": {
+                "x": 0.4,
+                "y": 0.5
+              },
+              "state": "open in memory",
+              "transition": ""
+            },
+            {
+              "scene": 4,
+              "holder": null,
+              "position": {
+                "x": 1.2,
+                "y": 0.8
+              },
+              "state": "closed again",
+              "transition": ""
+            }
+          ],
+          "state_changes": [
+            {
+              "scene": 1,
+              "state": "handle turning",
+              "note": "Changed from closed and forbidden to handle turning."
+            },
+            {
+              "scene": 2,
+              "state": "open",
+              "note": "Changed from handle turning to open."
+            },
+            {
+              "scene": 3,
+              "state": "open in memory",
+              "note": "Changed from open to open in memory."
+            },
+            {
+              "scene": 4,
+              "state": "closed again",
+              "note": "Changed from open in memory to closed again."
+            }
+          ]
+        },
+        {
+          "id": "music_box",
+          "name": "Music box",
+          "importance": "critical",
+          "first_appearance": 1,
+          "holder": null,
+          "twist_related": true,
+          "appearances": [
+            {
+              "scene": 1,
+              "holder": null,
+              "position": {
+                "x": -1.2,
+                "y": -0.1
+              },
+              "state": "playing through the metal",
+              "transition": ""
+            }
+          ],
+          "state_changes": []
+        },
+        {
+          "id": "teddy_bear",
+          "name": "Nia's teddy bear",
+          "importance": "critical",
+          "first_appearance": 2,
+          "holder": "nia",
+          "twist_related": true,
+          "appearances": [
+            {
+              "scene": 2,
+              "holder": "nia",
+              "position": {
+                "x": -1.25,
+                "y": 0.3
+              },
+              "state": "buried in lost things",
+              "transition": "Taken up by nia."
+            },
+            {
+              "scene": 3,
+              "holder": "nia",
+              "position": {
+                "x": -1.25,
+                "y": 0.3
+              },
+              "state": "held and recognised",
+              "transition": ""
+            },
+            {
+              "scene": 4,
+              "holder": "nia",
+              "position": {
+                "x": -1.25,
+                "y": 0.3
+              },
+              "state": "placed back inside",
+              "transition": ""
+            }
+          ],
+          "state_changes": [
+            {
+              "scene": 3,
+              "state": "held and recognised",
+              "note": "Changed from buried in lost things to held and recognised."
+            },
+            {
+              "scene": 4,
+              "state": "placed back inside",
+              "note": "Changed from held and recognised to placed back inside."
+            }
+          ]
+        },
+        {
+          "id": "letter",
+          "name": "Mom's letter",
+          "importance": "critical",
+          "first_appearance": 2,
+          "holder": "nia",
+          "twist_related": true,
+          "appearances": [
+            {
+              "scene": 2,
+              "holder": "nia",
+              "position": {
+                "x": -1.25,
+                "y": 0.3
+              },
+              "state": "hidden behind the teddy",
+              "transition": "Taken up by nia."
+            },
+            {
+              "scene": 3,
+              "holder": "nia",
+              "position": {
+                "x": -1.25,
+                "y": 0.3
+              },
+              "state": "read in the classroom",
+              "transition": ""
+            }
+          ],
+          "state_changes": [
+            {
+              "scene": 3,
+              "state": "read in the classroom",
+              "note": "Changed from hidden behind the teddy to read in the classroom."
+            }
+          ]
+        }
+      ],
+      "environment_events": [
+        {
+          "id": "ev_locker_open",
+          "type": "door_open",
+          "trigger": "Nia looks directly at locker thirteen",
+          "scene": 0,
+          "affected": "locker_hall",
+          "visual_change": "Locker 13 swings open with a long metallic groan.",
+          "narrative_consequence": "Nia breaks the school's oldest rule.",
+          "persists": true,
+          "state_after": "locker_open"
+        },
+        {
+          "id": "ev_hall_silent",
+          "type": "other",
+          "trigger": "Nia lifts the teddy bear",
+          "scene": 2,
+          "affected": "locker_hall",
+          "visual_change": "The hallway sound drops to nothing and every locker seems to lean in.",
+          "narrative_consequence": "The lost objects become personal.",
+          "persists": false,
+          "state_after": "hallway_silent"
+        },
+        {
+          "id": "ev_locker_close",
+          "type": "door_close",
+          "trigger": "Nia chooses not to force the locker",
+          "scene": 4,
+          "affected": "locker_hall",
+          "visual_change": "The door closes softly, the music box stops and the hallway exhales.",
+          "narrative_consequence": "Nia accepts that some doors wait.",
+          "persists": true,
+          "state_after": "locker_closed"
+        }
+      ],
+      "twist_clues": [
+        {
+          "clue": "The janitor crosses himself and says some doors open when you are ready.",
+          "planted_scene": 1,
+          "visual": "The janitor crosses himself and hurries past the closed locker while Nia watches.",
+          "payoff_scene": 3,
+          "evidence": [
+            "prop:locker_thirteen",
+            "action:act_s1_0",
+            "camera:cam_s1_0"
+          ]
+        },
+        {
+          "clue": "A music box plays inside the closed locker.",
+          "planted_scene": 1,
+          "visual": "The camera holds on the closed metal door as a faint music-box melody leaks out.",
+          "payoff_scene": 3,
+          "evidence": [
+            "prop:locker_thirteen",
+            "action:act_s1_0",
+            "camera:cam_s1_0"
+          ]
+        },
+        {
+          "clue": "A teddy bear with Nia's name sits in the pile of lost things.",
+          "planted_scene": 2,
+          "visual": "Nia's fingers find her own name stitched into the teddy bear's ear.",
+          "payoff_scene": 3,
+          "evidence": [
+            "prop:locker_thirteen",
+            "action:act_s2_0",
+            "camera:cam_s2_0"
+          ]
+        }
+      ],
+      "validation": {
+        "passed": true,
+        "checks": {
+          "story_contract": true,
+          "scene_mapping": true,
+          "scene_order": true,
+          "scene_objectives": true,
+          "empty_scenes": true,
+          "blocking_presence": true,
+          "blocking_references": true,
+          "protagonist_presence": true,
+          "blocking_bounds": true,
+          "blocking_continuity": true,
+          "action_agency": true,
+          "action_references": true,
+          "action_timing": true,
+          "generic_repetition": true,
+          "action_targets": true,
+          "narrative_event_coverage": true,
+          "prop_continuity": true,
+          "prop_ownership": true,
+          "environment_events": true,
+          "environment_contradictions": true,
+          "camera_intent": true,
+          "reveal_framing": true,
+          "twist_coverage": true,
+          "climax_continuity": true,
+          "scene_transitions": true
+        },
+        "issues": [],
+        "warnings": []
+      }
+    },
+    {
+      "label": "Comedy",
+      "notes": "template=five_robux_secret archetype=comedy reason=explicit_archetype",
+      "archetype": "comedy",
+      "title": "My Little Brother Sold My Secret for 5 Robux",
+      "seed": 105,
+      "target_duration": 60.0,
+      "storyboard_schema_version": "1.0",
+      "generator": "storyboard-hints",
+      "attempts": 1,
+      "coordinate_system": {
+        "units": "stage-metres",
+        "x": [
+          -6.0,
+          6.0
+        ],
+        "y": [
+          -3.5,
+          3.5
+        ],
+        "facing": "degrees, 0=toward audience, 90=stage right, 180=upstage, 270=stage left",
+        "layers": {
+          "foreground": "y >= 1.0",
+          "midground": "-1.0 < y < 1.0",
+          "background": "y <= -1.0"
+        }
+      },
+      "protagonist": "max",
+      "twist_reveal_scene": 3,
+      "scenes": [
+        {
+          "index": 0,
+          "beat": "hook",
+          "environment": "bedroom_max",
+          "objective": {
+            "audience_understanding": "Ben sells Max's secret for five Robux.",
+            "focus": "Five Robux and the change it causes",
+            "change": "The school knows by lunch.",
+            "narrative_event_scene": 0,
+            "why_scene_exists": "Max tries to buy Ben's silence back.",
+            "relation_previous": "Opening image: establish the world, protagonist and problem.",
+            "relation_next": "Sets up scene 1 ('Third Period'): The school chants Zoe's name and Ben collects signatures.",
+            "visual_objective": "Show Ben sells Max's secret for five Robux through a visible action, not narration alone",
+            "emotional_effect": "angry"
+          },
+          "blocking": [
+            {
+              "character": "max",
+              "start": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "end": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "facing": 208.1,
+              "orientation": "back",
+              "layer": "midground",
+              "attention_target": "five_robux",
+              "emotion_end": "sad"
+            },
+            {
+              "character": "ben",
+              "start": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "end": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "facing": 273.5,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "max",
+              "emotion_end": "angry"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s0_0",
+              "actor": "ben",
+              "action": "look",
+              "target_character": null,
+              "target_prop": null,
+              "start": 0.3,
+              "end": 2.0,
+              "start_state": "before The Sale",
+              "end_state": "The school knows by lunch.",
+              "purpose": "Ben sells Max's secret for five Robux.",
+              "expected_result": "The school knows by lunch."
+            },
+            {
+              "id": "act_s0_1",
+              "actor": "max",
+              "action": "react",
+              "target_character": null,
+              "target_prop": "five_robux",
+              "start": 2.5,
+              "end": 3.7,
+              "start_state": "before The Sale",
+              "end_state": "The school knows by lunch.",
+              "purpose": "Show Max reacting to Ben",
+              "expected_result": "The school knows by lunch."
+            }
+          ],
+          "visible_props": [
+            "five_robux"
+          ],
+          "environment_events": [],
+          "camera": [
+            {
+              "id": "cam_s0_0",
+              "shot_purpose": "Ben sells Max's secret for five Robux.",
+              "main_subject": "prop:five_robux",
+              "reveal": "The school knows by lunch.",
+              "framing": "insert",
+              "required_details": [
+                "Ben sells Max's secret for five Robux.",
+                "Five Robux must be visibly present",
+                "Clue: Ben insists he kept the secret for most of the day.",
+                "Ben pockets the Robux but keeps the envelope sealed and grins too hard."
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "five_robux"
+            },
+            {
+              "id": "cam_s0_1",
+              "shot_purpose": "Reaction shot on Max watching Ben",
+              "main_subject": "character:max",
+              "reveal": "The school knows by lunch.",
+              "framing": "reaction",
+              "required_details": [
+                "The Sale",
+                "The protagonist's face in frame"
+              ],
+              "needs_reveal": false,
+              "focus": "character",
+              "focus_id": "max"
+            }
+          ],
+          "visual_summary": "Ben looks. Camera: insert on prop:five_robux"
+        },
+        {
+          "index": 1,
+          "beat": "context",
+          "environment": "school_max",
+          "objective": {
+            "audience_understanding": "The school chants Zoe's name and Ben collects signatures.",
+            "focus": "Stack of envelopes and the change it causes",
+            "change": "He loses control of the story.",
+            "narrative_event_scene": 1,
+            "why_scene_exists": "Max hides from the attention.",
+            "relation_previous": "Follows scene 0 ('The Sale'): The school knows by lunch.",
+            "relation_next": "Sets up scene 2 ('The Chant'): The cafeteria claps; Ben sells seats; Zoe walks up to Max.",
+            "visual_objective": "Show The school chants Zoe's name and Ben collects signatures through a visible action, not narration alone",
+            "emotional_effect": "sad"
+          },
+          "blocking": [
+            {
+              "character": "max",
+              "start": {
+                "x": -1.6,
+                "y": 0.35
+              },
+              "end": {
+                "x": -1.2,
+                "y": -0.1
+              },
+              "facing": 0.0,
+              "orientation": "front",
+              "layer": "midground",
+              "attention_target": "envelopes",
+              "emotion_end": "shocked"
+            },
+            {
+              "character": "zoe",
+              "start": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "end": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "facing": 265.1,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "max",
+              "emotion_end": "sad"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s1_0",
+              "actor": "max",
+              "action": "run",
+              "target_character": null,
+              "target_prop": null,
+              "start": 0.6,
+              "end": 4.0,
+              "start_state": "before Third Period",
+              "end_state": "He loses control of the story.",
+              "purpose": "The school chants Zoe's name and Ben collects signatures.",
+              "expected_result": "He loses control of the story."
+            },
+            {
+              "id": "act_s1_1",
+              "actor": "zoe",
+              "action": "react",
+              "target_character": null,
+              "target_prop": "envelopes",
+              "start": 5.0,
+              "end": 7.4,
+              "start_state": "before Third Period",
+              "end_state": "He loses control of the story.",
+              "purpose": "Show Zoe reacting to Max",
+              "expected_result": "He loses control of the story."
+            }
+          ],
+          "visible_props": [
+            "envelopes",
+            "shirt"
+          ],
+          "environment_events": [
+            "ev_shirt_appears"
+          ],
+          "camera": [
+            {
+              "id": "cam_s1_0",
+              "shot_purpose": "The school chants Zoe's name and Ben collects signatures.",
+              "main_subject": "prop:envelopes",
+              "reveal": "He loses control of the story.",
+              "framing": "insert",
+              "required_details": [
+                "The school chants Zoe's name and Ben collects signatures.",
+                "Stack of envelopes must be visibly present",
+                "Clue: Ben runs around with a stack of envelopes and a card.",
+                "Ben runs past with a stack of envelopes and a card, hiding the writing with his thumb."
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "envelopes"
+            }
+          ],
+          "visual_summary": "Max runs. A hand-painted Zoe shirt appears and the chant spreads down the corridor.. Camera: insert on prop:envelopes"
+        },
+        {
+          "index": 2,
+          "beat": "escalation",
+          "environment": "school_max",
+          "objective": {
+            "audience_understanding": "The cafeteria claps; Ben sells seats; Zoe walks up to Max.",
+            "focus": "Five Robux and the change it causes",
+            "change": "The truth is about to surface.",
+            "narrative_event_scene": 2,
+            "why_scene_exists": "Max decides to face Zoe.",
+            "relation_previous": "Follows scene 1 ('Third Period'): He loses control of the story.",
+            "relation_next": "Sets up scene 3 ('The Real Secret'): Zoe asks about the surprise party; the school yells surprise.",
+            "visual_objective": "Show The cafeteria claps; Ben sells seats; Zoe walks up to Max through a visible action, not narration alone",
+            "emotional_effect": "shocked"
+          },
+          "blocking": [
+            {
+              "character": "max",
+              "start": {
+                "x": -1.2,
+                "y": -0.1
+              },
+              "end": {
+                "x": -1.2,
+                "y": -0.1
+              },
+              "facing": 69.4,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "five_robux",
+              "emotion_end": "surprised"
+            },
+            {
+              "character": "ben",
+              "start": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "end": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "facing": 265.1,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "max",
+              "emotion_end": "shocked"
+            },
+            {
+              "character": "zoe",
+              "start": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "end": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "facing": 265.1,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "max",
+              "emotion_end": "shocked"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s2_0",
+              "actor": "max",
+              "action": "look",
+              "target_character": null,
+              "target_prop": null,
+              "start": 1.2,
+              "end": 8.0,
+              "start_state": "before The Chant",
+              "end_state": "The truth is about to surface.",
+              "purpose": "The cafeteria claps; Ben sells seats; Zoe walks up to Max.",
+              "expected_result": "The truth is about to surface."
+            },
+            {
+              "id": "act_s2_1",
+              "actor": "ben",
+              "action": "react",
+              "target_character": null,
+              "target_prop": "five_robux",
+              "start": 10.0,
+              "end": 14.8,
+              "start_state": "before The Chant",
+              "end_state": "The truth is about to surface.",
+              "purpose": "Show Ben reacting to Max",
+              "expected_result": "The truth is about to surface."
+            }
+          ],
+          "visible_props": [
+            "five_robux",
+            "tray"
+          ],
+          "environment_events": [],
+          "camera": [
+            {
+              "id": "cam_s2_0",
+              "shot_purpose": "The cafeteria claps; Ben sells seats; Zoe walks up to Max.",
+              "main_subject": "prop:five_robux",
+              "reveal": "The truth is about to surface.",
+              "framing": "insert",
+              "required_details": [
+                "The cafeteria claps; Ben sells seats; Zoe walks up to Max.",
+                "Five Robux must be visibly present",
+                "Clue: Ben charges two Robux for front-row seats instead of denying anything.",
+                "Ben charges two Robux for front-row seats instead of denying the rumour."
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "five_robux"
+            }
+          ],
+          "visual_summary": "Max looks. Camera: insert on prop:five_robux"
+        },
+        {
+          "index": 3,
+          "beat": "climax",
+          "environment": "school_max",
+          "objective": {
+            "audience_understanding": "Zoe asks about the surprise party; the school yells surprise.",
+            "focus": "Stack of envelopes and the change it causes",
+            "change": "Max realises Ben protected the surprise.",
+            "narrative_event_scene": 3,
+            "why_scene_exists": "Zoe reveals the real secret.",
+            "relation_previous": "Follows scene 2 ('The Chant'): The truth is about to surface.",
+            "relation_next": "Sets up scene 4 ('Five Robux'): Max forgives Ben and pays five Robux for the photos.",
+            "visual_objective": "Show Zoe asks about the surprise party; the school yells surprise through a visible action, not narration alone",
+            "emotional_effect": "surprised"
+          },
+          "blocking": [
+            {
+              "character": "max",
+              "start": {
+                "x": -1.2,
+                "y": -0.1
+              },
+              "end": {
+                "x": -1.2,
+                "y": -0.1
+              },
+              "facing": 69.4,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "envelopes",
+              "emotion_end": "happy"
+            },
+            {
+              "character": "zoe",
+              "start": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "end": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "facing": 265.1,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "max",
+              "emotion_end": "surprised"
+            },
+            {
+              "character": "ben",
+              "start": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "end": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "facing": 265.1,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "max",
+              "emotion_end": "surprised"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s3_0",
+              "actor": "zoe",
+              "action": "look",
+              "target_character": null,
+              "target_prop": null,
+              "start": 0.9,
+              "end": 6.0,
+              "start_state": "before The Real Secret",
+              "end_state": "Max realises Ben protected the surprise.",
+              "purpose": "Zoe asks about the surprise party; the school yells surprise.",
+              "expected_result": "Max realises Ben protected the surprise."
+            },
+            {
+              "id": "act_s3_1",
+              "actor": "max",
+              "action": "react",
+              "target_character": null,
+              "target_prop": "envelopes",
+              "start": 7.5,
+              "end": 11.1,
+              "start_state": "before The Real Secret",
+              "end_state": "Max realises Ben protected the surprise.",
+              "purpose": "Show Max reacting to Zoe",
+              "expected_result": "Max realises Ben protected the surprise."
+            }
+          ],
+          "visible_props": [
+            "envelopes",
+            "microphone"
+          ],
+          "environment_events": [
+            "ev_party_reveal"
+          ],
+          "camera": [
+            {
+              "id": "cam_s3_0",
+              "shot_purpose": "Reveal the twist: The secret Ben sold was the surprise party he had been planning, not Max's crush.",
+              "main_subject": "prop:envelopes",
+              "reveal": "The secret Ben sold was the surprise party he had been planning, not Max's crush.",
+              "framing": "insert",
+              "required_details": [
+                "Zoe asks about the surprise party; the school yells surprise.",
+                "Stack of envelopes must be visibly present"
+              ],
+              "needs_reveal": true,
+              "focus": "prop",
+              "focus_id": "envelopes"
+            },
+            {
+              "id": "cam_s3_1",
+              "shot_purpose": "Reaction shot on Max watching Zoe",
+              "main_subject": "character:max",
+              "reveal": "Max realises Ben protected the surprise.",
+              "framing": "reaction",
+              "required_details": [
+                "The Real Secret",
+                "The protagonist's face in frame"
+              ],
+              "needs_reveal": false,
+              "focus": "character",
+              "focus_id": "max"
+            }
+          ],
+          "visual_summary": "Zoe looks. The card unfolds into a party plan, and the crowd turns from teasing to celebrating.. Camera: insert on prop:envelopes. Reveal: The secret Ben sold was the surprise party he had been planning, not Max's crush."
+        },
+        {
+          "index": 4,
+          "beat": "ending",
+          "environment": "class_max",
+          "objective": {
+            "audience_understanding": "Max forgives Ben and pays five Robux for the photos.",
+            "focus": "Five Robux and the change it causes",
+            "change": "The embarrassment becomes a memory.",
+            "narrative_event_scene": 4,
+            "why_scene_exists": "Max forgives Ben.",
+            "relation_previous": "Follows scene 3 ('The Real Secret'): Max realises Ben protected the surprise.",
+            "relation_next": "Closing image: resolve the conflict and show the new normal.",
+            "visual_objective": "Show Max forgives Ben and pays five Robux for the photos through a visible action, not narration alone",
+            "emotional_effect": "happy"
+          },
+          "blocking": [
+            {
+              "character": "max",
+              "start": {
+                "x": -1.2,
+                "y": -0.1
+              },
+              "end": {
+                "x": -1.2,
+                "y": -0.1
+              },
+              "facing": 69.4,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "five_robux",
+              "emotion_end": "happy"
+            },
+            {
+              "character": "zoe",
+              "start": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "end": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "facing": 265.1,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "max",
+              "emotion_end": "happy"
+            },
+            {
+              "character": "ben",
+              "start": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "end": {
+                "x": 1.7,
+                "y": 0.15
+              },
+              "facing": 265.1,
+              "orientation": "profile",
+              "layer": "midground",
+              "attention_target": "max",
+              "emotion_end": "happy"
+            }
+          ],
+          "actions": [
+            {
+              "id": "act_s4_0",
+              "actor": "max",
+              "action": "turn",
+              "target_character": null,
+              "target_prop": null,
+              "start": 0.6,
+              "end": 4.0,
+              "start_state": "before Five Robux",
+              "end_state": "The embarrassment becomes a memory.",
+              "purpose": "Max forgives Ben and pays five Robux for the photos.",
+              "expected_result": "The embarrassment becomes a memory."
+            },
+            {
+              "id": "act_s4_1",
+              "actor": "zoe",
+              "action": "react",
+              "target_character": null,
+              "target_prop": "five_robux",
+              "start": 5.0,
+              "end": 7.4,
+              "start_state": "before Five Robux",
+              "end_state": "The embarrassment becomes a memory.",
+              "purpose": "Show Zoe reacting to Max",
+              "expected_result": "The embarrassment becomes a memory."
+            }
+          ],
+          "visible_props": [
+            "five_robux",
+            "shirt"
+          ],
+          "environment_events": [],
+          "camera": [
+            {
+              "id": "cam_s4_0",
+              "shot_purpose": "Max forgives Ben and pays five Robux for the photos.",
+              "main_subject": "environment:class_max",
+              "reveal": "The embarrassment becomes a memory.",
+              "framing": "wide",
+              "required_details": [
+                "Max forgives Ben and pays five Robux for the photos.",
+                "Five Robux must be visibly present"
+              ],
+              "needs_reveal": false,
+              "focus": "environment",
+              "focus_id": "class_max"
+            },
+            {
+              "id": "cam_s4_1",
+              "shot_purpose": "Insert on Five Robux to anchor the story object",
+              "main_subject": "prop:five_robux",
+              "reveal": "The embarrassment becomes a memory.",
+              "framing": "insert",
+              "required_details": [
+                "Five Robux in clear view",
+                "Five Robux"
+              ],
+              "needs_reveal": false,
+              "focus": "prop",
+              "focus_id": "five_robux"
+            }
+          ],
+          "visual_summary": "Max turns. Camera: wide on environment:class_max"
+        }
+      ],
+      "props": [
+        {
+          "id": "five_robux",
+          "name": "Five Robux",
+          "importance": "critical",
+          "first_appearance": 0,
+          "holder": "ben",
+          "twist_related": true,
+          "appearances": [
+            {
+              "scene": 0,
+              "holder": "ben",
+              "position": {
+                "x": 2.05,
+                "y": 0.1
+              },
+              "state": "paid to Ben",
+              "transition": "Taken up by ben."
+            },
+            {
+              "scene": 2,
+              "holder": "ben",
+              "position": {
+                "x": 2.05,
+                "y": 0.1
+              },
+              "state": "charged for front-row seats",
+              "transition": "Off-screen between scenes 0 and 2; reintroduced here."
+            },
+            {
+              "scene": 4,
+              "holder": "ben",
+              "position": {
+                "x": 2.05,
+                "y": 0.1
+              },
+              "state": "paid again for party photos",
+              "transition": "Off-screen between scenes 2 and 4; reintroduced here."
+            }
+          ],
+          "state_changes": [
+            {
+              "scene": 2,
+              "state": "charged for front-row seats",
+              "note": "Changed from paid to Ben to charged for front-row seats."
+            },
+            {
+              "scene": 4,
+              "state": "paid again for party photos",
+              "note": "Changed from charged for front-row seats to paid again for party photos."
+            }
+          ]
+        },
+        {
+          "id": "envelopes",
+          "name": "Stack of envelopes",
+          "importance": "critical",
+          "first_appearance": 1,
+          "holder": "ben",
+          "twist_related": true,
+          "appearances": [
+            {
+              "scene": 1,
+              "holder": "max",
+              "position": {
+                "x": -1.2,
+                "y": -0.1
+              },
+              "state": "passed around the school",
+              "transition": "Taken up by max."
+            },
+            {
+              "scene": 3,
+              "holder": "ben",
+              "position": {
+                "x": 2.05,
+                "y": 0.1
+              },
+              "state": "opened to reveal the party plan",
+              "transition": "Off-screen between scenes 1 and 3; reintroduced here. Transferred from max to ben."
+            }
+          ],
+          "state_changes": [
+            {
+              "scene": 3,
+              "state": "opened to reveal the party plan",
+              "note": "Changed from passed around the school to opened to reveal the party plan."
+            }
+          ]
+        },
+        {
+          "id": "shirt",
+          "name": "Zoe shirt",
+          "importance": "supporting",
+          "first_appearance": 1,
+          "holder": null,
+          "twist_related": false,
+          "appearances": [
+            {
+              "scene": 1,
+              "holder": null,
+              "position": {
+                "x": -1.2,
+                "y": -0.1
+              },
+              "state": "worn by chanting students",
+              "transition": ""
+            },
+            {
+              "scene": 4,
+              "holder": null,
+              "position": {
+                "x": 1.2,
+                "y": 0.8
+              },
+              "state": "needing an explanation",
+              "transition": "Off-screen between scenes 1 and 4; reintroduced here."
+            }
+          ],
+          "state_changes": [
+            {
+              "scene": 4,
+              "state": "needing an explanation",
+              "note": "Changed from worn by chanting students to needing an explanation."
+            }
+          ]
+        },
+        {
+          "id": "tray",
+          "name": "Cafeteria tray",
+          "importance": "background",
+          "first_appearance": 2,
+          "holder": "max",
+          "twist_related": false,
+          "appearances": [
+            {
+              "scene": 2,
+              "holder": "max",
+              "position": {
+                "x": -0.85,
+                "y": -0.15
+              },
+              "state": "held as a shield",
+              "transition": "Taken up by max."
+            }
+          ],
+          "state_changes": []
+        },
+        {
+          "id": "microphone",
+          "name": "Cafeteria microphone",
+          "importance": "supporting",
+          "first_appearance": 3,
+          "holder": "zoe",
+          "twist_related": false,
+          "appearances": [
+            {
+              "scene": 3,
+              "holder": "zoe",
+              "position": {
+                "x": 2.05,
+                "y": 0.1
+              },
+              "state": "held by Zoe",
+              "transition": "Taken up by zoe."
+            }
+          ],
+          "state_changes": []
+        }
+      ],
+      "environment_events": [
+        {
+          "id": "ev_shirt_appears",
+          "type": "environment_transform",
+          "trigger": "The rumour spreads",
+          "scene": 1,
+          "affected": "school_max",
+          "visual_change": "A hand-painted Zoe shirt appears and the chant spreads down the corridor.",
+          "narrative_consequence": "Max's private crush becomes public chaos.",
+          "persists": true,
+          "state_after": "school_chanting"
+        },
+        {
+          "id": "ev_party_reveal",
+          "type": "environment_transform",
+          "trigger": "Zoe opens the card",
+          "scene": 3,
+          "affected": "school_max",
+          "visual_change": "The card unfolds into a party plan, and the crowd turns from teasing to celebrating.",
+          "narrative_consequence": "The real secret is the surprise party.",
+          "persists": true,
+          "state_after": "party_revealed"
+        }
+      ],
+      "twist_clues": [
+        {
+          "clue": "Ben insists he kept the secret for most of the day.",
+          "planted_scene": 0,
+          "visual": "Ben pockets the Robux but keeps the envelope sealed and grins too hard.",
+          "payoff_scene": 3,
+          "evidence": [
+            "prop:five_robux",
+            "action:act_s0_0",
+            "camera:cam_s0_0"
+          ]
+        },
+        {
+          "clue": "Ben runs around with a stack of envelopes and a card.",
+          "planted_scene": 1,
+          "visual": "Ben runs past with a stack of envelopes and a card, hiding the writing with his thumb.",
+          "payoff_scene": 3,
+          "evidence": [
+            "prop:envelopes",
+            "action:act_s1_0",
+            "camera:cam_s1_0"
+          ]
+        },
+        {
+          "clue": "Ben charges two Robux for front-row seats instead of denying anything.",
+          "planted_scene": 2,
+          "visual": "Ben charges two Robux for front-row seats instead of denying the rumour.",
+          "payoff_scene": 3,
+          "evidence": [
+            "prop:five_robux",
+            "action:act_s2_0",
+            "camera:cam_s2_0"
+          ]
+        }
+      ],
+      "validation": {
+        "passed": true,
+        "checks": {
+          "story_contract": true,
+          "scene_mapping": true,
+          "scene_order": true,
+          "scene_objectives": true,
+          "empty_scenes": true,
+          "blocking_presence": true,
+          "blocking_references": true,
+          "protagonist_presence": true,
+          "blocking_bounds": true,
+          "blocking_continuity": true,
+          "action_agency": true,
+          "action_references": true,
+          "action_timing": true,
+          "action_targets": true,
+          "generic_repetition": true,
+          "narrative_event_coverage": true,
+          "prop_continuity": true,
+          "prop_ownership": true,
+          "environment_events": true,
+          "environment_contradictions": true,
+          "camera_intent": true,
+          "reveal_framing": true,
+          "twist_coverage": true,
+          "climax_continuity": true,
+          "scene_transitions": true
+        },
+        "issues": [],
+        "warnings": []
+      }
+    }
+  ]
+}

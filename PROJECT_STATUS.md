@@ -12,6 +12,9 @@
   - `src/narrative.py` — Phase B narrative engine: canonical archetypes/aliases, duration budgets, deterministic rotation, causal/foreshadowing validation gate.
   - `src/story_templates.py` — 13 original deterministic templates covering the 12 required archetypes, each with a narrative contract.
   - `src/story_generator.py` — Groq -> Pollinations -> template fallback; auto direction (actions/camera/SFX/timing); budget-aware prompt and narrative-gate rejection with template fallback.
+  - `src/storyboard_models.py` — Phase C storyboard contract: stage coordinates, blocking, typed actions, props/state changes, environment events, camera intent, scene objectives and twist-clue visuals.
+  - `src/storyboard.py` — deterministic storyboard planner and validation gate with bounded hints -> generic -> minimal retries.
+  - `src/storyboard_hints.py` — curated props, environment events and clue visuals for all 13 built-in templates.
   - `src/face_generator.py` — procedural 512x512 Pillow face textures (9 expressions).
   - `src/voice_and_timing.py` — Edge TTS with real WordBoundary timestamps, espeak/Piper fallbacks, scene retiming.
   - `src/subtitle_generator.py` — ASS subtitles (1-2 words, keyword highlight, safe margins).
@@ -23,13 +26,13 @@
 - Entrypoint: `run_pipeline.py` (stages + manifest + dry-run).
 - GitHub Actions workflow: `.github/workflows/generate-roblox-short.yml` (manual dispatch, artifact upload).
 - OpenCode skill: `.opencode/skills/roblox-story/SKILL.md` and command `.opencode/command/roblox-story.md`.
-- Tests: `tests/` (schema, narrative, faces, SFX/music, subtitles).
+- Tests: `tests/` (schema, narrative, storyboard, faces, SFX/music, subtitles).
 - Assets: `assets/fonts/Bangers-Regular.ttf` + OFL license.
 
 ### Verified locally (phone)
 
 - `python3 -m py_compile` on pipeline/blender/tests: pass.
-- `pytest -q`: 42 passed (Phase B).
+- `pytest -q`: 90 passed (42 pre-existing + 48 Phase C storyboard tests).
 - Face generation: 9 expressions x 3 characters produced (512x512 PNG).
 - SFX/music: 8 SFX + music WAVs generated (44.1kHz stereo, valid durations).
 - Edge TTS: real word-boundary timings verified (100% verified ratio on dry-run).
@@ -77,11 +80,35 @@
 - Phase B did not modify Blender, camera, renderer, audio or subtitle code and
   did not start Phase C.
 
+### Phase C storyboard intelligence (2026-12-09)
+
+- New `schema_version` 1.0 storyboard contract in `src/storyboard_models.py`
+  (stage metres, bounded positions, layers, facing, blocking, actions, props,
+  environment events, camera intent, objectives, twist visuals).
+- New deterministic planner and gate in `src/storyboard.py`. It retries curated
+  hints -> generic extraction -> minimal required plan, and rejects missing
+  objectives/protagonist/actors, invalid references, out-of-bounds positions,
+  missing action targets, missing event coverage, broken prop continuity,
+  teleportation, contradictory environment states, unannounced critical props,
+  missing twist clues, empty scenes, invalid scene order and missing Phase B
+  contract.
+- Curated hints for all 13 templates in `src/storyboard_hints.py`; provider
+  stories use a narration/lexicon fallback.
+- Pipeline integration: storyboard is generated after voice retiming, saved as
+  `build/storyboard.json` and `output/storyboard.json`, and recorded in the
+  manifest. The Blender renderer interface is intentionally unchanged.
+- Five fixed-seed samples: [`docs/PHASE_C_SAMPLES.md`](docs/PHASE_C_SAMPLES.md)
+  and [`docs/PHASE_C_SAMPLES.json`](docs/PHASE_C_SAMPLES.json).
+- Full report: [`docs/PHASE_C_REPORT.md`](docs/PHASE_C_REPORT.md).
+- Phase C did not modify Blender, audio or subtitle implementation and did not
+  start Phase D.
+
 ### Not yet verified
 
 - **Final 50-60s production render** at 720x1280/24fps. The preview render is verified; the final run has not been executed yet.
-- The Phase A findings have not yet been fixed; Phases B–J are the implementation plan.
-- Phase B stories are validated as data, not visually verified. No new video was rendered for Phase B.
+- The Phase A findings are addressed progressively by Phases B–J; D–J are not started.
+- Phase B/C stories and storyboards are validated as data, not visually verified. No new video was rendered for Phase C.
+- The Blender renderer does not consume `storyboard.json` yet; that is Phase D work.
 
 ### Known limitations / risks
 

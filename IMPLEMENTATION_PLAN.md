@@ -26,42 +26,57 @@ Build a fully automated 3D Roblox R6 story YouTube Shorts generator that can be 
      Provider stories that fail are rejected and the deterministic template is used.
    - Reproducible sample evidence: `docs/PHASE_B_SAMPLES.md`.
 
-2. **Face textures** (`src/face_generator.py`)
+2. **Storyboard intelligence** (`src/storyboard.py`, `src/storyboard_models.py`)
+   - Convert the validated story into a visual plan with coordinates, blocking,
+     typed actions, prop continuity, environment events, camera intent and
+     twist-clue visuals.
+   - Curated template hints cover all built-in stories; provider stories use a
+     narration/lexicon fallback.
+   - Hard gate rejects missing coverage, invalid references, teleportation,
+     contradictory environment states, unannounced props and missing clue
+     visuals.
+   - Persist `storyboard.json`; later phases consume it. The current renderer is
+     unchanged until Phase D.
+   - Reproducible sample evidence: `docs/PHASE_C_SAMPLES.md`.
+
+3. **Face textures** (`src/face_generator.py`)
    - Pillow renders 512x512 crisp expression PNGs per character.
    - No Blender image generation dependency.
 
-3. **Voice + timing** (`src/voice_and_timing.py`)
+4. **Voice + timing** (`src/voice_and_timing.py`)
    - Edge TTS with `boundary="WordBoundary"` for real word timestamps.
    - Fallbacks: Piper, espeak-ng, silent scratch (silent is QC-fail for final).
    - Retimes scenes to actual audio duration.
 
-4. **Subtitles** (`src/subtitle_generator.py`)
+5. **Subtitles** (`src/subtitle_generator.py`)
    - ASS captions from word timings.
    - 1–2 words, uppercase, outline/shadow, keyword gold highlight, mobile-safe margin.
 
-5. **Audio** (`src/sfx_generator.py`, `src/assemble_video.py`)
+6. **Audio** (`src/sfx_generator.py`, `src/assemble_video.py`)
    - Original NumPy SFX + procedural music bed.
    - Mix with ducking and loudness normalization.
 
-6. **3D render** (`blender/*.py`)
+7. **3D render** (`blender/*.py`)
    - Procedural R6 block characters and modular environments.
    - Deterministic actions/camera/face swaps keyed by scene timings.
    - Headless Cycles CPU default.
 
-7. **Assembly** (`src/assemble_video.py`)
+8. **Assembly** (`src/assemble_video.py`)
    - FFmpeg burns ASS subtitles, muxes AAC audio, outputs H.264 MP4 faststart.
    - Generates `cover.png`.
 
-8. **Quality control** (`src/quality_control.py`)
+9. **Quality control** (`src/quality_control.py`)
    - ffprobe format checks.
    - blackdetect / freezedetect / silencedetect / volumedetect.
    - Writes `quality_report.json`.
 
 ## Verification strategy
 
-- Unit tests for schema, narrative contract, rotation, duration budget, faces,
-  SFX/music, subtitles.
+- Unit tests for schema, narrative contract, storyboard planning/validation,
+  rotation, duration budget, faces, SFX/music, subtitles.
 - Five fixed-seed sample stories evaluated in Phase B (`docs/PHASE_B_SAMPLES.md`).
+- Five fixed-seed sample storyboards evaluated in Phase C
+  (`docs/PHASE_C_SAMPLES.md`).
 - Local dry-run (`--dry-run`) for non-Blender stages on phone.
 - GitHub Actions preview run (30s) for real render.
 - Final run (50–60s) only after preview artifact/QC passes.

@@ -39,12 +39,14 @@ from src.multimodal_analysis import analyze_reference, render_style_brief_markdo
 from src.quality_control import run_quality_checks, write_quality_report
 from src.sfx_generator import generate_all_sfx, generate_music_for_story
 from src.story_generator import generate_story
+from src.storyboard import StoryboardContractError, generate_storyboard
+from src.storyboard_models import Storyboard
 from src.subtitle_generator import generate_ass
 from src.utils import ensure_ffmpeg, find_font, json_dump, json_load, setup_logging, utc_now, which
 from src.voice_and_timing import synthesize_story_voice
 
 
-STAGES = ["story", "faces", "voice", "subtitles", "audio", "render", "assemble", "qc", "all"]
+STAGES = ["story", "storyboard", "faces", "voice", "subtitles", "audio", "render", "assemble", "qc", "all"]
 
 
 def parse_args() -> argparse.Namespace:
@@ -276,6 +278,42 @@ def main() -> int:
         voice_manifest = json_load(voice_manifest_path)
         words = json_load(words_path)
 
+        # 3b) Storyboard (Phase C). Generated after voice retiming so action
+        # timings match the durations the renderer will actually use.
+        storyboard_path = config.build_dir / "storyboard.json"
+        if args.stage in {"all", "storyboard"} or not storyboard_path.exists():
+            try:
+                board_result = generate_storyboard(story)
+            except StoryboardContractError as exc:
+                raise RuntimeError(f"Phase C storyboard rejected the story: {exc}") from exc
+            storyboard = board_result.storyboard
+            json_dump(storyboard.dict(), storyboard_path)
+            shutil.copy2(storyboard_path, config.output_dir / "storyboard.json")
+            manifest["stages"]["storyboard"] = {
+                "status": "ok",
+                "generator": board_result.generator,
+                "attempts": board_result.attempts,
+                "scenes": len(storyboard.scenes),
+                "props": len(storyboard.props),
+                "environment_events": len(storyboard.environment_events),
+                "twist_clues": len(storyboard.twist_clues),
+                "passed": board_result.report.passed,
+                "warnings": board_result.report.warnings,
+                "path": str(storyboard_path),
+            }
+            _write_manifest(manifest_path, manifest)
+            logger.info(
+                "Storyboard ready: %s scenes, %s props, %s events (%s, attempt %s)",
+                len(storyboard.scenes),
+                len(storyboard.props),
+                len(storyboard.environment_events),
+                board_result.generator,
+                board_result.attempts,
+            )
+        else:
+            storyboard = Storyboard.parse_obj(json_load(storyboard_path))
+            logger.info("Reusing storyboard: %s", storyboard_path)
+
         # 4) Subtitles
         ass_path = config.build_dir / "subtitles.ass"
         if args.stage in {"all", "subtitles"} or not ass_path.exists():
@@ -319,7 +357,7 @@ def main() -> int:
             logger.info("Reusing music: %s", music_path)
 
         # dry-run stops here.
-        if args.dry_run or args.stage in {"story", "faces", "voice", "subtitles", "audio"}:
+        if args.dry_run or args.stage in {"story", "storyboard", "faces", "voice", "subtitles", "audio"}:
             manifest["status"] = "ok"
             manifest["finished_utc"] = utc_now()
             _write_manifest(manifest_path, manifest)
@@ -411,6 +449,7 @@ def main() -> int:
         # Copy the canonical artifacts to output for convenience.
         shutil.copy2(story_path, config.output_dir / "story.json")
         shutil.copy2(words_path, config.output_dir / "words.json")
+        shutil.copy2(storyboard_path, config.output_dir / "storyboard.json")
         shutil.copy2(manifest_path, config.output_dir / "manifest.json")
 
         if not report["passed"] and config.qc.strict:

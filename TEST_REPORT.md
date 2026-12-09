@@ -1,5 +1,93 @@
 # Test Report
 
+## 2026-12-09 — Phase C storyboard intelligence
+
+### Environment
+
+Same local Android environment: Python 3.14.3, pydantic 1.10.27, no Blender.
+
+### Automated tests
+
+Command:
+
+```bash
+python3 -m pytest -q
+```
+
+Result: **90 passed** (42 pre-existing + 48 Phase C storyboard tests).
+
+Phase C test coverage (`tests/test_storyboard.py`):
+
+- storyboard schema round trip and deterministic serialisation;
+- coordinate bounds, layer/position consistency and action timing/target rules;
+- Phase B contract carried into every scene objective;
+- valid character/prop/camera references and protagonist presence;
+- action targets present in the scene; no out-of-scene timing;
+- narrative event coverage by actor action or environment event;
+- teleportation rejection across scenes and climax-to-ending;
+- prop first appearance, holder validity and reappearance transitions;
+- contradictory environment states rejected;
+- reveal scene must carry `needs_reveal` reveal/insert framing;
+- twist clue count, planted/payoff order, evidence and camera-detail coverage;
+- empty scenes, missing blocking, missing protagonist and missing objectives
+  rejected;
+- deterministic output for the same story;
+- generic fallback when curated template hints are unavailable;
+- legacy `schema_version: "1.0"` story loads but raises an actionable
+  `StoryboardContractError`;
+- every one of the 12 archetypes at 30s and 60s produces a valid storyboard;
+- all five required Phase C samples pass and the source documents exist.
+
+### Fuzz check
+
+Local sweep over 3 durations (30/50/60s) × 5 seeds × 12 archetypes = **180
+generated stories**:
+
+- 0 storyboard failures;
+- 174 valid on the first curated attempt;
+- 6 valid on the generic fallback attempt;
+- 0 needed the minimal no-prop/no-event fallback.
+
+### Real pipeline stage
+
+Command:
+
+```bash
+python3 run_pipeline.py --mode preview --duration 30 --seed 7 \
+  --stage storyboard --no-allow-network --output-dir output_c_test
+```
+
+Result: **pass**. Voice retiming produced `31.316s`; `build/storyboard.json`
+and `output/storyboard.json` were written with the same duration, 5 scenes,
+3 props, 1 environment event and 3 twist clue visuals. Re-validating the saved
+JSON against `build/story.json` returned `passed=true`, 0 issues, 0 warnings.
+
+### Five sample storyboards
+
+`python3 scripts/phase_c_samples.py` produced five 60s deterministic samples:
+
+| Archetype | Seed | Scenes | Props | Env events | Clue visuals | Gate |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| in_this_world | 101 | 5 | 4 | 2 | 3 | pass |
+| in_this_town | 102 | 5 | 5 | 3 | 2 | pass |
+| school_drama | 103 | 5 | 4 | 2 | 3 | pass |
+| mystery | 104 | 5 | 4 | 3 | 3 | pass |
+| comedy | 105 | 5 | 5 | 2 | 3 | pass |
+
+Full data: `docs/PHASE_C_SAMPLES.json` / `docs/PHASE_C_SAMPLES.md`.
+Report: `docs/PHASE_C_REPORT.md`.
+
+### Not run in Phase C
+
+- No Blender render was executed locally and no new MP4 was produced by the
+  local test run.
+- The Blender renderer still reads the Phase B story; it does not consume
+  `storyboard.json` yet.
+- No visual quality claim is made for the storyboard until the GitHub Actions
+  preview artifact is inspected.
+
+---
+
 ## 2026-12-09 — Phase B narrative engine
 
 ### Environment

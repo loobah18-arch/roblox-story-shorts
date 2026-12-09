@@ -15,6 +15,7 @@ Each run can publish these artifacts:
 - `final_short.mp4` — vertical 9:16 short (H.264 + AAC, faststart)
 - `cover.png` — thumbnail/cover image
 - `story.json` — validated story contract used by the renderer
+- `storyboard.json` — Phase C visual plan: blocking, actions, props, environment events, camera intent and twist-clue visuals
 - `words.json` — narration word timings (Edge TTS word boundaries when available)
 - `quality_report.json` — ffprobe/ffmpeg QC results
 
@@ -33,6 +34,8 @@ Normal target duration is 50–60 seconds. The first validation run should use a
 Topic (/roblox-story or workflow input)
   -> story_generator.py      (Groq -> Pollinations -> original templates)
   -> story.json              (Pydantic-validated contract)
+  -> storyboard.py           (Phase C visual plan + validation gate)
+  -> storyboard.json         (blocking/props/events/camera contract)
   -> face_generator.py       (Pillow 512x512 expression PNGs)
   -> voice_and_timing.py     (Edge TTS word boundaries; Piper/espeak fallback)
   -> subtitle_generator.py   (ASS captions, 1-2 words, keyword highlight)
@@ -77,7 +80,33 @@ python3 -m pytest -q
 python3 run_pipeline.py --topic "A mysterious missing bell" --mode preview --duration 30 --dry-run
 ```
 
-Dry-run produces `story.json`, faces, voice timing, `words.json`, ASS subtitles, SFX/music, and a manifest. It does **not** render 3D frames.
+Dry-run produces `story.json`, `storyboard.json`, faces, voice timing,
+`words.json`, ASS subtitles, SFX/music, and a manifest. It does **not** render
+3D frames.
+
+## Storyboard intelligence (Phase C)
+
+Every accepted story is converted into a deterministic visual plan before
+rendering:
+
+- stage coordinates (`x ∈ [-6, 6]`, `y ∈ [-3.5, 3.5]`) with foreground,
+  midground and background layers;
+- continuous character blocking, facing and attention targets;
+- typed actions with explicit target props/characters and scene-relative timing;
+- prop introductions, holders, state changes and off-screen transitions;
+- visible environment events with resulting states;
+- camera intent, including reveal/insert framing at the twist;
+- a visual clue for every Phase B twist clue, with evidence references.
+
+`validate_storyboard()` rejects missing objectives, absent protagonists, bad
+references, out-of-bounds positions, missing action targets, uncovered narrative
+events, prop continuity breaks, teleportation, contradictory environment states,
+unannounced critical/twist props, missing clue visuals, empty scenes and invalid
+scene order. The Blender renderer still reads the Phase B story; consuming the
+storyboard is Phase D work.
+
+Samples: `docs/PHASE_C_SAMPLES.md` and `docs/PHASE_C_SAMPLES.json`.
+Report: `docs/PHASE_C_REPORT.md`.
 
 ## /roblox-story skill
 
