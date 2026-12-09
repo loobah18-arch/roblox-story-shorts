@@ -111,7 +111,7 @@ def _town(geometry, materials, palette, rng, time_of_day):
     add_cube("road", (40.0, 10.0, 0.12), (0.0, -8.0, 0.02), material("road", "#3A3F47", roughness=0.95))
     for index in range(7):
         add_cube(f"road_line_{index}", (2.0, 0.3, 0.04), (-16.0 + index * 5.4, -8.0, 0.1), material("road_line", "#F4D35E", roughness=0.7))
-    colours = [palette[0], palette[1], palette[2], palette[3], palette[4]]
+    colours = [_colour(palette, i) for i in range(5)]
     for index, x in enumerate((-15.0, -8.0, 0.0, 8.0, 15.0)):
         width = rng.uniform(5.0, 7.2)
         depth = rng.uniform(5.0, 7.0)
@@ -177,8 +177,8 @@ def _street(geometry, materials, palette, rng):
     for index, (x, y) in enumerate(((-14.0, 12.0), (-4.0, 13.0), (7.0, 12.5), (16.0, 13.0))):
         width = rng.uniform(6.0, 8.0)
         height = rng.uniform(6.0, 9.0)
-        add_cube(f"house_{index}", (width, 7.0, height), (x, y, height / 2.0), material(f"house_{index}", [palette[0], palette[1], palette[3], palette[4]][index % 4], roughness=0.9))
-        add_cone(f"house_roof_{index}", width * 0.82, 3.0, (x, y, height + 1.4), material(f"house_roof_{index}", darken(palette[3], 0.7), roughness=0.9), vertices=4)
+        add_cube(f"house_{index}", (width, 7.0, height), (x, y, height / 2.0), material(f"house_{index}", _colour(palette, index), roughness=0.9))
+        add_cone(f"house_roof_{index}", width * 0.82, 3.0, (x, y, height + 1.4), material(f"house_roof_{index}", darken(_colour(palette, 3), 0.7), roughness=0.9), vertices=4)
         add_cube(f"house_door_{index}", (1.6, 0.2, 2.7), (x, y - 3.55, 1.35), materials["dark"])
         add_cube(f"house_window_{index}", (1.8, 0.16, 1.5), (x + width * 0.25, y - 3.55, height * 0.55), materials["window"])
     _car(geometry, materials, -7.0, 2.0, "#EF476F")
@@ -203,8 +203,8 @@ def _park(geometry, materials, palette, rng):
 
 def _house(geometry, materials, palette, rng):
     add_cube("house_lawn", (34.0, 24.0, 0.28), (0.0, 4.0, -0.1), material("house_lawn", "#6DBE63", roughness=0.95))
-    add_cube("house_body", (14.0, 10.0, 7.0), (0.0, 9.0, 3.5), material("house_body", palette[1], roughness=0.9))
-    add_cone("house_roof", 10.4, 4.2, (0.0, 9.0, 8.8), material("house_roof", darken(palette[3], 0.65), roughness=0.9), vertices=4)
+    add_cube("house_body", (14.0, 10.0, 7.0), (0.0, 9.0, 3.5), material("house_body", _colour(palette, 1), roughness=0.9))
+    add_cone("house_roof", 10.4, 4.2, (0.0, 9.0, 8.8), material("house_roof", darken(_colour(palette, 3), 0.65), roughness=0.9), vertices=4)
     add_cube("front_door", (2.2, 0.2, 3.4), (0.0, 3.88, 1.7), materials["dark"])
     for side in (-1, 1):
         add_cube(f"front_window_{side}", (2.4, 0.18, 1.8), (side * 3.9, 3.86, 3.3), materials["window"])
@@ -222,8 +222,8 @@ def _square(geometry, materials, palette, rng):
         add_cylinder(f"square_lamp_{index}", 0.11, 4.0, (x, 2.0, 2.0), materials["dark"], vertices=8)
         add_cube(f"square_lamp_head_{index}", (0.55, 0.55, 0.4), (x, 2.0, 4.2), materials["window_night"])
     for index, (x, y) in enumerate(((-12.0, 10.0), (12.0, 10.0), (-14.0, 15.0), (14.0, 15.0))):
-        add_cube(f"square_building_{index}", (8.0, 7.0, 9.0), (x, y + 4.0, 4.5), material(f"square_building_{index}", [palette[0], palette[1], palette[2], palette[4]][index % 4], roughness=0.9))
-        add_cube(f"square_roof_{index}", (8.7, 7.7, 0.5), (x, y + 4.0, 9.25), material(f"square_roof_{index}", darken(palette[3], 0.7), roughness=0.9))
+        add_cube(f"square_building_{index}", (8.0, 7.0, 9.0), (x, y + 4.0, 4.5), material(f"square_building_{index}", _colour(palette, index), roughness=0.9))
+        add_cube(f"square_roof_{index}", (8.7, 7.7, 0.5), (x, y + 4.0, 9.25), material(f"square_roof_{index}", darken(_colour(palette, 3), 0.7), roughness=0.9))
         for row in range(2):
             for column in range(3):
                 add_cube(
@@ -328,11 +328,11 @@ def build_environment(env: Dict, time_of_day: str = "day", scene_index: int = 0)
     geometry: List[object] = []
 
     materials = {
-        "floor": material(f"floor_{env_id}", palette[2] if len(palette) > 2 else "#DDB892", roughness=0.9),
-        "wall": material(f"wall_{env_id}", lighten(palette[0], 0.55), roughness=0.95),
-        "accent": material(f"accent_{env_id}", palette[1] if len(palette) > 1 else "#F6D365", roughness=0.85),
-        "dark": material(f"dark_{env_id}", darken(palette[3], 0.55) if len(palette) > 3 else "#3D405B", roughness=0.9),
-        "light": material(f"light_{env_id}", lighten(palette[2], 0.45) if len(palette) > 2 else "#F4F1DE", roughness=0.9),
+        "floor": material(f"floor_{env_id}", _colour(palette, 2, "#DDB892"), roughness=0.9),
+        "wall": material(f"wall_{env_id}", lighten(_colour(palette, 0), 0.55), roughness=0.95),
+        "accent": material(f"accent_{env_id}", _colour(palette, 1, "#F6D365"), roughness=0.85),
+        "dark": material(f"dark_{env_id}", darken(_colour(palette, 3, "#3D405B"), 0.55), roughness=0.9),
+        "light": material(f"light_{env_id}", lighten(_colour(palette, 2, "#F4F1DE"), 0.45), roughness=0.9),
         "window": material(f"window_{env_id}", "#BDE0FE", roughness=0.15, emission=0.18),
         "window_night": material(f"window_night_{env_id}", "#FFD166", roughness=0.3, emission=1.4, emission_colour="#FFC94A"),
     }
