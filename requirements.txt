@@ -1,0 +1,9 @@
+# Core pipeline (system Python)
+pydantic>=1.10,<2
+Pillow>=10.0
+numpy>=1.26,<3
+requests>=2.31
+edge-tts>=7.0,<8
+
+# Development / CI
+pytest>=8.0

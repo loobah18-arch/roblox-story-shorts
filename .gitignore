@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Local secrets / config
+.env
+.env.*
+!.env.example
+
+# Build + generated media (published via GitHub Actions artifacts, not git)
+build/
+output/*
+!output/.gitkeep
+*.blend1
+*.mp3
+*.wav
+*.mp4
+*.ass
+*.srt
+
+# OS
+.DS_Store
+Thumbs.db
+output_*/

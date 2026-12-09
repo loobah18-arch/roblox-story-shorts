@@ -1,0 +1,139 @@
+name: Generate Roblox Story Short
+
+# Scheduled generation is intentionally disabled; use workflow_dispatch from
+# the Actions tab or `gh workflow run` from a phone terminal.
+# schedule:
+#   - cron: "17 6 * * *"
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Story topic (or 'random')"
+        required: false
+        default: "random"
+        type: string
+      mode:
+        description: "preview (fast, lower res) or final (720x1280/24fps)"
+        required: false
+        default: "preview"
+        type: choice
+        options:
+          - preview
+          - final
+      duration:
+        description: "Target duration in seconds"
+        required: false
+        default: "30"
+        type: choice
+        options:
+          - "30"
+          - "50"
+          - "60"
+      seed:
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: roblox-story-short-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      PYTHONUNBUFFERED: "1"
+      TOPIC: ${{ inputs.topic }}
+      MODE: ${{ inputs.mode }}
+      DURATION: ${{ inputs.duration }}
+      SEED: ${{ inputs.seed }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GROQ_MODEL: ${{ vars.GROQ_MODEL || 'llama-3.3-70b-versatile' }}
+      POLLINATIONS_ENABLED: "true"
+      STRICT_QC: "true"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install system tools (FFmpeg, Blender, espeak-ng, fonts)
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng fonts-dejavu-core blender
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+          blender --version | head -n 2
+          espeak-ng --version 2>&1 | head -n 1 || true
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Unit tests
+        env:
+          ROBLOX_STORY_TEST_OFFLINE: "1"
+        run: python -m pytest -q
+
+      - name: Analyze reference metadata (non-blocking)
+        continue-on-error: true
+        run: python -c "from src.multimodal_analysis import analyze_reference; analyze_reference(output_path='build/reference_analysis.json')"
+
+      - name: Generate short
+        run: |
+          set -euxo pipefail
+          if [ -n "$SEED" ]; then
+            python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --seed "$SEED" --analyze-reference
+          else
+            python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --analyze-reference
+          fi
+
+      - name: Verify artifacts
+        run: |
+          set -euxo pipefail
+          test -s output/final_short.mp4
+          test -s output/cover.png
+          test -s output/story.json
+          test -s output/words.json
+          test -s output/quality_report.json
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 output/final_short.mp4
+
+      - name: Upload final video + metadata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roblox-short-${{ inputs.mode }}-${{ github.run_number }}
+          path: |
+            output/final_short.mp4
+            output/cover.png
+            output/story.json
+            output/words.json
+            output/quality_report.json
+            output/manifest.json
+            build/manifest.json
+            build/blender_render_manifest.json
+            build/logs/**
+            build/reference_analysis.json
+            build/reference_style_brief.md
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Job summary
+        if: always()
+        run: |
+          echo "## Roblox Story Short" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Mode: \`${{ inputs.mode }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Topic: \`${{ inputs.topic }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Run: #${{ github.run_number }}" >> "$GITHUB_STEP_SUMMARY"
+          python -c 'import json,os; p="output/quality_report.json"; print("QC report missing") if not os.path.exists(p) else (lambda r: print("- QC: %s" % ("PASS" if r.get("passed") else "FAIL"), "\n- Duration: %ss" % r.get("summary",{}).get("duration"), "\n- Resolution: %s" % r.get("summary",{}).get("resolution"), *["- Issue: %s" % i for i in r.get("issues",[])]))(json.load(open(p)))' >> "$GITHUB_STEP_SUMMARY"
