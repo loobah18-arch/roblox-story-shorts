@@ -36,11 +36,19 @@
 - FFmpeg assembly smoke test (synthetic labeled frames + real Edge audio/subtitles): produced playable MP4 (`480x854`, `h264`, `aac`, `4.0s`) verified by ffprobe. **Not a 3D Blender render.**
 - Dry-run (`--dry-run --no-allow-network`, preview 30s): completed end-to-end through story/faces/voice/subtitles/audio; manifest written.
 
+### GitHub Actions verification (real)
+
+- Preview run **48246517034** (`preview`, 30s, topic “The Boy Who Broke the World's Rule”): **SUCCESS**.
+  - URL: https://github.com/loobah18-arch/roblox-story-shorts/actions/runs/48246517034
+  - Artifact downloaded to `build/downloaded_48246517034/roblox-short-preview-3/`.
+  - `output/final_short.mp4` verified by ffprobe: `h264`, `480x854`, `15 fps`, `aac`, `48000 Hz`, `2 ch`, `34.988s`, `7,628,061 bytes`.
+  - `output/quality_report.json`: `passed=true`, 0 issues, 0 warnings; no black/freeze/silence intervals; mean volume `-17.9 dB`, max `-1.4 dB`.
+  - Duration was 34.988s for a 30s preview target (voice retiming produced a longer story than target).
+- Earlier runs 48242231583 and 48242717689 failed before producing a video; both failures were fixed and pushed (`81d1e1f`, `3cc07dc`).
+
 ### Not yet verified
 
-- **Actual Blender 3D render** (Blender not installed on phone).
-- **GitHub Actions end-to-end render** (must be triggered and observed).
-- Final 50-60s quality video.
+- **Final 50-60s production render** at 720x1280/24fps. The preview render is verified; the final run has not been executed yet.
 
 ### Known limitations / risks
 

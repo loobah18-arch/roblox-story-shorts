@@ -54,12 +54,39 @@ Dry-run evidence (template, preview 30s, no network):
 - Words: 61 narration words; 67 timed words total; verified ratio 1.0
 - Subtitles: 36 captions
 
+### GitHub Actions render (real, 2026-12-09)
+
+- Run: https://github.com/loobah18-arch/roblox-story-shorts/actions/runs/48246517034
+- Input: `mode=preview`, `duration=30`, topic `The Boy Who Broke the World's Rule`
+- Conclusion: **success** (all job steps passed, including Generate short / Verify artifacts / Upload final video + metadata).
+- Downloaded artifacts (`build/downloaded_48246517034/roblox-short-preview-3/`): `final_short.mp4`, `cover.png`, `story.json`, `words.json`, `manifest.json`, `quality_report.json`, `reference_analysis.json`.
+
+ffprobe on `output/final_short.mp4`:
+
+```text
+codec_name=h264
+codec_type=video
+width=480
+height=854
+r_frame_rate=15/1
+avg_frame_rate=15/1
+codec_name=aac
+codec_type=audio
+sample_rate=48000
+channels=2
+format_name=mov,mp4,m4a,3gp,3g2,mj2
+duration=34.988
+size=7628061
+bit_rate=1744154
+```
+
+QC report: `passed=true`, `issues=[]`, `warnings=[]`; black/freeze/silence intervals empty; mean volume `-17.9 dB`, max `-1.4 dB`.
+
 ### Not run / not verified
 
-- Blender 3D render locally: **not run** (Blender unavailable on device)
-- GitHub Actions render: **not run yet** in this report
-- Final 50-60s YouTube-ready artifact from Actions: **not verified yet**
+- Blender 3D render locally: **not run** (Blender unavailable on device).
+- Final 50-60s YouTube-ready artifact at 720x1280/24fps from Actions: **not verified yet**.
 
 ### Honest conclusion
 
-The non-render pipeline components are implemented and locally verified. The full 3D render/assembly path still requires a real GitHub Actions run with Blender installed; this report does **not** claim a completed 3D video artifact yet.
+The full 3D pipeline produced a real preview video on GitHub Actions and the artifact passed ffprobe/QC checks. The final 50-60s production render has not yet been run.
