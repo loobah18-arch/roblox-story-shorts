@@ -304,5 +304,8 @@ Weaknesses that remain:
 
 ## Commit
 
-Implementation commit: recorded in the final Phase B report message and in
-`git log` (`docs: record Phase B commit hash` follows the implementation commit).
+Phase B implementation commit: `54d2c9807dde25e21437c7f3aac71b5f26c7503c`
+(`feat(narrative): add Phase B story contract, gate, rotation and budgets`).
+
+The documentation follow-up that records this hash is a separate commit on
+`main`, so `git log` shows both.
