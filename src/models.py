@@ -13,19 +13,32 @@ from typing import Dict, List, Literal, Optional
 
 from pydantic import BaseModel, Field, root_validator, validator
 
-ARCHETYPES = [
+# Canonical Phase B story archetypes. Every generated story must use one of
+# these; legacy names are normalised through ``ARCHETYPE_ALIASES``.
+NARRATIVE_ARCHETYPES = [
     "in_this_world",
     "in_this_town",
     "school_drama",
     "friendship_betrayal",
     "poor_vs_rich",
-    "unexpected_consequences",
-    "funny_misunderstanding",
     "mystery",
-    "emotional",
+    "comedy",
+    "emotional_story",
     "fantasy",
     "social_experiment",
-    "unexpected_twist",
+    "unexpected_consequences",
+    "secret_identity",
+]
+
+ARCHETYPE_ALIASES = {
+    "funny_misunderstanding": "comedy",
+    "emotional": "emotional_story",
+    "unexpected_twist": "unexpected_consequences",
+}
+
+# Kept for callers that still import the old union (templates, tooling).
+ARCHETYPES = list(NARRATIVE_ARCHETYPES) + [
+    name for name in ARCHETYPE_ALIASES if name not in NARRATIVE_ARCHETYPES
 ]
 
 ENVIRONMENT_TYPES = [
@@ -239,6 +252,36 @@ class SFXEvent(BaseModel):
     gain: float = Field(0.5, ge=0.05, le=1.5)
 
 
+class NarrativeEvent(BaseModel):
+    """One causal story event.
+
+    The five questions are explicit so a validator can reject a story whose
+    scenes are not connected by cause and effect.
+    """
+
+    scene: int = Field(..., ge=0)
+    what: str = Field(..., min_length=3, max_length=240)
+    why: str = Field(..., min_length=3, max_length=240)
+    cause_scene: Optional[int] = Field(None, ge=0)
+    actor: str = Field(..., min_length=1, max_length=32)
+    decision: str = Field("", max_length=240)
+    change: str = Field(..., min_length=3, max_length=240)
+    next: str = Field(..., min_length=3, max_length=240)
+
+
+class TwistClue(BaseModel):
+    clue: str = Field(..., min_length=3, max_length=240)
+    planted_scene: int = Field(..., ge=0)
+    payoff_scene: Optional[int] = Field(None, ge=0)
+
+
+class Twist(BaseModel):
+    reveal: str = Field(..., min_length=3, max_length=300)
+    reveal_scene: int = Field(..., ge=0)
+    clues: List[TwistClue] = Field(..., min_items=1)
+    resolves_conflict: bool = True
+
+
 class Scene(BaseModel):
     index: int = Field(..., ge=0)
     beat: Literal["hook", "context", "escalation", "climax", "ending"]
@@ -263,6 +306,11 @@ class Scene(BaseModel):
     dialogue: List[DialogueLine] = Field(default_factory=list)
     sound_effects: List[SFXEvent] = Field(default_factory=list)
     transition: Literal["cut", "fade", "whip"] = "cut"
+    # Phase B narrative fields. They describe story intent only; the renderer
+    # does not need them, but every later phase reads them.
+    purpose: str = Field("", max_length=240)
+    decision: str = Field("", max_length=240)
+    consequence: str = Field("", max_length=240)
 
     @validator("narration")
     def _narration_clean(cls, value: str) -> str:
@@ -289,13 +337,27 @@ class SceneTiming(BaseModel):
 
 
 class Story(BaseModel):
-    schema_version: str = "1.0"
+    schema_version: str = "1.1"
     title: str = Field(..., min_length=3, max_length=90)
     topic: str = Field(..., min_length=1, max_length=200)
     hook_thumbnail_text: str = Field(..., min_length=3, max_length=70)
     duration: float = Field(..., ge=20.0, le=90.0)
     target_duration: float = Field(60.0, ge=20.0, le=90.0)
-    story_archetype: str = "unexpected_twist"
+    story_archetype: str = "unexpected_consequences"
+    # Phase B narrative contract. These are optional at the schema level so
+    # older story.json files still load; the narrative gate in
+    # ``src/narrative.py`` enforces them for every newly generated story.
+    narrative_archetype: str = ""
+    premise: str = ""
+    protagonist_id: str = ""
+    objective: str = ""
+    obstacle: str = ""
+    stakes: str = ""
+    resolution: str = ""
+    twist: Optional[Twist] = None
+    narrative_events: List[NarrativeEvent] = Field(default_factory=list)
+    narration_budget_words: Optional[int] = None
+    narration_wpm: float = 0.0
     narration: str = Field(..., min_length=20)
     characters: List[Character] = Field(..., min_items=1, max_items=8)
     environments: List[Environment] = Field(..., min_items=1, max_items=10)
@@ -349,6 +411,37 @@ class Story(BaseModel):
                     raise ValueError(f"dialogue references unknown character {line.character}")
                 if line.start > scene.duration + 1.0:
                     raise ValueError(f"dialogue starts outside scene {scene.index}")
+
+        protagonist_id = values.get("protagonist_id", "")
+        if protagonist_id and protagonist_id not in characters:
+            raise ValueError(f"protagonist_id references unknown character {protagonist_id}")
+
+        for event in values.get("narrative_events", []):
+            if event.scene >= len(scenes):
+                raise ValueError(f"narrative event references unknown scene {event.scene}")
+            if event.actor not in characters:
+                raise ValueError(f"narrative event references unknown actor {event.actor}")
+            if event.cause_scene is not None:
+                if event.cause_scene >= len(scenes):
+                    raise ValueError(f"narrative event cause references unknown scene {event.cause_scene}")
+                if event.cause_scene >= event.scene:
+                    raise ValueError(
+                        f"narrative event in scene {event.scene} has a cause in scene "
+                        f"{event.cause_scene}; causes must come earlier"
+                    )
+
+        twist = values.get("twist")
+        if twist is not None:
+            if twist.reveal_scene >= len(scenes):
+                raise ValueError(f"twist reveal references unknown scene {twist.reveal_scene}")
+            for clue in twist.clues:
+                if clue.planted_scene >= len(scenes):
+                    raise ValueError(f"twist clue references unknown scene {clue.planted_scene}")
+                if clue.planted_scene >= twist.reveal_scene:
+                    raise ValueError(
+                        f"twist clue in scene {clue.planted_scene} must be planted before "
+                        f"the reveal in scene {twist.reveal_scene}"
+                    )
 
         total_scene_time = sum(scene.duration for scene in scenes)
         if abs(total_scene_time - values.get("duration", 0.0)) > 1.0:

@@ -1,0 +1,474 @@
+{
+  "schema_version": "1.0",
+  "title": "The Boy Who Broke the World's Rule",
+  "topic": "The Boy Who Broke the World's Rule",
+  "hook_thumbnail_text": "HE BROKE THE RULE—AND THE SKY FELL",
+  "duration": 34.988,
+  "target_duration": 30.0,
+  "story_archetype": "unexpected_twist",
+  "narration": "The moment I stepped over the town’s red line, the sky dropped like a giant lid—and every grown-up vanished. Since I was little, everyone obeyed one rule: never cross the painted line. They said it held our world together. I thought they were scared of nothing. I ran back, but the line now floated above me. Houses tipped sideways, and Mara grabbed my hand as the whole town slid toward the edge. I leaped up and pushed the line back into place. The sky lifted. Then I spotted tiny footprints beneath it—mine, from the day I was born. Mara reappeared, smiling through tears. The rule hadn’t protected the town from me; it had protected me from falling out of a world that was breaking.",
+  "characters": [
+    {
+      "id": "leo",
+      "name": "Leo",
+      "role": "protagonist",
+      "skin": "#f2c49b",
+      "shirt": "#2e86c1",
+      "pants": "#34495e",
+      "hair": "#4b3024",
+      "hair_style": "spiky",
+      "accessory": "cap",
+      "height": 1.0,
+      "voice": "en-US-GuyNeural",
+      "seed": 2097290041
+    },
+    {
+      "id": "mara",
+      "name": "Mara",
+      "role": "supporting",
+      "skin": "#d99a75",
+      "shirt": "#e67e22",
+      "pants": "#6c3483",
+      "hair": "#24170f",
+      "hair_style": "bun",
+      "accessory": "glasses",
+      "height": 1.0,
+      "voice": "en-US-GuyNeural",
+      "seed": 2097290078
+    }
+  ],
+  "environments": [
+    {
+      "id": "square",
+      "type": "town_square",
+      "palette": [
+        "#72c7e7",
+        "#e9c46a",
+        "#547a4d"
+      ],
+      "time_of_day": "day"
+    },
+    {
+      "id": "hill",
+      "type": "park",
+      "palette": [
+        "#7bc8f6",
+        "#68a357",
+        "#d9e8e8"
+      ],
+      "time_of_day": "day"
+    }
+  ],
+  "scenes": [
+    {
+      "index": 0,
+      "beat": "hook",
+      "title": "The Falling Sky",
+      "environment": "square",
+      "duration": 4.726,
+      "narration": "The moment I stepped over the town’s red line, the sky dropped like a giant lid—and every grown-up vanished.",
+      "characters": [
+        "leo"
+      ],
+      "emotion": "shocked",
+      "actions": [
+        {
+          "character": "leo",
+          "action": "shock",
+          "start": 0.473,
+          "duration": 3.97,
+          "target": null,
+          "emotion": "shocked"
+        }
+      ],
+      "camera": [
+        {
+          "shot": "closeup",
+          "target": "leo",
+          "start": 0.0,
+          "duration": 4.726,
+          "move": "push_in",
+          "side": 1.0
+        }
+      ],
+      "dialogue": [],
+      "sound_effects": [
+        {
+          "name": "whoosh",
+          "start": 0.095,
+          "gain": 0.45
+        },
+        {
+          "name": "impact",
+          "start": 1.702,
+          "gain": 0.35
+        }
+      ],
+      "transition": "cut"
+    },
+    {
+      "index": 1,
+      "beat": "context",
+      "title": "The World's Rule",
+      "environment": "square",
+      "duration": 8.208,
+      "narration": "Since I was little, everyone obeyed one rule: never cross the painted line. They said it held our world together. I thought they were scared of nothing.",
+      "characters": [
+        "leo",
+        "mara"
+      ],
+      "emotion": "neutral",
+      "actions": [
+        {
+          "character": "leo",
+          "action": "walk",
+          "start": 0.492,
+          "duration": 5.252,
+          "target": {
+            "x": 0.15,
+            "y": 0.0
+          },
+          "emotion": "neutral"
+        },
+        {
+          "character": "mara",
+          "action": "idle",
+          "start": 0.657,
+          "duration": 3.283,
+          "target": null,
+          "emotion": "neutral"
+        }
+      ],
+      "camera": [
+        {
+          "shot": "wide",
+          "target": "scene",
+          "start": 0.0,
+          "duration": 4.103,
+          "move": "pull_out",
+          "side": 1.0
+        },
+        {
+          "shot": "medium",
+          "target": "leo",
+          "start": 4.103,
+          "duration": 4.105,
+          "move": "pan_right",
+          "side": -1.0
+        }
+      ],
+      "dialogue": [
+        {
+          "character": "mara",
+          "text": "Leo, don't!",
+          "start": 5.842,
+          "end": 7.858,
+          "emotion": "talking",
+          "voice": "en-US-GuyNeural"
+        }
+      ],
+      "sound_effects": [
+        {
+          "name": "pop",
+          "start": 0.492,
+          "gain": 0.3
+        }
+      ],
+      "transition": "cut"
+    },
+    {
+      "index": 2,
+      "beat": "escalation",
+      "title": "Beyond the Paint",
+      "environment": "hill",
+      "duration": 7.968,
+      "narration": "I ran back, but the line now floated above me. Houses tipped sideways, and Mara grabbed my hand as the whole town slid toward the edge.",
+      "characters": [
+        "leo",
+        "mara"
+      ],
+      "emotion": "surprised",
+      "actions": [
+        {
+          "character": "leo",
+          "action": "run",
+          "start": 0.159,
+          "duration": 2.709,
+          "target": {
+            "x": 0.7,
+            "y": 0.25
+          },
+          "emotion": "surprised"
+        },
+        {
+          "character": "mara",
+          "action": "shock",
+          "start": 0.558,
+          "duration": 1.753,
+          "target": null,
+          "emotion": "surprised"
+        }
+      ],
+      "camera": [
+        {
+          "shot": "tracking",
+          "target": "leo",
+          "start": 0.0,
+          "duration": 4.382,
+          "move": "follow",
+          "side": 1.0
+        },
+        {
+          "shot": "reaction",
+          "target": "mara",
+          "start": 4.382,
+          "duration": 3.586,
+          "move": "push_in",
+          "side": -1.0
+        }
+      ],
+      "dialogue": [
+        {
+          "character": "leo",
+          "text": "Hold on!",
+          "start": 5.746,
+          "end": 7.618,
+          "emotion": "talking",
+          "voice": "en-US-GuyNeural"
+        }
+      ],
+      "sound_effects": [
+        {
+          "name": "whoosh",
+          "start": 0.12,
+          "gain": 0.45
+        },
+        {
+          "name": "impact",
+          "start": 4.781,
+          "gain": 0.4
+        }
+      ],
+      "transition": "cut"
+    },
+    {
+      "index": 3,
+      "beat": "climax",
+      "title": "The Hidden Truth",
+      "environment": "hill",
+      "duration": 6.07,
+      "narration": "I leaped up and pushed the line back into place. The sky lifted. Then I spotted tiny footprints beneath it—mine, from the day I was born.",
+      "characters": [
+        "leo"
+      ],
+      "emotion": "shocked",
+      "actions": [
+        {
+          "character": "leo",
+          "action": "shock",
+          "start": 0.243,
+          "duration": 2.59,
+          "target": null,
+          "emotion": "shocked"
+        }
+      ],
+      "camera": [
+        {
+          "shot": "closeup",
+          "target": "leo",
+          "start": 0.0,
+          "duration": 3.338,
+          "move": "push_in",
+          "side": 1.0
+        },
+        {
+          "shot": "high_angle",
+          "target": "leo",
+          "start": 3.338,
+          "duration": 2.732,
+          "move": "pull_out",
+          "side": 1.0
+        }
+      ],
+      "dialogue": [],
+      "sound_effects": [
+        {
+          "name": "impact",
+          "start": 0.202,
+          "gain": 0.45
+        }
+      ],
+      "transition": "fade"
+    },
+    {
+      "index": 4,
+      "beat": "ending",
+      "title": "A Rule Made for Me",
+      "environment": "square",
+      "duration": 8.016,
+      "narration": "Mara reappeared, smiling through tears. The rule hadn’t protected the town from me; it had protected me from falling out of a world that was breaking.",
+      "characters": [
+        "leo",
+        "mara"
+      ],
+      "emotion": "happy",
+      "actions": [
+        {
+          "character": "leo",
+          "action": "wave",
+          "start": 0.641,
+          "duration": 4.167,
+          "target": null,
+          "emotion": "happy"
+        },
+        {
+          "character": "mara",
+          "action": "nod",
+          "start": 0.801,
+          "duration": 3.206,
+          "target": null,
+          "emotion": null
+        }
+      ],
+      "camera": [
+        {
+          "shot": "wide",
+          "target": "scene",
+          "start": 0.0,
+          "duration": 3.606,
+          "move": "pull_out",
+          "side": 1.0
+        },
+        {
+          "shot": "medium",
+          "target": "leo",
+          "start": 3.606,
+          "duration": 4.41,
+          "move": "orbit",
+          "side": -1.0
+        }
+      ],
+      "dialogue": [
+        {
+          "character": "mara",
+          "text": "You came back.",
+          "start": 5.794,
+          "end": 7.666,
+          "emotion": "talking",
+          "voice": "en-US-GuyNeural"
+        }
+      ],
+      "sound_effects": [
+        {
+          "name": "ding",
+          "start": 0.801,
+          "gain": 0.4
+        }
+      ],
+      "transition": "cut"
+    }
+  ],
+  "dialogue": [
+    {
+      "character": "mara",
+      "text": "Leo, don't!",
+      "start": 5.842,
+      "end": 7.858,
+      "emotion": "talking",
+      "voice": "en-US-GuyNeural"
+    },
+    {
+      "character": "leo",
+      "text": "Hold on!",
+      "start": 5.746,
+      "end": 7.618,
+      "emotion": "talking",
+      "voice": "en-US-GuyNeural"
+    },
+    {
+      "character": "mara",
+      "text": "You came back.",
+      "start": 5.794,
+      "end": 7.666,
+      "emotion": "talking",
+      "voice": "en-US-GuyNeural"
+    }
+  ],
+  "camera_directions": [
+    "scene 0: closeup / push_in on leo",
+    "scene 1: wide / pull_out on scene",
+    "scene 1: medium / pan_right on leo",
+    "scene 2: tracking / follow on leo",
+    "scene 2: reaction / push_in on mara",
+    "scene 3: closeup / push_in on leo",
+    "scene 3: high_angle / pull_out on leo",
+    "scene 4: wide / pull_out on scene",
+    "scene 4: medium / orbit on leo"
+  ],
+  "animation_actions": [
+    "scene 0: leo shock @ 0.5s",
+    "scene 1: leo walk @ 0.5s",
+    "scene 1: mara idle @ 0.7s",
+    "scene 2: leo run @ 0.2s",
+    "scene 2: mara shock @ 0.6s",
+    "scene 3: leo shock @ 0.2s",
+    "scene 4: leo wave @ 0.6s",
+    "scene 4: mara nod @ 0.8s"
+  ],
+  "emotion": "surprised",
+  "sound_effects": [
+    "whoosh",
+    "impact",
+    "pop",
+    "whoosh",
+    "impact",
+    "impact",
+    "ding"
+  ],
+  "scene_timing": [
+    {
+      "index": 0,
+      "title": "The Falling Sky",
+      "start": 0.0,
+      "end": 4.726,
+      "duration": 4.726
+    },
+    {
+      "index": 1,
+      "title": "The World's Rule",
+      "start": 4.726,
+      "end": 12.934,
+      "duration": 8.208
+    },
+    {
+      "index": 2,
+      "title": "Beyond the Paint",
+      "start": 12.934,
+      "end": 20.902,
+      "duration": 7.968
+    },
+    {
+      "index": 3,
+      "title": "The Hidden Truth",
+      "start": 20.902,
+      "end": 26.972,
+      "duration": 6.07
+    },
+    {
+      "index": 4,
+      "title": "A Rule Made for Me",
+      "start": 26.972,
+      "end": 34.988,
+      "duration": 8.016
+    }
+  ],
+  "keywords": [
+    "BOY",
+    "BROKE",
+    "WORLD'S",
+    "RULE"
+  ],
+  "seed": 2097290041,
+  "generator": "pollinations",
+  "created_utc": "2026-12-09T06:48:20+00:00"
+}

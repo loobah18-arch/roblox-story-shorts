@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
-TEMPLATE_VERSION = "1.0"
+TEMPLATE_VERSION = "2.0"
 
 # ---------------------------------------------------------------------------
 # Character palette
@@ -597,7 +597,7 @@ TEMPLATES: List[Dict[str, Any]] = [
     },
     {
         "id": "five_robux_secret",
-        "archetype": "funny_misunderstanding",
+        "archetype": "comedy",
         "title": "My Little Brother Sold My Secret for 5 Robux",
         "hook": "My little brother sold my deepest secret for five Robux. The whole school knew by lunch.",
         "topic_aliases": ["brother", "secret", "robux", "sold", "crush", "misunderstanding"],
@@ -627,7 +627,7 @@ TEMPLATES: List[Dict[str, Any]] = [
                 "beat": "context",
                 "title": "Third Period",
                 "environment": "school_max",
-                "narration": "By third period, people were chanting her name. Someone made a shirt. The principal announced it over the loudspeaker by accident. I wanted to disappear into my locker.",
+                "narration": "By third period, people were chanting her name. Someone made a shirt. Ben was running around with a stack of envelopes, asking people to sign a card. The principal announced the secret over the loudspeaker by accident. I wanted to disappear into my locker.",
                 "emotion": "sad",
                 "characters": ["max", "zoe"],
                 "dialogue": [],
@@ -663,7 +663,7 @@ TEMPLATES: List[Dict[str, Any]] = [
     },
     {
         "id": "ten_words",
-        "archetype": "emotional",
+        "archetype": "emotional_story",
         "title": "In This World, You Only Get Ten Words a Day",
         "hook": "In my world, everyone gets ten words a day. Say more, and you lose your voice forever.",
         "topic_aliases": ["words", "ten", "world", "voice", "sister", "emotional"],
@@ -857,7 +857,409 @@ TEMPLATES: List[Dict[str, Any]] = [
             },
         ],
     },
+    {
+        "id": "secret_dev",
+        "archetype": "secret_identity",
+        "title": "The Kid We Called Glitch Built Our Whole Game",
+        "hook": "Everyone at school played Skybreak. Nobody knew who made it. Then I saw the developer badge on the quiet kid's backpack.",
+        "topic_aliases": ["secret", "identity", "game", "developer", "glitch", "quiet kid", "creator"],
+        "keywords": ["SKYBREAK", "DEVELOPER", "GLITCH", "WREN", "CREATOR"],
+        "music": "suspense",
+        "characters": [
+            _character("jules", "Jules", skin="#F1C27D", shirt="#3A86FF", pants="#1D3557", hair="#3B2314", hair_style="short", voice=VOICES[0], seed=131),
+            _character("wren", "Wren", skin="#8D5524", shirt="#8338EC", pants="#2B2D42", hair="#1B1B1B", hair_style="bob", accessory="glasses", role="supporting", voice="en-US-MichelleNeural", height=0.9, seed=132),
+            _character("dex", "Dex", skin="#E0AC69", shirt="#EF476F", pants="#073B4C", hair="#5A3825", hair_style="spiky", role="antagonist", voice="en-US-EricNeural", seed=133),
+        ],
+        "environments": [
+            {"id": "school_hall", "type": "school", "palette": PALETTES["school_hall"]},
+            {"id": "school_class", "type": "classroom", "palette": PALETTES["classroom"]},
+            {"id": "school_stage", "type": "school", "palette": PALETTES["school"]},
+        ],
+        "scenes": [
+            {
+                "beat": "hook",
+                "title": "The Badge",
+                "environment": "school_hall",
+                "narration": "Everyone at school played Skybreak. Nobody knew who made it. Then I saw the developer badge on the quiet kid's backpack, the kid we'd called Glitch for two years.",
+                "emotion": "surprised",
+                "characters": ["jules", "wren", "dex"],
+                "dialogue": [],
+            },
+            {
+                "beat": "context",
+                "title": "The Notebook",
+                "environment": "school_class",
+                "narration": "Wren never spoke in class. People tripped her in the hall and laughed. But every time Skybreak broke, it was fixed by morning. Then I found her notebook: level maps, patch notes, my username circled.",
+                "emotion": "shocked",
+                "characters": ["jules", "wren"],
+                "dialogue": [{"character": "wren", "text": "Please don't tell anyone.", "emotion": "sad"}],
+            },
+            {
+                "beat": "escalation",
+                "title": "The Stolen Mod",
+                "environment": "school_hall",
+                "narration": "I asked her why she hid it. She said the game was the only place people were nice to her. Then I heard Dex bragging. He was entering the school tournament with a stolen mod Wren had already fixed.",
+                "emotion": "angry",
+                "characters": ["jules", "wren", "dex"],
+                "dialogue": [{"character": "dex", "text": "I'm going to win with my own code.", "emotion": "smug"}],
+            },
+            {
+                "beat": "climax",
+                "title": "The Showcase",
+                "environment": "school_stage",
+                "narration": "At the showcase, Dex held up the trophy. I took the mic and said, 'The creator is Wren.' She showed the developer key. Dex's mod crashed live. Everyone saw who really built Skybreak.",
+                "emotion": "surprised",
+                "characters": ["jules", "wren", "dex"],
+                "dialogue": [{"character": "jules", "text": "The creator is Wren.", "emotion": "angry"}],
+            },
+            {
+                "beat": "ending",
+                "title": "The Real Name",
+                "environment": "school_stage",
+                "narration": "Wren didn't get revenge. She taught Dex to code and kept her account. Now she sits with us at lunch. The kid we called Glitch built our world. We just never looked up.",
+                "emotion": "happy",
+                "characters": ["jules", "wren", "dex"],
+                "dialogue": [{"character": "wren", "text": "Call me Wren.", "emotion": "happy"}],
+            },
+        ],
+    },
 ]
+
+# ---------------------------------------------------------------------------
+# Narrative contracts (Phase B)
+#
+# Every template declares the story logic that the narrative gate verifies:
+# premise, objective, obstacle, stakes, resolution, one causal event per scene,
+# and a twist whose clues are planted *before* the reveal. The renderer does
+# not consume these fields yet; later phases use them to direct blocking.
+# ---------------------------------------------------------------------------
+
+NARRATIVE_CONTRACTS: Dict[str, Dict[str, Any]] = {
+    "laughing_law": {
+        "premise": "A town turns anyone who does not laugh at 8 PM into a streetlamp, and Milo's grieving mom refuses to laugh.",
+        "protagonist_id": "milo",
+        "objective": "Make his mom laugh for real before the town goes dark.",
+        "obstacle": "The town enforces fake laughter, his mom is too sad to perform, and refusing turns neighbours into lamps.",
+        "stakes": "His mom and the whole street lose their humanity if no real laugh happens.",
+        "resolution": "Mom's terrible joke breaks the spell; Milo learns the rule was about shared joy, not jokes.",
+        "twist": {
+            "reveal": "The law was never about laughing on command. It was a warning against laughing alone, and real shared laughter restores people.",
+            "reveal_scene": 4,
+            "resolves_conflict": True,
+            "clues": [
+                {"clue": "Milo says his mom has not laughed in three months.", "planted_scene": 0, "payoff_scene": 4},
+                {"clue": "Mom sits alone in the dark with the curtains closed while the street practises fake laughs.", "planted_scene": 1, "payoff_scene": 3},
+            ],
+        },
+        "events": [
+            {"scene": 0, "what": "Milo explains the laughing law and his mom's silence.", "why": "The town rule becomes a personal problem.", "cause_scene": None, "actor": "milo", "decision": "Milo decides the law is hurting his mom.", "change": "A town legend becomes a family emergency.", "next": "He watches the town rehearse fake laughter."},
+            {"scene": 1, "what": "The street practises fake laughs while Mom hides.", "why": "The rule is enforced by performance, not joy.", "cause_scene": 0, "actor": "milo", "decision": "Milo refuses to accept fake laughter as the answer.", "change": "He doubts the rule.", "next": "He refuses to perform."},
+            {"scene": 2, "what": "Milo refuses; a neighbour becomes a lamp and the mayor threatens them.", "why": "His refusal triggers the rule's punishment.", "cause_scene": 1, "actor": "milo", "decision": "Milo stands by his refusal.", "change": "The town starts going dark.", "next": "Mom steps in."},
+            {"scene": 3, "what": "Mom tells a terrible dad joke; Milo laughs, then she laughs, then the street laughs.", "why": "Real shared laughter is the counter to the rule.", "cause_scene": 2, "actor": "mom", "decision": "Mom chooses to be silly to save the town.", "change": "Lamps turn back into people.", "next": "Milo understands the rule."},
+            {"scene": 4, "what": "Milo explains the rule was about not laughing alone.", "why": "The theme resolves.", "cause_scene": 3, "actor": "milo", "decision": "Milo keeps laughing with his mom.", "change": "Grief becomes shared joy.", "next": "They laugh every night."},
+        ],
+    },
+    "hallway_rule": {
+        "premise": "A school's only rule, never run in the hallway, is literal: running knocks loose the giant domino holding the building up.",
+        "protagonist_id": "jay",
+        "objective": "Get Maya's inhaler from the far end of the hall before the bell.",
+        "obstacle": "Running is the only way to make it in time, but running destabilises the whole school.",
+        "stakes": "Maya's breathing and the entire school building.",
+        "resolution": "Jay catches the domino, returns the inhaler, and the hallway settles.",
+        "twist": {
+            "reveal": "The hallway stretches because a giant domino holds up the school, and Jay's sprint knocked it loose.",
+            "reveal_scene": 3,
+            "resolves_conflict": True,
+            "clues": [
+                {"clue": "The rule exists for a reason Jay has never seen.", "planted_scene": 0, "payoff_scene": 3},
+                {"clue": "Maya warns him not to run.", "planted_scene": 1, "payoff_scene": 2},
+                {"clue": "His footsteps echo twice and the floor tilts like a table.", "planted_scene": 2, "payoff_scene": 3},
+            ],
+        },
+        "events": [
+            {"scene": 0, "what": "Maya drops her inhaler and Jay learns the rule matters.", "why": "The rule is introduced with a real need.", "cause_scene": None, "actor": "jay", "decision": "Jay chooses to help his sister.", "change": "A normal school day becomes urgent.", "next": "The bell gets closer."},
+            {"scene": 1, "what": "The bell is thirty seconds away, so Jay runs.", "why": "Helping Maya requires breaking the rule.", "cause_scene": 0, "actor": "jay", "decision": "Jay breaks the rule to save Maya.", "change": "The hall begins to react.", "next": "The hallway stretches."},
+            {"scene": 2, "what": "The hallway stretches, lockers repeat, and the floor tilts.", "why": "Running destabilises the building.", "cause_scene": 1, "actor": "jay", "decision": "Jay keeps running toward the inhaler.", "change": "The school starts to collapse.", "next": "He sees the domino."},
+            {"scene": 3, "what": "A giant domino is loose; Jay walks back and catches it.", "why": "He must undo the damage he caused.", "cause_scene": 2, "actor": "jay", "decision": "Jay reverses carefully to fix what he broke.", "change": "The school steadies.", "next": "He gives Maya the inhaler."},
+            {"scene": 4, "what": "The school settles; the principal stays silent; Jay gives Maya the inhaler.", "why": "The consequence is resolved without a reward.", "cause_scene": 3, "actor": "jay", "decision": "Jay keeps his promise, almost.", "change": "The rule is respected.", "next": "Life returns to normal."},
+        ],
+    },
+    "doubling_coin": {
+        "premise": "A poor boy finds a coin that doubles only when he gives it away.",
+        "protagonist_id": "sam",
+        "objective": "Use the coin to feed his street without losing it.",
+        "obstacle": "The magic requires generosity, and a rich kid wants to buy the coin.",
+        "stakes": "His community's food supply and the coin's power.",
+        "resolution": "Sam gives the coin away; Grant learns to share, and the street eats together.",
+        "twist": {
+            "reveal": "The coin stops working when it is kept. Its value was always generosity, not money.",
+            "reveal_scene": 3,
+            "resolves_conflict": True,
+            "clues": [
+                {"clue": "The coin doubles only when Sam gives it away.", "planted_scene": 0, "payoff_scene": 3},
+                {"clue": "Grant asks why Sam would give the magic away.", "planted_scene": 1, "payoff_scene": 3},
+                {"clue": "Sam says he will think about Grant's offer.", "planted_scene": 2, "payoff_scene": 3},
+            ],
+        },
+        "events": [
+            {"scene": 0, "what": "Sam finds a coin that doubles when given away.", "why": "Poverty makes the magic matter.", "cause_scene": None, "actor": "sam", "decision": "Sam tests the coin by giving.", "change": "He can create food.", "next": "He shares a bread roll."},
+            {"scene": 1, "what": "Sam buys bread, shares it, and the coin doubles.", "why": "Generosity is the trigger.", "cause_scene": 0, "actor": "sam", "decision": "Sam shares instead of hoarding.", "change": "The street starts to eat.", "next": "The rich kids notice."},
+            {"scene": 2, "what": "The street is fed; Grant offers a thousand Robux for the coin.", "why": "Greed competes with generosity.", "cause_scene": 1, "actor": "grant", "decision": "Grant tries to buy the magic.", "change": "The coin's future is in question.", "next": "Sam makes a choice."},
+            {"scene": 3, "what": "Sam gives the coin away for free; Grant panics because it stops working, then buys lunch for the kid he ignored.", "why": "Keeping the coin kills its power.", "cause_scene": 2, "actor": "sam", "decision": "Sam gives the coin away.", "change": "Grant learns to share.", "next": "The street eats together."},
+            {"scene": 4, "what": "Sam is still not rich, but the street eats together every Friday.", "why": "Community is the real payoff.", "cause_scene": 3, "actor": "sam", "decision": "Sam chooses community over wealth.", "change": "A new normal begins.", "next": "Grant brings the bread now."},
+        ],
+    },
+    "stolen_game": {
+        "premise": "Ryan publishes Leo's game as his own, but the game hides a door only Leo's code can open.",
+        "protagonist_id": "leo",
+        "objective": "Get credit for the game and decide whether to save it, and the friendship.",
+        "obstacle": "Ryan's fame hides the theft, and Leo's rage leads him to delete the original files.",
+        "stakes": "Two years of work, a million players, and the friendship.",
+        "resolution": "Leo fixes the hidden door, gets credited, and chooses the friendship.",
+        "twist": {
+            "reveal": "The hidden rooms only open with Leo's code; Ryan cannot run the game without him.",
+            "reveal_scene": 3,
+            "resolves_conflict": True,
+            "clues": [
+                {"clue": "The loading screen says Ryan's name, not Leo's.", "planted_scene": 0, "payoff_scene": 3},
+                {"clue": "Ryan says Leo would have messed it up.", "planted_scene": 1, "payoff_scene": 2},
+                {"clue": "Leo deletes the original files and thinks that is the end.", "planted_scene": 2, "payoff_scene": 3},
+            ],
+        },
+        "events": [
+            {"scene": 0, "what": "Leo discovers Ryan published their game under his own name.", "why": "The theft creates the conflict.", "cause_scene": None, "actor": "leo", "decision": "Leo confronts Ryan.", "change": "Trust breaks.", "next": "Ryan dismisses him."},
+            {"scene": 1, "what": "Ryan says Leo would have ruined the launch.", "why": "Ryan rationalises the theft.", "cause_scene": 0, "actor": "ryan", "decision": "Ryan refuses to share credit.", "change": "Leo's anger hardens.", "next": "Leo retaliates."},
+            {"scene": 2, "what": "Leo deletes the original game files.", "why": "He wants to take the game away from Ryan.", "cause_scene": 1, "actor": "leo", "decision": "Leo sabotages the game.", "change": "He believes it is over.", "next": "The game breaks."},
+            {"scene": 3, "what": "The game breaks; Ryan calls at 2 AM because players found a door only Leo can open.", "why": "Leo's hidden code is the only fix.", "cause_scene": 2, "actor": "ryan", "decision": "Ryan admits he needs Leo.", "change": "Leo has leverage and a choice.", "next": "Leo decides whether to help."},
+            {"scene": 4, "what": "Leo fixes the door, gets credited, and keeps the friend who apologised.", "why": "The friendship is worth more than revenge.", "cause_scene": 3, "actor": "leo", "decision": "Leo chooses friendship over revenge.", "change": "Credit is restored.", "next": "They move forward."},
+        ],
+    },
+    "locker_thirteen": {
+        "premise": "A locker that should not exist opens for Nia and contains lost things, including her childhood teddy and a letter from her absent mom.",
+        "protagonist_id": "nia",
+        "objective": "Discover why the locker opened and what it wants.",
+        "obstacle": "The school denies the locker exists, the janitor warns her, and the contents are painful.",
+        "stakes": "Her hope that her mom will return.",
+        "resolution": "Nia learns the locker is a waiting room for lost things and chooses not to force it.",
+        "twist": {
+            "reveal": "The locker is not a monster or a puzzle; it is a waiting room for things and people who are not ready to return.",
+            "reveal_scene": 3,
+            "resolves_conflict": True,
+            "clues": [
+                {"clue": "The janitor crosses himself and says some doors open when you are ready.", "planted_scene": 1, "payoff_scene": 3},
+                {"clue": "A music box plays inside the closed locker.", "planted_scene": 1, "payoff_scene": 3},
+                {"clue": "A teddy bear with Nia's name sits in the pile of lost things.", "planted_scene": 2, "payoff_scene": 3},
+            ],
+        },
+        "events": [
+            {"scene": 0, "what": "Locker thirteen opens for Nia.", "why": "The impossible locker chooses her.", "cause_scene": None, "actor": "nia", "decision": "Nia looks inside.", "change": "A school legend becomes real.", "next": "She investigates."},
+            {"scene": 1, "what": "The janitor warns her and a music box plays inside.", "why": "The locker is connected to loss, not pranks.", "cause_scene": 0, "actor": "janitor", "decision": "Nia tells herself she is imagining it.", "change": "Curiosity becomes fear.", "next": "The handle turns."},
+            {"scene": 2, "what": "Nia finds lost things and her own teddy bear.", "why": "The locker returns what people have lost.", "cause_scene": 1, "actor": "nia", "decision": "Nia picks up the bear.", "change": "A painful memory surfaces.", "next": "She finds the letter."},
+            {"scene": 3, "what": "The letter from her mom reveals the locker is a waiting room.", "why": "Her mom left to get better, not to abandon her.", "cause_scene": 2, "actor": "nia", "decision": "Nia reads the letter.", "change": "Mystery becomes grief and hope.", "next": "She decides what to do."},
+            {"scene": 4, "what": "Nia puts the bear back and closes the door.", "why": "Some things should not be forced open.", "cause_scene": 3, "actor": "nia", "decision": "Nia chooses not to force her mom's return.", "change": "She accepts the waiting.", "next": "She knows where to find her."},
+        ],
+    },
+    "kindness_numbers": {
+        "premise": "A class wakes with numbers measuring kindness, and the quiet girl everyone ignores has 999,999.",
+        "protagonist_id": "owen",
+        "objective": "Raise his own number and understand the quiet girl's secret.",
+        "obstacle": "Kindness cannot be bought or performed, and his number stays at three.",
+        "stakes": "Status, self-worth, and how the class treats Mira.",
+        "resolution": "Mira explains that kindness happens unseen; the numbers vanish and the class changes.",
+        "twist": {
+            "reveal": "The numbers measured unobserved kindness. Mira's huge number came from helping people without credit.",
+            "reveal_scene": 3,
+            "resolves_conflict": True,
+            "clues": [
+                {"clue": "The teacher says the number measures kindness.", "planted_scene": 0, "payoff_scene": 3},
+                {"clue": "Gifts, compliments, and Robux barely move anyone's number.", "planted_scene": 1, "payoff_scene": 3},
+                {"clue": "Mira has a huge number even though nobody talks to her.", "planted_scene": 2, "payoff_scene": 3},
+            ],
+        },
+        "events": [
+            {"scene": 0, "what": "Numbers appear above everyone's head.", "why": "The social experiment begins.", "cause_scene": None, "actor": "owen", "decision": "Owen wants to raise his number.", "change": "Kindness becomes a public score.", "next": "The class tries to game it."},
+            {"scene": 1, "what": "Buying gifts and compliments barely moves the numbers.", "why": "Kindness cannot be bought.", "cause_scene": 0, "actor": "owen", "decision": "Owen tries buying kindness.", "change": "He learns the score is not for sale.", "next": "He notices Mira."},
+            {"scene": 2, "what": "Owen notices Mira's enormous number.", "why": "The quietest person has the highest score.", "cause_scene": 1, "actor": "owen", "decision": "Owen asks Mira for her secret.", "change": "The class attention shifts.", "next": "Mira answers."},
+            {"scene": 3, "what": "Mira says she helps when nobody is watching; Owen's number rises and Dex's falls.", "why": "Unobserved kindness is the real metric.", "cause_scene": 2, "actor": "mira", "decision": "Mira shares her secret.", "change": "Kindness is redefined.", "next": "The numbers disappear."},
+            {"scene": 4, "what": "The numbers vanish, but the class remembers who was kind when it did not count.", "why": "The lesson outlives the experiment.", "cause_scene": 3, "actor": "owen", "decision": "Owen chooses to keep being kind.", "change": "Mira is included.", "next": "A new normal begins."},
+        ],
+    },
+    "bedroom_door": {
+        "premise": "A door in Theo's bedroom opens into his room aged by grief, with a diary warning him to play guitar for his dad.",
+        "protagonist_id": "theo",
+        "objective": "Understand the warning and play for his dad.",
+        "obstacle": "He stopped playing, and the door shows a sad possible future.",
+        "stakes": "His dad's health and their relationship.",
+        "resolution": "Theo plays at the hospital, and the door disappears.",
+        "twist": {
+            "reveal": "The older room was not the future. It was a warning from a version of Theo who had already lost his dad.",
+            "reveal_scene": 2,
+            "resolves_conflict": True,
+            "clues": [
+                {"clue": "The diary is in Theo's handwriting and warns him not to sell the guitar.", "planted_scene": 1, "payoff_scene": 2},
+                {"clue": "The room is identical but older and dustier, as if a different Theo lived there.", "planted_scene": 0, "payoff_scene": 2},
+            ],
+        },
+        "events": [
+            {"scene": 0, "what": "A new door opens into an older version of Theo's room.", "why": "The impossible door creates the mystery.", "cause_scene": None, "actor": "theo", "decision": "Theo steps through.", "change": "His room becomes a warning.", "next": "He searches the desk."},
+            {"scene": 1, "what": "Theo finds a diary in his handwriting warning him to play for Dad.", "why": "The warning is personal and specific.", "cause_scene": 0, "actor": "theo", "decision": "Theo searches for the guitar.", "change": "He realises the room knows him.", "next": "He checks under the bed."},
+            {"scene": 2, "what": "Theo finds the guitar and realises the room is a warning, not the future.", "why": "The note from Dad proves the stakes are real.", "cause_scene": 1, "actor": "theo", "decision": "Theo decides to play.", "change": "Fear becomes resolve.", "next": "He goes to the hospital."},
+            {"scene": 3, "what": "Theo plays for Dad; his hands shake, but Dad cries.", "why": "The warning asked him to act now.", "cause_scene": 2, "actor": "theo", "decision": "Theo plays despite being afraid.", "change": "The relationship begins to heal.", "next": "The door disappears."},
+            {"scene": 4, "what": "The door is gone, but Theo keeps the guitar.", "why": "The real door was always in his hands.", "cause_scene": 3, "actor": "theo", "decision": "Theo keeps playing.", "change": "He accepts the future is made.", "next": "He plays for his dad again."},
+        ],
+    },
+    "gravity_break": {
+        "premise": "Gravity vanishes for everyone except Eli, who must use his weight to anchor the town.",
+        "protagonist_id": "eli",
+        "objective": "Rescue Mrs. Chen's cat and bring everyone back down.",
+        "obstacle": "Eli is the only person gravity still affects, and the street is a chain of floating people and cars.",
+        "stakes": "The whole street falling when gravity returns.",
+        "resolution": "They pull the cat down; gravity returns, and everyone lands safely.",
+        "twist": {
+            "reveal": "Gravity returns the moment the cat touches the ground. The town's linked arms, not a machine, restore it.",
+            "reveal_scene": 3,
+            "resolves_conflict": True,
+            "clues": [
+                {"clue": "Everything floats except Eli.", "planted_scene": 0, "payoff_scene": 3},
+                {"clue": "Mrs. Chen grabs a lamppost and Eli ropes her cart down.", "planted_scene": 1, "payoff_scene": 3},
+                {"clue": "The street links arms into a chain.", "planted_scene": 2, "payoff_scene": 3},
+            ],
+        },
+        "events": [
+            {"scene": 0, "what": "Gravity fails and everyone except Eli floats.", "why": "The world changes without warning.", "cause_scene": None, "actor": "eli", "decision": "Eli checks that he is still grounded.", "change": "He becomes the anchor.", "next": "People panic."},
+            {"scene": 1, "what": "Chen grabs a lamppost; Eli ropes her cart down; her cat is stuck above the bakery.", "why": "Eli can help because gravity still affects him.", "cause_scene": 0, "actor": "eli", "decision": "Eli helps Chen.", "change": "He becomes the town's rescuer.", "next": "He climbs toward the cat."},
+            {"scene": 2, "what": "Eli climbs floating cars, slips, and the street links arms to catch him.", "why": "He cannot do it alone.", "cause_scene": 1, "actor": "eli", "decision": "Eli climbs despite his fear.", "change": "The street becomes a chain.", "next": "They pull together."},
+            {"scene": 3, "what": "The chain pulls the cat down; gravity returns and everyone lands in a pile.", "why": "The town's bond restores gravity.", "cause_scene": 2, "actor": "eli", "decision": "Eli leads the chain.", "change": "Gravity is restored.", "next": "Everyone is safe."},
+            {"scene": 4, "what": "Scientists call it a glitch; Chen says the town remembered how to hold on.", "why": "The human explanation matters more than the official one.", "cause_scene": 3, "actor": "eli", "decision": "Eli chooses not to carry groceries alone.", "change": "The town stays connected.", "next": "Life returns to normal."},
+        ],
+    },
+    "five_robux_secret": {
+        "premise": "Max's little brother sells his deepest secret for five Robux, but the secret was a surprise party, not a crush.",
+        "protagonist_id": "max",
+        "objective": "Survive the school day and find out what Ben actually sold.",
+        "obstacle": "The whole school is chanting, the principal announces it, and Ben keeps monetising the chaos.",
+        "stakes": "Max's dignity and his friendship with Zoe.",
+        "resolution": "Zoe reveals the secret was the party, and Max forgives Ben.",
+        "twist": {
+            "reveal": "The secret Ben sold was the surprise party he had been planning, not Max's crush.",
+            "reveal_scene": 3,
+            "resolves_conflict": True,
+            "clues": [
+                {"clue": "Ben insists he kept the secret for most of the day.", "planted_scene": 0, "payoff_scene": 3},
+                {"clue": "Ben runs around with a stack of envelopes and a card.", "planted_scene": 1, "payoff_scene": 3},
+                {"clue": "Ben charges two Robux for front-row seats instead of denying anything.", "planted_scene": 2, "payoff_scene": 3},
+            ],
+        },
+        "events": [
+            {"scene": 0, "what": "Ben sells Max's secret for five Robux.", "why": "The betrayal creates the public embarrassment.", "cause_scene": None, "actor": "ben", "decision": "Max tries to buy Ben's silence back.", "change": "The school knows by lunch.", "next": "The rumour spreads."},
+            {"scene": 1, "what": "The school chants Zoe's name and Ben collects signatures.", "why": "The secret is being amplified.", "cause_scene": 0, "actor": "max", "decision": "Max hides from the attention.", "change": "He loses control of the story.", "next": "Lunch arrives."},
+            {"scene": 2, "what": "The cafeteria claps; Ben sells seats; Zoe walks up to Max.", "why": "Max cannot avoid the moment.", "cause_scene": 1, "actor": "max", "decision": "Max decides to face Zoe.", "change": "The truth is about to surface.", "next": "Zoe speaks."},
+            {"scene": 3, "what": "Zoe asks about the surprise party; the school yells surprise.", "why": "Ben's secret was the party.", "cause_scene": 2, "actor": "zoe", "decision": "Zoe reveals the real secret.", "change": "Max realises Ben protected the surprise.", "next": "Max has to explain the shirt."},
+            {"scene": 4, "what": "Max forgives Ben and pays five Robux for the photos.", "why": "The misunderstanding ends in friendship.", "cause_scene": 3, "actor": "max", "decision": "Max forgives Ben.", "change": "The embarrassment becomes a memory.", "next": "They laugh about it."},
+        ],
+    },
+    "ten_words": {
+        "premise": "Everyone gets ten words a day, and Ada saves hers while her sister June spends hers on songs, until June gets sick.",
+        "protagonist_id": "ada",
+        "objective": "Save June by getting the medicine from the city.",
+        "obstacle": "The phone call costs five words, the medicine is far away, and the limit is literal.",
+        "stakes": "June's life and Ada's voice.",
+        "resolution": "Ada spends her last words on 'I love you', loses her voice, and June sings for both of them.",
+        "twist": {
+            "reveal": "The voice-loss rule is real, and Ada chooses love over speech; June's first word each morning becomes Ada's name.",
+            "reveal_scene": 3,
+            "resolves_conflict": True,
+            "clues": [
+                {"clue": "The rule: ten words a day, or lose your voice forever.", "planted_scene": 0, "payoff_scene": 3},
+                {"clue": "June spends her words on jokes and songs.", "planted_scene": 0, "payoff_scene": 4},
+                {"clue": "The phone operator charges five words.", "planted_scene": 1, "payoff_scene": 3},
+                {"clue": "Ada has three words left after the call.", "planted_scene": 2, "payoff_scene": 3},
+            ],
+        },
+        "events": [
+            {"scene": 0, "what": "Ada explains the ten-word rule and June's loudness.", "why": "The rule and the sisters' contrast are established.", "cause_scene": None, "actor": "ada", "decision": "Ada saves her words.", "change": "Her silence becomes a strategy.", "next": "June gets sick."},
+            {"scene": 1, "what": "June is sick; Ada spends five words on the phone.", "why": "The medicine requires speech.", "cause_scene": 0, "actor": "ada", "decision": "Ada spends words to save June.", "change": "Half her day is gone.", "next": "The medicine arrives."},
+            {"scene": 2, "what": "Ada runs the medicine home; June whispers that she talked for her.", "why": "The sacrifice is already visible.", "cause_scene": 1, "actor": "ada", "decision": "Ada chooses her last three words.", "change": "She has three words left.", "next": "She speaks them."},
+            {"scene": 3, "what": "Ada says 'I love you' and loses her voice.", "why": "She chooses love over speech.", "cause_scene": 2, "actor": "ada", "decision": "Ada sacrifices her voice.", "change": "She cannot speak anymore.", "next": "She holds June."},
+            {"scene": 4, "what": "June sings enough for both of them and spends her first word on Ada's name.", "why": "The sacrifice is returned as love.", "cause_scene": 3, "actor": "june", "decision": "June uses her words for Ada.", "change": "Silence becomes connection.", "next": "They face each morning together."},
+        ],
+    },
+    "never_say_no": {
+        "premise": "The new kid Ren agrees to everything because he believes saying no means abandoning his little brother.",
+        "protagonist_id": "kai",
+        "objective": "Understand why Ren cannot say no and help him.",
+        "obstacle": "Ren's fear, a bully, a teacher who blames him, and a house fire.",
+        "stakes": "Ren and his little brother's safety, and Ren's ability to set boundaries.",
+        "resolution": "The town rallies; Kai gives Ren permission to say no, and Ren says it.",
+        "twist": {
+            "reveal": "Ren's compliance is not weakness. It is a survival habit from raising his brother alone, and saying no feels like leaving.",
+            "reveal_scene": 2,
+            "resolves_conflict": True,
+            "clues": [
+                {"clue": "Ren never says no to anything.", "planted_scene": 0, "payoff_scene": 2},
+                {"clue": "His hands shake and he says 'I can't' when asked why.", "planted_scene": 1, "payoff_scene": 2},
+                {"clue": "Ren says his little brother is the only person he has taken care of, so leaving feels impossible.", "planted_scene": 1, "payoff_scene": 4},
+            ],
+        },
+        "events": [
+            {"scene": 0, "what": "Ren agrees to every dare and insult; Kai tells him to say no.", "why": "The behaviour looks like weakness.", "cause_scene": None, "actor": "kai", "decision": "Kai decides to test Ren.", "change": "Kai becomes curious.", "next": "He dares Ren after class."},
+            {"scene": 1, "what": "Ren admits he cannot say no and mentions his little brother.", "why": "His fear is tied to responsibility.", "cause_scene": 0, "actor": "ren", "decision": "Ren admits why.", "change": "Kai sees the fear.", "next": "The house fire forces action."},
+            {"scene": 2, "what": "Ren's house catches fire; the town reveals he raises his brother alone.", "why": "The stakes become visible.", "cause_scene": 1, "actor": "kai", "decision": "Kai chooses to help.", "change": "The town rallies.", "next": "They find Ren and his brother."},
+            {"scene": 3, "what": "Kai tells Ren he can say no; Ren says it and cries.", "why": "Permission breaks the survival habit.", "cause_scene": 2, "actor": "ren", "decision": "Ren says no for the first time.", "change": "He learns boundaries are safe.", "next": "He practises."},
+            {"scene": 4, "what": "Ren says no to small things and the group cheers.", "why": "Recovery is gradual.", "cause_scene": 3, "actor": "kai", "decision": "Kai keeps supporting Ren.", "change": "Ren gains confidence.", "next": "They keep learning."},
+        ],
+    },
+    "future_shadow": {
+        "premise": "In a world where shadows show your future, Finn's shadow is empty until his sister needs him.",
+        "protagonist_id": "finn",
+        "objective": "Find a future worth having and save his sister.",
+        "obstacle": "His shadow stays empty no matter what he tries, and everyone mocks him.",
+        "stakes": "His identity and his sister's safety.",
+        "resolution": "Finn climbs to save Sage; his shadow smiles, and he accepts the future is made, not shown.",
+        "twist": {
+            "reveal": "The shadow was not empty because Finn had no future. It was waiting for the moment he chose courage.",
+            "reveal_scene": 3,
+            "resolves_conflict": True,
+            "clues": [
+                {"clue": "The shadow copies Finn with no costume or trophy.", "planted_scene": 0, "payoff_scene": 3},
+                {"clue": "Sage says his shadow is just late.", "planted_scene": 1, "payoff_scene": 3},
+                {"clue": "When Sage is trapped, his shadow climbs the wall first.", "planted_scene": 2, "payoff_scene": 3},
+            ],
+        },
+        "events": [
+            {"scene": 0, "what": "Finn's shadow shows no future while other shadows show theirs.", "why": "The world's rule makes him an outsider.", "cause_scene": None, "actor": "finn", "decision": "Finn tries to change his shadow.", "change": "His identity becomes a problem.", "next": "He experiments."},
+            {"scene": 1, "what": "Sports, games, and being loud all fail; Finn hides at home.", "why": "The future cannot be forced.", "cause_scene": 0, "actor": "finn", "decision": "Finn gives up.", "change": "He isolates himself.", "next": "Sage needs him."},
+            {"scene": 2, "what": "Sage gets stuck on the roof; every shadow points away, but Finn's climbs.", "why": "Courage is required before the future appears.", "cause_scene": 1, "actor": "finn", "decision": "Finn follows his shadow.", "change": "He acts without a promised future.", "next": "He reaches the roof."},
+            {"scene": 3, "what": "Finn pulls Sage through the window and his shadow smiles.", "why": "The future responds to his choice.", "cause_scene": 2, "actor": "finn", "decision": "Finn saves his sister.", "change": "His shadow shows a future.", "next": "He understands the dare."},
+            {"scene": 4, "what": "The shadow now moves ahead of Finn.", "why": "The future is made by action.", "cause_scene": 3, "actor": "finn", "decision": "Finn keeps moving.", "change": "He accepts uncertainty.", "next": "He lives forward."},
+        ],
+    },
+    "secret_dev": {
+        "premise": "The class bullies a quiet kid called Glitch, then Jules discovers she secretly created the game that made the school famous.",
+        "protagonist_id": "jules",
+        "objective": "Find out whether Wren really built Skybreak and decide whether to tell the school.",
+        "obstacle": "Wren begs him to stay quiet, Dex plans to steal credit, and speaking up could make the bullying worse.",
+        "stakes": "Wren's safety, the game's future, and Jules's integrity.",
+        "resolution": "Jules tells the truth at the showcase; Wren accepts credit, and the school sees who built their world.",
+        "twist": {
+            "reveal": "Wren is not just the creator. She has been secretly fixing Dex's tournament mod, so Dex is about to win with her code and take the credit.",
+            "reveal_scene": 3,
+            "resolves_conflict": True,
+            "clues": [
+                {"clue": "A developer badge hangs on Wren's backpack.", "planted_scene": 0, "payoff_scene": 3},
+                {"clue": "Wren's notebook holds level maps, patch notes, and Jules's username.", "planted_scene": 1, "payoff_scene": 3},
+                {"clue": "Every Skybreak bug is fixed by morning, and Dex's mod already works.", "planted_scene": 2, "payoff_scene": 3},
+            ],
+        },
+        "events": [
+            {"scene": 0, "what": "Jules sees a developer badge on Wren's backpack.", "why": "The quiet kid is connected to the game.", "cause_scene": None, "actor": "jules", "decision": "Jules decides to investigate.", "change": "The class joke becomes a mystery.", "next": "He looks for proof."},
+            {"scene": 1, "what": "Jules finds Wren's notebook full of game code and patch notes.", "why": "The badge was not a coincidence.", "cause_scene": 0, "actor": "jules", "decision": "Jules confronts Wren.", "change": "Wren admits the truth and begs him to stay quiet.", "next": "Dex brags about the tournament."},
+            {"scene": 2, "what": "Dex plans to enter with a stolen mod that Wren already fixed.", "why": "Dex will win with Wren's work.", "cause_scene": 1, "actor": "dex", "decision": "Dex chooses to steal credit.", "change": "Jules must choose a side.", "next": "The showcase begins."},
+            {"scene": 3, "what": "Jules names Wren as the creator; she shows the developer key and Dex's mod crashes.", "why": "The truth is verified in public.", "cause_scene": 2, "actor": "jules", "decision": "Jules tells the truth.", "change": "Wren gets credit.", "next": "The school reacts."},
+            {"scene": 4, "what": "Wren forgives Dex, teaches him to code, and sits with the group.", "why": "The story chooses generosity over revenge.", "cause_scene": 3, "actor": "wren", "decision": "Wren chooses to teach instead of punish.", "change": "The class sees her differently.", "next": "They keep playing together."},
+        ],
+    },
+}
 
 # Quick lookup for topic matching.
 ALIASES = {
@@ -881,6 +1283,9 @@ ALIASES = {
     "ten words": "ten_words",
     "never say no": "never_say_no",
     "shadow": "future_shadow",
+    "secret identity": "secret_dev",
+    "developer": "secret_dev",
+    "quiet kid": "secret_dev",
 }
 
 

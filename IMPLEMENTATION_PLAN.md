@@ -13,10 +13,18 @@ Build a fully automated 3D Roblox R6 story YouTube Shorts generator that can be 
 
 ## Pipeline stages
 
-1. **Story generation** (`src/story_generator.py`)
-   - Input: topic, target duration, seed.
+1. **Story generation + narrative gate** (`src/story_generator.py`, `src/narrative.py`)
+   - Input: topic, target duration, seed, optional explicit archetype.
    - Providers: Groq (optional) -> Pollinations (optional) -> deterministic templates.
-   - Output: validated `Story` (Pydantic schema) with scenes, actions, camera, dialogue, SFX, timing.
+   - Canonical 12 archetypes with deterministic rotation; topic relevance wins over
+     rotation, explicit selection wins over both.
+   - Duration-aware spoken-word budget (WPM + pause reserve) separates narration
+     time from total video time.
+   - Narrative contract: premise, protagonist, objective, obstacle, stakes,
+     resolution, causal events, foreshadowed twist, scene purpose/decision/consequence.
+   - Output: a `Story` (Pydantic schema 1.1) that passes `validate_narrative()`.
+     Provider stories that fail are rejected and the deterministic template is used.
+   - Reproducible sample evidence: `docs/PHASE_B_SAMPLES.md`.
 
 2. **Face textures** (`src/face_generator.py`)
    - Pillow renders 512x512 crisp expression PNGs per character.
@@ -51,7 +59,9 @@ Build a fully automated 3D Roblox R6 story YouTube Shorts generator that can be 
 
 ## Verification strategy
 
-- Unit tests for schema, face generation, SFX/music, subtitles.
+- Unit tests for schema, narrative contract, rotation, duration budget, faces,
+  SFX/music, subtitles.
+- Five fixed-seed sample stories evaluated in Phase B (`docs/PHASE_B_SAMPLES.md`).
 - Local dry-run (`--dry-run`) for non-Blender stages on phone.
 - GitHub Actions preview run (30s) for real render.
 - Final run (50–60s) only after preview artifact/QC passes.

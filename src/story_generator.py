@@ -17,12 +17,14 @@ import logging
 import random
 import re
 from dataclasses import dataclass
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import requests
 
 from .config import PipelineConfig
 from .models import (
+    NARRATIVE_ARCHETYPES,
     ActionSpec,
     CameraShot,
     Character,
@@ -32,9 +34,22 @@ from .models import (
     SceneTiming,
     SFXEvent,
     Story,
+    Twist,
     validate_story_dict,
 )
-from .story_templates import TEMPLATES, get_template
+from .narrative import (
+    STOPWORDS,
+    NarrativeError,
+    NarrationPolicy,
+    archetype_state_path,
+    canonical_archetype,
+    load_recent_archetypes,
+    policy_from_config,
+    remember_archetype,
+    select_template,
+    validate_narrative,
+)
+from .story_templates import NARRATIVE_CONTRACTS, TEMPLATES
 from .utils import clamp, count_words, json_dump, utc_now
 
 LOG = logging.getLogger("roblox_story.story")
@@ -48,58 +63,6 @@ BEAT_WEIGHTS = {
 }
 
 BEAT_ORDER = ["hook", "context", "escalation", "climax", "ending"]
-
-STOPWORDS = {
-    "the",
-    "a",
-    "an",
-    "and",
-    "or",
-    "but",
-    "in",
-    "on",
-    "at",
-    "to",
-    "of",
-    "for",
-    "with",
-    "my",
-    "me",
-    "i",
-    "you",
-    "we",
-    "he",
-    "she",
-    "it",
-    "is",
-    "was",
-    "are",
-    "were",
-    "be",
-    "been",
-    "that",
-    "this",
-    "who",
-    "what",
-    "when",
-    "where",
-    "why",
-    "how",
-    "not",
-    "no",
-    "so",
-    "then",
-    "than",
-    "as",
-    "by",
-    "from",
-    "into",
-    "over",
-    "under",
-    "day",
-    "world",
-    "town",
-}
 
 DEFAULT_SKIN = ["#F2C14E", "#C68642", "#8D5524", "#F1C27D", "#E0AC69", "#FFDBAC"]
 DEFAULT_SHIRTS = ["#EF476F", "#3A86FF", "#06D6A0", "#FFB703", "#9B5DE5", "#F15BB5"]
@@ -125,48 +88,22 @@ class GenerationResult:
     notes: str = ""
 
 
-def _topic_tokens(topic: str) -> List[str]:
-    tokens = re.findall(r"[a-z0-9']+", (topic or "").lower())
-    return [token for token in tokens if token not in STOPWORDS and len(token) > 1]
-
-
-def _score_template(topic: str, template: Dict[str, Any]) -> int:
-    lowered = (topic or "").lower().strip()
-    if not lowered or lowered in {"random", "surprise me", "any"}:
-        return 0
-    score = 0
-    for alias in template.get("topic_aliases", []):
-        if alias in lowered:
-            score += 8
-    haystack = " ".join(
-        [
-            template.get("id", ""),
-            template.get("title", ""),
-            template.get("archetype", ""),
-            " ".join(template.get("keywords", [])),
-            " ".join(template.get("topic_aliases", [])),
-        ]
-    ).lower()
-    for token in _topic_tokens(topic):
-        if token in haystack:
-            score += 3
-    return score
-
-
-def choose_template(topic: str, seed: int) -> Dict[str, Any]:
-    """Pick the most topical template; random selection when the topic is generic."""
-    lowered = (topic or "").strip().lower()
-    if not lowered or lowered in {"random", "surprise me", "any"}:
-        return random.Random(seed).choice(TEMPLATES)
-
-    scored = sorted(
-        ((_score_template(topic, template), template) for template in TEMPLATES),
-        key=lambda item: item[0],
-        reverse=True,
+def choose_template(
+    topic: str,
+    seed: int,
+    *,
+    archetype: Optional[str] = None,
+    recent_archetypes: Sequence[str] = (),
+) -> Dict[str, Any]:
+    """Pick the most topical template; rotation handles generic topics."""
+    selection = select_template(
+        topic,
+        seed,
+        TEMPLATES,
+        requested_archetype=archetype,
+        recent_archetypes=recent_archetypes,
     )
-    if scored and scored[0][0] > 0:
-        return scored[0][1]
-    return random.Random(seed).choice(TEMPLATES)
+    return selection.template
 
 
 def _derive_keywords(topic: str, template: Dict[str, Any], title: str) -> List[str]:
@@ -486,6 +423,73 @@ def _normalise_environment(raw: Dict[str, Any], index: int, seed: int) -> Dict[s
     }
 
 
+def _narrative_payload(raw: Dict[str, Any]) -> Dict[str, Any]:
+    value = raw.get("narrative")
+    return value if isinstance(value, dict) else {}
+
+
+def _pick_narrative(
+    raw: Dict[str, Any],
+    contract: Dict[str, Any],
+    key: str,
+    default: Any = "",
+) -> Any:
+    for source in (raw, _narrative_payload(raw)):
+        if key in source and source[key] not in (None, "", []):
+            return source[key]
+    return contract.get(key, default)
+
+
+def _raw_events(raw: Dict[str, Any], contract: Dict[str, Any]) -> List[Dict[str, Any]]:
+    candidates = [
+        raw.get("narrative_events"),
+        raw.get("events"),
+        _narrative_payload(raw).get("events"),
+        contract.get("events"),
+    ]
+    for candidate in candidates:
+        if isinstance(candidate, list) and candidate:
+            return [item for item in candidate if isinstance(item, dict)]
+    return []
+
+
+def _raw_twist(raw: Dict[str, Any], contract: Dict[str, Any]) -> Any:
+    for candidate in (raw.get("twist"), _narrative_payload(raw).get("twist")):
+        if candidate:
+            return candidate
+    return contract.get("twist")
+
+
+def _normalise_event(
+    raw_event: Dict[str, Any],
+    scene_index: int,
+    contract_event: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    source = raw_event if isinstance(raw_event, dict) else {}
+    fallback = contract_event if isinstance(contract_event, dict) else {}
+    if "cause_scene" in source:
+        cause = source.get("cause_scene")
+    else:
+        cause = fallback.get("cause_scene")
+
+    def value(key: str, default: str = "") -> str:
+        for candidate in (source.get(key), fallback.get(key)):
+            if candidate not in (None, ""):
+                return str(candidate).strip()
+        return default
+
+    return {
+        "scene": int(source.get("scene", fallback.get("scene", scene_index))),
+        "what": value("what"),
+        "why": value("why"),
+        "cause_scene": cause,
+        "actor": value("actor"),
+        "decision": value("decision"),
+        "change": value("change"),
+        "next": value("next"),
+    }
+
+
 def _assemble_story(
     raw: Dict[str, Any],
     *,
@@ -494,10 +498,14 @@ def _assemble_story(
     seed: int,
     provider: str,
     template: Optional[Dict[str, Any]] = None,
+    policy: Optional[NarrationPolicy] = None,
+    recent_archetypes: Sequence[str] = (),
 ) -> Story:
     """Turn a template or AI payload into a fully directed, validated Story."""
     rng = random.Random(seed)
     template = template or {}
+    policy = policy or NarrationPolicy()
+    contract: Dict[str, Any] = NARRATIVE_CONTRACTS.get(str(template.get("id", "")), {})
 
     raw_characters = raw.get("characters") or template.get("characters") or []
     if not raw_characters:
@@ -514,6 +522,11 @@ def _assemble_story(
         seen.add(character.id)
     characters_by_id = {character.id: character for character in characters}
 
+    protagonist_id = str(_pick_narrative(raw, contract, "protagonist_id", characters[0].id))
+    if protagonist_id not in characters_by_id:
+        raise ValueError(f"narrative contract references unknown protagonist {protagonist_id!r}")
+    characters_by_id[protagonist_id].role = "protagonist"
+
     raw_environments = raw.get("environments") or template.get("environments") or [
         {"id": "town_default", "type": "town", "palette": ["#8ED1FC", "#F6D365", "#F8B195", "#355C7D", "#7BC67E"]}
     ]
@@ -527,6 +540,27 @@ def _assemble_story(
             environment.id = f"{environment.id}_{len(seen_env)}"
         seen_env.add(environment.id)
     environments_by_id = {environment.id: environment for environment in environments}
+
+    contract_events = {
+        int(item.get("scene", index)): item
+        for index, item in enumerate(contract.get("events", []))
+        if isinstance(item, dict)
+    }
+    raw_events = _raw_events(raw, contract)
+    narrative_events: List[Dict[str, Any]] = []
+    events_by_scene: Dict[int, Dict[str, Any]] = {}
+    for position, raw_event in enumerate(raw_events):
+        raw_index = int(raw_event.get("scene", position))
+        normalized_event = _normalise_event(raw_event, position, contract_events.get(raw_index))
+        narrative_events.append(normalized_event)
+        events_by_scene[normalized_event["scene"]] = normalized_event
+
+    twist_raw = _raw_twist(raw, contract)
+    twist: Optional[Twist] = None
+    if isinstance(twist_raw, dict):
+        twist = Twist.parse_obj(twist_raw)
+    elif twist_raw not in (None, ""):
+        raise ValueError("twist must be an object with reveal, reveal_scene and clues")
 
     raw_scenes = raw.get("scenes") or template.get("scenes") or []
     if len(raw_scenes) < 3:
@@ -546,9 +580,9 @@ def _assemble_story(
             if character_id in characters_by_id
         ]
         if not scene_characters:
-            scene_characters = [characters[0].id]
-        if characters[0].id not in scene_characters:
-            scene_characters.insert(0, characters[0].id)
+            scene_characters = [protagonist_id]
+        if protagonist_id not in scene_characters:
+            scene_characters.insert(0, protagonist_id)
 
         environment_id = raw_scene.get("environment")
         if environment_id not in environments_by_id:
@@ -591,6 +625,7 @@ def _assemble_story(
         actions = _build_actions(scene_dict, duration, scene_characters, index)
         camera = _build_camera(scene_dict, duration, scene_characters, index)
         sound_effects = _build_sfx(scene_dict, duration, index)
+        event = events_by_scene.get(index, {})
         scene = Scene(
             index=index,
             beat=beat,
@@ -605,6 +640,9 @@ def _assemble_story(
             dialogue=dialogue,
             sound_effects=sound_effects,
             transition="cut" if beat not in {"climax"} else "fade",
+            purpose=str(raw_scene.get("purpose") or event.get("what") or "")[:240],
+            decision=str(raw_scene.get("decision") or event.get("decision") or "")[:240],
+            consequence=str(raw_scene.get("consequence") or event.get("change") or "")[:240],
         )
         scenes.append(scene)
 
@@ -632,31 +670,36 @@ def _assemble_story(
         or template.get("hook")
         or scenes[0].narration.split(".")[0]
     )
-    archetype = str(raw.get("story_archetype") or template.get("archetype") or "unexpected_twist")
-    if archetype not in {
-        "in_this_world",
-        "in_this_town",
-        "school_drama",
-        "friendship_betrayal",
-        "poor_vs_rich",
-        "unexpected_consequences",
-        "funny_misunderstanding",
-        "mystery",
-        "emotional",
-        "fantasy",
-        "social_experiment",
-        "unexpected_twist",
-    }:
-        archetype = "unexpected_twist"
+    archetype = canonical_archetype(
+        raw.get("story_archetype")
+        or raw.get("narrative_archetype")
+        or template.get("archetype")
+    )
+    if not archetype:
+        raise ValueError(
+            f"unknown story archetype; expected one of {NARRATIVE_ARCHETYPES}"
+        )
 
+    budget = policy.budget(target_duration)
     data = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "title": title,
         "topic": topic.strip() or "random",
         "hook_thumbnail_text": _thumbnail_text(hook),
         "duration": round(cursor, 3),
         "target_duration": float(target_duration),
         "story_archetype": archetype,
+        "narrative_archetype": archetype,
+        "premise": str(_pick_narrative(raw, contract, "premise", "")).strip(),
+        "protagonist_id": protagonist_id,
+        "objective": str(_pick_narrative(raw, contract, "objective", "")).strip(),
+        "obstacle": str(_pick_narrative(raw, contract, "obstacle", "")).strip(),
+        "stakes": str(_pick_narrative(raw, contract, "stakes", "")).strip(),
+        "resolution": str(_pick_narrative(raw, contract, "resolution", "")).strip(),
+        "twist": twist.dict() if twist is not None else None,
+        "narrative_events": narrative_events,
+        "narration_budget_words": budget.words,
+        "narration_wpm": policy.wpm,
         "narration": " ".join(scene.narration for scene in scenes),
         "characters": [character.dict() for character in characters],
         "environments": [environment.dict() for environment in environments],
@@ -681,52 +724,164 @@ def _assemble_story(
         "created_utc": utc_now(),
     }
     story = validate_story_dict(data)
+    report = validate_narrative(
+        story,
+        policy=policy,
+        recent_archetypes=recent_archetypes,
+    )
+    if not report.passed:
+        raise NarrativeError(report)
     return story
 
 
+_SENTENCE_END = re.compile(r"[.!?][\"'”’)]?(?=\s|$)")
+
+
 def _trim_text_to_words(text: str, max_words: int) -> str:
-    words = re.split(r"\s+", (text or "").strip())
-    words = [word for word in words if word]
+    normalized = " ".join((text or "").split())
+    words = normalized.split()
     if len(words) <= max_words:
-        return " ".join(words)
+        return normalized
+    # Prefer dropping whole trailing sentences. This keeps the scene readable
+    # and avoids cutting a line of dialogue in half or leaving an open quote.
+    minimum_words = 6
+    best = ""
+    after = ""
+    for match in _SENTENCE_END.finditer(normalized):
+        prefix = normalized[: match.end()].strip()
+        prefix_words = len(prefix.split())
+        if prefix_words > max_words:
+            if prefix_words <= max_words * 1.15:
+                after = prefix
+            break
+        if prefix_words >= minimum_words:
+            best = prefix
+    # If the last complete sentence is far short of the allowance, a word-level
+    # cut keeps a short preview from losing its beat. A sentence that only
+    # slightly overshoots is better than a cut mid-clause.
+    if best and len(best.split()) >= max(6, int(round(max_words * 0.6))):
+        return best
+    if after:
+        return after
     trimmed = " ".join(words[:max_words]).rstrip(",;:")
-    # End on a sentence-like boundary when possible.
-    for punct in (".", "!", "?"):
-        index = trimmed.rfind(punct)
-        if index >= int(len(trimmed) * 0.55):
-            return trimmed[: index + 1].strip()
     return trimmed + "..."
 
 
-def _fit_template_to_duration(template: Dict[str, Any], target_duration: int) -> Dict[str, Any]:
-    """Shrink template narration/dialogue so a short preview can actually hit target."""
+def _fit_template_to_duration(
+    template: Dict[str, Any],
+    target_duration: int,
+    policy: Optional[NarrationPolicy] = None,
+) -> Dict[str, Any]:
+    """Trim template narration to the duration-aware spoken-word budget."""
+    policy = policy or NarrationPolicy()
     template = json.loads(json.dumps(template))
     scenes = template.get("scenes", [])
     if not scenes:
         return template
-    total_words = sum(count_words(scene.get("narration", "")) for scene in scenes)
-    # Budget assumes ~2.7 words/sec at moderate rate plus scene/dialogue padding.
-    budget = max(45, int(target_duration * 2.7) - len(scenes) * 2)
-    if total_words <= budget + 10:
+
+    budget = policy.budget(target_duration)
+
+    # Short previews keep one short dialogue line per scene so the story still
+    # has a human voice, but the narration must pay for those words.
+    if target_duration <= 35:
+        for scene in scenes:
+            dialogue = scene.get("dialogue") or []
+            if len(dialogue) > 1:
+                scene["dialogue"] = dialogue[:1]
+            for line in scene.get("dialogue") or []:
+                line["text"] = _trim_text_to_words(line.get("text", ""), 8)
+
+    dialogue_words = sum(
+        count_words(line.get("text", ""))
+        for scene in scenes
+        for line in (scene.get("dialogue") or [])
+    )
+    total_words = sum(count_words(scene.get("narration", "")) for scene in scenes) + dialogue_words
+    if total_words <= budget.words:
         return template
-    scale = budget / max(1, total_words)
-    for scene in scenes:
-        words = count_words(scene.get("narration", ""))
-        scene_budget = max(10, int(round(words * scale)))
-        scene["narration"] = _trim_text_to_words(scene.get("narration", ""), scene_budget)
-        # Keep at most one short dialogue line in very short previews.
-        dialogue = scene.get("dialogue") or []
-        if target_duration <= 35 and len(dialogue) > 1:
-            scene["dialogue"] = dialogue[:1]
-        for line in scene.get("dialogue") or []:
-            line["text"] = _trim_text_to_words(line.get("text", ""), 8)
+
+    def trimmed_copy(narration_limit: int) -> Dict[str, Any]:
+        candidate = json.loads(json.dumps(template))
+        candidate_scenes = candidate.get("scenes", [])
+        narration_allowance = max(len(candidate_scenes) * 6, narration_limit - dialogue_words)
+        current_narration = sum(
+            count_words(scene.get("narration", "")) for scene in candidate_scenes
+        )
+        scale = narration_allowance / max(1, current_narration)
+        for scene in candidate_scenes:
+            words = count_words(scene.get("narration", ""))
+            scene_budget = max(6, int(round(words * scale)))
+            scene["narration"] = _trim_text_to_words(scene.get("narration", ""), scene_budget)
+        return candidate
+
+    def spoken_total(candidate: Dict[str, Any]) -> int:
+        return sum(
+            count_words(scene.get("narration", ""))
+            for scene in candidate.get("scenes", [])
+        ) + sum(
+            count_words(line.get("text", ""))
+            for scene in candidate.get("scenes", [])
+            for line in (scene.get("dialogue") or [])
+        )
+
+    # Sentence-boundary trimming can undershoot. Try the ideal budget first,
+    # then restore any truncated scene that still fits inside the hard maximum,
+    # then a slightly larger window, so the result never falls below the
+    # documented minimum or leaves the story too short to fill 60 seconds.
+    def restored(candidate: Dict[str, Any]) -> Dict[str, Any]:
+        polished = json.loads(json.dumps(candidate))
+        total = spoken_total(polished)
+        deltas = []
+        for index, (scene, original_scene) in enumerate(
+            zip(polished.get("scenes", []), template.get("scenes", []))
+        ):
+            # Only repair scenes that were cut mid-sentence. Scenes already
+            # shortened at a clean sentence boundary stay inside the budget.
+            if not scene.get("narration", "").rstrip().endswith("..."):
+                continue
+            original_words = count_words(original_scene.get("narration", ""))
+            current_words = count_words(scene.get("narration", ""))
+            if original_words > current_words:
+                deltas.append(
+                    (original_words - current_words, index, original_scene.get("narration", ""))
+                )
+        for delta, index, original in sorted(deltas):
+            if total + delta <= budget.max_words:
+                polished["scenes"][index]["narration"] = original
+                total += delta
+        return polished
+
+    ideal = restored(trimmed_copy(budget.words))
+    if spoken_total(ideal) >= budget.min_words:
+        return ideal
+    generous = trimmed_copy(budget.max_words)
+    if spoken_total(generous) >= budget.min_words:
+        return generous
     return template
 
 
-def build_from_template(topic: str, target_duration: int, seed: int) -> GenerationResult:
-    template = choose_template(topic, seed)
-    if target_duration < 45:
-        template = _fit_template_to_duration(template, target_duration)
+def build_from_template(
+    topic: str,
+    target_duration: int,
+    seed: int,
+    *,
+    archetype: Optional[str] = None,
+    recent_archetypes: Sequence[str] = (),
+    policy: Optional[NarrationPolicy] = None,
+    template: Optional[Dict[str, Any]] = None,
+) -> GenerationResult:
+    policy = policy or NarrationPolicy()
+    selection = None
+    if template is None:
+        selection = select_template(
+            topic,
+            seed,
+            TEMPLATES,
+            requested_archetype=archetype,
+            recent_archetypes=recent_archetypes,
+        )
+        template = selection.template
+    template = _fit_template_to_duration(template, target_duration, policy)
     story = _assemble_story(
         {},
         topic=topic,
@@ -734,11 +889,14 @@ def build_from_template(topic: str, target_duration: int, seed: int) -> Generati
         seed=seed,
         provider="template",
         template=template,
+        policy=policy,
+        recent_archetypes=recent_archetypes,
     )
+    reason = selection.reason if selection else "explicit_template"
     return GenerationResult(
         story=story,
         provider="template",
-        notes=f"template={template['id']}",
+        notes=f"template={template['id']} archetype={story.story_archetype} reason={reason}",
     )
 
 
@@ -754,26 +912,47 @@ def _strip_json_fences(text: str) -> str:
     return text
 
 
-def _story_prompt(topic: str, target_duration: int) -> str:
+def _story_prompt(
+    topic: str,
+    target_duration: int,
+    archetype: str,
+    budget: Any,
+) -> str:
+    archetype_list = "|".join(NARRATIVE_ARCHETYPES)
     return f"""You write original, family-friendly 3D Roblox R6 story Shorts.
 Write ONE complete story about this topic: {topic!r}.
-Target spoken length: {target_duration} seconds (about 125-155 words of narration total).
-Use exactly 5 scenes with these beats in order: hook, context, escalation, climax, ending.
-The hook must be a surprising consequence or mystery in the first sentence.
-Include a genuine twist or emotional payoff. No copyrighted characters, brands, or copied scripts.
-Use concrete visual actions that a blocky R6 character can perform. Keep dialogue short.
+Intended archetype: {archetype}.
+Target video length: {target_duration} seconds.
+SPOKEN BUDGET: at most {budget.words} spoken words total (narration + dialogue). Do not rush the story to fit more words.
+Use 5-7 scenes with these beats in order: hook, context, escalation, climax, ending.
+The hook must create a clear question or threat in the first sentence.
+The protagonist must want something, face a concrete obstacle, and make at least two real decisions.
+Escalation must change the situation through visible events, not just narration.
+The twist must be surprising but fair: plant at least two clues in earlier scenes.
+The ending must resolve the main conflict and pay off the twist.
+No copyrighted characters, brands, or copied scripts. Keep dialogue short and natural.
 Return ONLY a JSON object with this exact shape:
 {{
   "title": "string",
   "hook_thumbnail_text": "short uppercase-friendly hook under 55 characters",
-  "story_archetype": "in_this_world|in_this_town|school_drama|friendship_betrayal|poor_vs_rich|unexpected_consequences|funny_misunderstanding|mystery|emotional|fantasy|social_experiment|unexpected_twist",
+  "story_archetype": "{archetype_list}",
+  "premise": "one sentence with the central conflict",
+  "protagonist_id": "protagonist character id",
+  "objective": "what the protagonist wants",
+  "obstacle": "what blocks them",
+  "stakes": "what they lose if they fail",
+  "resolution": "how the main conflict ends",
+  "twist": {{"reveal":"what the audience learns","reveal_scene":3,"clues":[{{"clue":"earlier clue","planted_scene":1,"payoff_scene":3}}],"resolves_conflict":true}},
   "characters": [{{"id":"lowercase_id","name":"string","role":"protagonist|supporting|antagonist","skin":"#RRGGBB","shirt":"#RRGGBB","pants":"#RRGGBB","hair":"#RRGGBB","hair_style":"short|spiky|bob|bun|curly|none","accessory":"none|cap|glasses|headphones|crown|backpack","voice":"en-US-GuyNeural"}}],
   "environments": [{{"id":"lowercase_id","type":"town|school|classroom|kitchen|bedroom|house|street|park|shop|town_square","palette":["#RRGGBB","#RRGGBB","#RRGGBB"]}}],
+  "narrative_events": [
+    {{"scene":0,"what":"what happens","why":"why it happens","cause_scene":null,"actor":"character_id","decision":"the choice made","change":"what changes","next":"what happens next"}}
+  ],
   "scenes": [
-    {{"beat":"hook","title":"string","environment":"environment_id","narration":"20-35 words","emotion":"neutral|happy|shocked|smug|angry|sad|crying|surprised","characters":["character_id"],"dialogue":[{{"character":"character_id","text":"short line","emotion":"talking"}}]}}
+    {{"beat":"hook","title":"string","environment":"environment_id","narration":"short first-person narration","emotion":"neutral|happy|shocked|smug|angry|sad|crying|surprised","characters":["character_id"],"dialogue":[{{"character":"character_id","text":"short line","emotion":"talking"}}],"purpose":"why this beat exists","decision":"what the protagonist decides","consequence":"what changes because of it"}}
   ]
 }}
-Narration is first-person voiceover. Do not add markdown or commentary."""
+Every narrative event after scene 0 must set cause_scene to an earlier scene. Narration is first-person voiceover. Do not add markdown or commentary."""
 
 
 def _call_groq(prompt: str, config: PipelineConfig) -> Dict[str, Any]:
@@ -835,16 +1014,38 @@ def generate_story(
     *,
     allow_network: bool = True,
     save_debug_payload: Optional[Any] = None,
+    archetype: Optional[str] = None,
+    recent_archetypes: Sequence[str] = (),
+    archetype_state: Optional[str] = None,
 ) -> GenerationResult:
-    """Generate a validated story, falling back deterministically on any failure."""
+    """Generate a validated story, falling back deterministically on any failure.
+
+    Rotation order is topic first, explicit archetype second, and deterministic
+    rotation last. A JSON history file is used only when configured through
+    ``archetype_state`` or ``ARCHETYPE_STATE_PATH``; isolated CI runs remain
+    deterministic from the seed.
+    """
     config = config or PipelineConfig.build(duration=target_duration, topic=topic, seed=seed)
+    policy = policy_from_config(config)
     actual_seed = int(seed if seed is not None else random.SystemRandom().randint(1, 2_147_483_647))
-    prompt = _story_prompt(topic, target_duration)
+    state_file = Path(archetype_state).expanduser() if archetype_state else archetype_state_path(config)
+    recent = list(recent_archetypes) or load_recent_archetypes(state_file)
+
+    selection = select_template(
+        topic,
+        actual_seed,
+        TEMPLATES,
+        requested_archetype=archetype,
+        recent_archetypes=recent,
+    )
+    budget = policy.budget(target_duration)
+    prompt = _story_prompt(topic, target_duration, selection.archetype, budget)
 
     if allow_network and config.groq_api_key:
         try:
             LOG.info("Generating story with Groq (%s)", config.groq_model)
-            payload = _call_groq(prompt, config)
+            payload = dict(_call_groq(prompt, config))
+            payload.setdefault("story_archetype", selection.archetype)
             if save_debug_payload:
                 json_dump(payload, save_debug_payload)
             story = _assemble_story(
@@ -853,16 +1054,24 @@ def generate_story(
                 target_duration=target_duration,
                 seed=actual_seed,
                 provider="groq",
+                policy=policy,
+                recent_archetypes=recent,
             )
+            remember_archetype(state_file, story.narrative_archetype)
             LOG.info("Groq story validated: %s", story.title)
-            return GenerationResult(story=story, provider="groq")
+            return GenerationResult(
+                story=story,
+                provider="groq",
+                notes=f"archetype={story.story_archetype} reason={selection.reason}",
+            )
         except Exception as exc:  # noqa: BLE001 - graceful provider fallback
             LOG.warning("Groq story generation failed: %s", exc)
 
     if allow_network and config.pollinations_enabled:
         try:
             LOG.info("Trying Pollinations story fallback")
-            payload = _call_pollinations(prompt, config)
+            payload = dict(_call_pollinations(prompt, config))
+            payload.setdefault("story_archetype", selection.archetype)
             if save_debug_payload:
                 json_dump(payload, save_debug_payload)
             story = _assemble_story(
@@ -871,20 +1080,38 @@ def generate_story(
                 target_duration=target_duration,
                 seed=actual_seed,
                 provider="pollinations",
+                policy=policy,
+                recent_archetypes=recent,
             )
+            remember_archetype(state_file, story.narrative_archetype)
             LOG.info("Pollinations story validated: %s", story.title)
-            return GenerationResult(story=story, provider="pollinations")
+            return GenerationResult(
+                story=story,
+                provider="pollinations",
+                notes=f"archetype={story.story_archetype} reason={selection.reason}",
+            )
         except Exception as exc:  # noqa: BLE001
             LOG.warning("Pollinations story generation failed: %s", exc)
 
     LOG.info("Using built-in deterministic story templates")
-    result = build_from_template(topic, target_duration, actual_seed)
+    result = build_from_template(
+        topic,
+        target_duration,
+        actual_seed,
+        policy=policy,
+        template=selection.template,
+    )
+    result.notes = (
+        f"template={selection.template['id']} "
+        f"archetype={result.story.story_archetype} reason={selection.reason}"
+    )
     result.story.generator = "template"
+    remember_archetype(state_file, result.story.narrative_archetype)
     return result
 
 
 def list_archetypes() -> List[str]:
-    return [template["archetype"] for template in TEMPLATES]
+    return list(NARRATIVE_ARCHETYPES)
 
 
 def supported_topics() -> List[str]:

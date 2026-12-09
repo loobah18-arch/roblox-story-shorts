@@ -75,6 +75,17 @@ class VoiceSettings:
 
 
 @dataclass
+class NarrationSettings:
+    """Duration-aware narration policy (Phase B)."""
+
+    wpm: float = 178.0
+    min_rate_percent: float = -10.0
+    pause_ratio: float = 0.08
+    min_word_ratio: float = 0.78
+    max_word_ratio: float = 1.10
+
+
+@dataclass
 class AudioSettings:
     sample_rate: int = 44100
     channels: int = 2
@@ -120,6 +131,7 @@ class PipelineConfig:
     build_dir: Path = field(default_factory=lambda: PROJECT_ROOT / "build")
     render: RenderSettings = field(default_factory=RenderSettings)
     voice: VoiceSettings = field(default_factory=VoiceSettings)
+    narration: NarrationSettings = field(default_factory=NarrationSettings)
     audio: AudioSettings = field(default_factory=AudioSettings)
     subtitles: SubtitleSettings = field(default_factory=SubtitleSettings)
     qc: QCSettings = field(default_factory=QCSettings)
@@ -193,6 +205,14 @@ class PipelineConfig:
             edge_enabled=_env_bool("EDGE_TTS_ENABLED", True),
         )
 
+        narration = NarrationSettings(
+            wpm=_env_float("NARRATION_WPM", 178.0),
+            min_rate_percent=_env_float("NARRATION_MIN_RATE_PERCENT", -10.0),
+            pause_ratio=_env_float("NARRATION_PAUSE_RATIO", 0.08),
+            min_word_ratio=_env_float("NARRATION_MIN_WORD_RATIO", 0.78),
+            max_word_ratio=_env_float("NARRATION_MAX_WORD_RATIO", 1.10),
+        )
+
         audio = AudioSettings(
             sample_rate=_env_int("AUDIO_SAMPLE_RATE", 44100),
             narration_gain=_env_float("NARRATION_GAIN", 1.0),
@@ -221,6 +241,7 @@ class PipelineConfig:
             build_dir=build,
             render=render,
             voice=voice,
+            narration=narration,
             audio=audio,
             subtitles=subtitle_settings,
             qc=qc,

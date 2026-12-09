@@ -106,22 +106,34 @@ Environment variables (all optional):
 | `TTS_PROVIDER` | `edge`, `piper`, `espeak`, `silent` | `edge` |
 | `TTS_NARRATOR_VOICE` | Edge narrator voice | `en-US-AndrewNeural` |
 | `TTS_AUTO_RATE` | Auto-fit narration rate to duration | `true` |
+| `NARRATION_WPM` | Natural narration speed used for budgets | `178` |
+| `NARRATION_MIN_RATE_PERCENT` | Slowest TTS rate (Edge clamp) | `-10` |
+| `NARRATION_PAUSE_RATIO` | Time reserved for pauses/visual beats | `0.08` |
+| `ARCHETYPE_STATE_PATH` | Optional JSON file for rotation history | unset |
 | `BLENDER_BIN` | Blender executable | `blender` |
 | `STRICT_QC` | Fail on QC issues | `true` |
 
 ## Story templates (offline fallback)
 
-Built-in original archetypes include:
+Phase B uses twelve canonical archetypes. Every template carries a narrative
+contract (premise, objective, obstacle, stakes, causal events, foreshadowed twist)
+and is validated before rendering:
 
-- `in_this_world` / `unexpected_consequences` (rule-breaking world)
-- `school_drama` / `hallway rule`
-- `poor_vs_rich`
-- `friendship_betrayal`
-- `mystery` (locker/secret)
-- `social_experiment` / kindness
-- `emotional`
-- `funny_misunderstanding` / fantasy
+- `in_this_world`
 - `in_this_town`
+- `school_drama`
+- `friendship_betrayal`
+- `poor_vs_rich`
+- `mystery`
+- `comedy`
+- `emotional_story`
+- `fantasy`
+- `social_experiment`
+- `unexpected_consequences`
+- `secret_identity`
+
+Legacy names (`funny_misunderstanding`, `emotional`, `unexpected_twist`) are
+mapped to the canonical names when loading old stories.
 
 ## Rendering notes (honest)
 

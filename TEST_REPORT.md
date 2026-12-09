@@ -1,5 +1,70 @@
 # Test Report
 
+## 2026-12-09 — Phase B narrative engine
+
+### Environment
+
+Same local Android environment: Python 3.14.3, pydantic 1.10.27, no Blender.
+
+### Automated tests
+
+Command:
+
+```bash
+python3 -m pytest -q
+```
+
+Result: **42 passed** (5 historical + 37 Phase B narrative tests).
+
+Phase B test coverage (`tests/test_narrative.py`):
+
+- canonical 12 archetypes, legacy aliases and every template's archetype;
+- complete narrative contracts for all 13 templates;
+- legacy `schema_version: "1.0"` story loads, then fails the new gate;
+- generated story populates premise/objective/obstacle/stakes/resolution/twist;
+- every event answers what/why/cause/actor/decision/change/next;
+- causes always point to an earlier scene and map one-to-one onto scenes;
+- protagonist role, presence in every scene, and at least two decisions;
+- twist clues planted before the reveal and twist resolves the conflict;
+- rejection of broken cause order, missing protagonist, empty scene, missing
+  objective/resolution, no agency, repeated archetype, invalid actor/scene refs;
+- 30/50/60s narration budgets and generated word counts inside the window;
+- measured `words.json` fit/overrun handling;
+- deterministic rotation, no immediate repeat, topic relevance, explicit override;
+- same-seed determinism;
+- incomplete AI story rejected, invalid AI/provider exception both fall back to a
+  valid template;
+- documentation and sample evidence exist.
+
+### Manual fuzz check (not committed as a test)
+
+- 3 durations × 10 seeds × 12 explicit archetypes = 360 generated stories.
+- Result: 0 failures, 0 scenes below six words, 0 ellipses at 50s or 60s.
+- 30s previews may use an ellipsis because the template set is compressed to fit
+  the short preview budget; 50s/60s samples remain complete sentences.
+
+### Five sample stories
+
+`python3 scripts/phase_b_samples.py` produced five 60s deterministic stories:
+
+| Archetype | Seed | Spoken words | Budget | Gate |
+| --- | ---: | ---: | ---: | --- |
+| In This World | 101 | 135 | 147 | pass |
+| In This Town | 102 | 117 | 147 | pass |
+| School Drama | 103 | 132 | 147 | pass |
+| Mystery | 104 | 136 | 147 | pass |
+| Comedy | 105 | 138 | 147 | pass |
+
+Full text: `docs/PHASE_B_SAMPLES.md`. Report: `docs/PHASE_B_REPORT.md`.
+
+### Not run in Phase B
+
+- No Blender render was executed and no new MP4 was produced.
+- No visual quality claim is made for the Phase B stories.
+- The last rendered artifact remains Phase A run `48246517034` below.
+
+---
+
 ## 2026-12-09 (local Android environment)
 
 ### Environment
