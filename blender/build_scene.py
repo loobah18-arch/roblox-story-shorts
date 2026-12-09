@@ -207,9 +207,10 @@ def main() -> int:
 
     finalise_interpolation()
     # World background should snap at scene cuts, not blend across the short.
+    from animate import _iter_fcurves
     for action in bpy.data.actions:
-        for fcurve in action.fcurves:
-            if "Background" in fcurve.data_path:
+        for fcurve in _iter_fcurves(action):
+            if "Background" in str(getattr(fcurve, 'data_path', '')):
                 for point in fcurve.keyframe_points:
                     point.interpolation = "CONSTANT"
 

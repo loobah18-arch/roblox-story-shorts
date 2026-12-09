@@ -269,10 +269,27 @@ def scene_positions(scene_characters: Sequence[str]) -> Dict[str, Tuple[float, f
     }
 
 
+def _iter_fcurves(action):
+    """Blender 3.x/4.x legacy actions and Blender 4+/5+ layered actions."""
+    if hasattr(action, "fcurves"):
+        return list(action.fcurves)
+    curves = []
+    for layer in getattr(action, "layers", []):
+        for strip in getattr(layer, "strips", []):
+            channelbags = getattr(strip, "channelbags", None)
+            if channelbags is not None:
+                for bag in channelbags:
+                    curves.extend(list(getattr(bag, "fcurves", [])))
+                continue
+            for bag in getattr(strip, "channel_bags", []):
+                curves.extend(list(getattr(bag, "fcurves", [])))
+    return curves
+
+
 def finalise_interpolation() -> None:
     """Linear motion, constant visibility/scale, constant face swaps."""
     for action in bpy.data.actions:
-        for fcurve in action.fcurves:
+        for fcurve in _iter_fcurves(action):
             constant = (
                 "hide_render" in fcurve.data_path
                 or "hide_viewport" in fcurve.data_path
