@@ -174,10 +174,10 @@ def animate_camera(
 FRAMING_DISTANCE = {
     "wide": 10.8,
     "medium": 7.2,
-    "closeup": 4.8,
-    "reaction": 5.6,
-    "insert": 4.2,
-    "reveal": 6.0,
+    "closeup": 5.4,
+    "reaction": 6.4,
+    "insert": 5.2,
+    "reveal": 6.4,
     "tracking": 6.8,
     "over_shoulder": 5.8,
     "low_angle": 6.4,
@@ -207,9 +207,27 @@ def _focus_point(shot, rigs, prop_roots, interior):
     if focus_kind == "prop" and focus_id in (prop_roots or {}):
         obj = prop_roots[focus_id]
         position = obj.location.copy()
-        position.z = 1.35
-        height = 1.0
-        return position, height
+        # Blend toward the nearest present character so an insert frames the
+        # prop WITH its holder instead of a character looming behind it.
+        best = None
+        best_distance = None
+        for character_id in shot.get("characters") or []:
+            if character_id in rigs:
+                char_pos, char_height = _character_state(rigs, character_id)
+                distance = (char_pos - position).length
+                if best_distance is None or distance < best_distance:
+                    best_distance = distance
+                    best = (char_pos, char_height)
+        if best is not None:
+            char_pos, char_height = best
+            position = Vector((
+                position.x * 0.62 + char_pos.x * 0.38,
+                position.y * 0.62 + char_pos.y * 0.38,
+                1.5,
+            ))
+            return position, char_height
+        position.z = 1.5
+        return position, 1.0
     if focus_kind == "character" and focus_id in rigs:
         position, height = _character_state(rigs, focus_id)
         return position, height
@@ -256,7 +274,7 @@ def animate_camera_from_plan(camera, target, rigs, prop_roots, shot_plan, story,
             focus_pos, height = _focus_point(shot, rigs, prop_roots, False)
             look = Vector((focus_pos.x, focus_pos.y, look_fraction * 5.0 * height))
             if framing == "insert":
-                look.z = 1.35
+                look.z = 1.5
             progress = 0.0 if end_frame == start_frame else (frame - start_frame) / float(end_frame - start_frame)
             effective_distance = distance
             if move == "push_in":

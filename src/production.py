@@ -74,10 +74,10 @@ MOVEMENT_ACTIONS = {"walk", "run", "escape", "follow", "sad_walk"}
 CAMERA_GUIDANCE: Dict[str, Dict[str, float]] = {
     "wide": {"distance": 10.5, "look_height": 0.52},
     "medium": {"distance": 7.0, "look_height": 0.58},
-    "closeup": {"distance": 4.6, "look_height": 0.78},
-    "reaction": {"distance": 5.4, "look_height": 0.76},
-    "insert": {"distance": 4.0, "look_height": 0.30},
-    "reveal": {"distance": 5.8, "look_height": 0.55},
+    "closeup": {"distance": 5.4, "look_height": 0.78},
+    "reaction": {"distance": 6.4, "look_height": 0.76},
+    "insert": {"distance": 5.2, "look_height": 0.30},
+    "reveal": {"distance": 6.4, "look_height": 0.55},
     "tracking": {"distance": 6.8, "look_height": 0.62},
     "over_shoulder": {"distance": 5.6, "look_height": 0.66},
     "low_angle": {"distance": 6.2, "look_height": 0.70},
@@ -387,6 +387,7 @@ def _choose_camera(
     segment_count: int,
     speakers: Sequence[str],
     reveal_scene: Optional[int],
+    speaker_to_id: Optional[Dict[str, str]] = None,
 ) -> Dict[str, Any]:
     intents = list(board_scene.get("camera", []))
     beat = board_scene.get("beat")
@@ -418,14 +419,18 @@ def _choose_camera(
     elif any(speaker and speaker != "Narrator" for speaker in speakers):
         framing = "medium"
         speaker = next(s for s in speakers if s and s != "Narrator")
-        # Map a narrator voice name back to a character id when possible.
-        focus_kind, focus_id = "character", speaker
+        # Words carry display names ("Theo's Dad"); the renderer needs ids.
+        focus_kind = "character"
+        focus_id = (speaker_to_id or {}).get(str(speaker).lower(), speaker)
         move = "static"
     elif framing == "closeup" and beat not in {"climax"} and not intent.get("needs_reveal"):
         # Reserve true close-ups for reveals/reactions; the default beat shot
         # is a medium that keeps the body readable.
         framing = "medium"
 
+    if framing == "reaction" and segment_index % 2 == 1 and beat != "hook":
+        # Vary repeated reaction coverage with a medium two-shot feel.
+        framing = "medium"
     if segment_index == segment_count - 1 and beat == "ending" and framing == "wide":
         move = "pull_out"
     return {
@@ -451,6 +456,10 @@ def build_shot_plan(story: Any, words_payload: Any, storyboard: Any) -> Dict[str
     by_scene = _words_by_scene(timing["words"])
     board_by_index = {int(scene["index"]): scene for scene in board.get("scenes", [])}
     props_by_id = {prop["id"]: prop for prop in board.get("props", [])}
+    speaker_to_id: Dict[str, str] = {}
+    for character in story_data.get("characters", []):
+        speaker_to_id[str(character.get("id", "")).lower()] = character.get("id")
+        speaker_to_id[str(character.get("name", "")).lower()] = character.get("id")
     reveal_scene = None
     twist = story_data.get("twist") or {}
     if isinstance(twist, dict) and twist.get("reveal_scene") is not None:
@@ -497,7 +506,7 @@ def build_shot_plan(story: Any, words_payload: Any, storyboard: Any) -> Dict[str
                 speaker = word.get("speaker") or "Narrator"
                 if speaker not in speakers:
                     speakers.append(speaker)
-            camera = _choose_camera(board_scene, primary, segment_index, len(segments), speakers, reveal_scene)
+            camera = _choose_camera(board_scene, primary, segment_index, len(segments), speakers, reveal_scene, speaker_to_id)
             visible_props = list(board_scene.get("visible_props", []))
             if primary is not None and primary.get("target_prop") and primary["target_prop"] not in visible_props:
                 visible_props.append(primary["target_prop"])

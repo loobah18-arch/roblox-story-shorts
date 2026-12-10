@@ -152,21 +152,36 @@ jobs:
             output/words.json
             output/quality_report.json
             output/manifest.json
+            output/build/manifest.json
             build/manifest.json
+            output/build/storyboard.json
             build/storyboard.json
+            output/build/shot_plan.json
             build/shot_plan.json
+            output/build/audio_timeline.json
             build/audio_timeline.json
+            output/build/voice_timing.json
             build/voice_timing.json
+            output/build/character_manifest.json
             build/character_manifest.json
+            output/build/contact_sheet.jpg
             build/contact_sheet.jpg
+            output/build/visual_qc.json
             build/visual_qc.json
+            output/build/visual_qc_gate.json
             build/visual_qc_gate.json
+            output/build/youtube_metadata.json
             build/youtube_metadata.json
+            output/build/youtube_upload.json
             build/youtube_upload.json
+            output/build/subtitles.ass
             build/subtitles.ass
+            output/build/mix.wav
             build/mix.wav
+            output/build/render/blender_render_manifest.json
             build/render/blender_render_manifest.json
             build/blender_render_manifest.json
+            output/build/logs/**
             build/logs/**
             build/reference_analysis.json
             build/reference_style_brief.md

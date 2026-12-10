@@ -241,7 +241,7 @@ def _run_contact_gate(
     labels = _shot_labels_for_frames(shot_plan, config.render.fps, frames)
     attempts: List[Dict[str, Any]] = []
     last_result: Dict[str, Any] = {}
-    for attempt, distance_scale in enumerate((1.0, 1.35), start=1):
+    for attempt, distance_scale in enumerate((1.0, 1.35, 1.7), start=1):
         for old in gate_dir.glob("frame_*.png"):
             old.unlink()
         _run_blender(
@@ -293,8 +293,11 @@ def _run_contact_gate(
                 "contact_sheet": str(sheet_path),
                 "gate_frames_dir": str(gate_dir),
             }
+    sheet_path = config.build_dir / "contact_sheet.jpg"
+    if sheet_path.exists():
+        shutil.copy2(sheet_path, config.output_dir / "contact_sheet.jpg")
     raise RuntimeError(
-        "contact-sheet gate failed after repair retry: " + "; ".join(last_result.get("issues", []))
+        "contact-sheet gate failed after repair retries: " + "; ".join(last_result.get("issues", []))
     )
 
 

@@ -41,12 +41,13 @@ def _skin_mask(array: np.ndarray) -> np.ndarray:
     green = array[:, :, 1].astype(np.int16)
     blue = array[:, :, 2].astype(np.int16)
     return (
-        (red >= 110)
-        & (green >= 55)
+        (red >= 135)
+        & (green >= 70)
         & (blue <= 210)
         & (red > green)
         & (green >= blue - 12)
-        & ((red - blue) > 42)
+        & ((red - blue) > 55)
+        & ((green - blue) > 25)
     )
 
 

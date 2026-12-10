@@ -282,7 +282,7 @@ def test_renderer_consumes_storyboard_and_shot_plan():
         assert token in build_scene, token
     # The old extreme close-up distance must stay gone.
     assert "cy - 2.55" not in camera_text
-    assert '"closeup": 4.8' in camera_text
+    assert '"closeup": 5.4' in camera_text
     for token in ("shot_plan.json", "audio_timeline.json", "contact_sheet.jpg", "youtube_metadata.json", "_run_contact_gate"):
         assert token in pipeline_text, token
     for token in ("output/shot_plan.json", "output/contact_sheet.jpg", "output/youtube_metadata.json", "YOUTUBE_CLIENT_ID"):
