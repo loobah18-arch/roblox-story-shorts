@@ -322,6 +322,10 @@ def _light_rig(env, time_of_day: str) -> List[object]:
 
 
 def build_environment(env: Dict, time_of_day: str = "day", scene_index: int = 0) -> Dict:
+    # Snapshot existing objects: the block builders return objects but do not
+    # append them to the geometry list, so collect everything created here.
+    # Without this, every environment stayed visible in every scene.
+    _pre_existing = set(bpy.data.objects)
     env_id = env["id"]
     palette = list(env.get("palette") or ["#8ED1FC", "#F6D365", "#F8B195", "#355C7D", "#7BC67E"])
     rng = random.Random(_seed_for(env_id))
@@ -363,6 +367,7 @@ def build_environment(env: Dict, time_of_day: str = "day", scene_index: int = 0)
     else:
         _town(geometry, materials, palette, rng, time_of_day)
 
+    geometry = [obj for obj in bpy.data.objects if obj not in _pre_existing and obj.type != "LIGHT"]
     lights = _light_rig(env, time_of_day)
     return {
         "id": env_id,

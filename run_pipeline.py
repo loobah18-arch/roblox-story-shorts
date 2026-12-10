@@ -40,10 +40,20 @@ from src.quality_control import run_quality_checks, write_quality_report
 from src.sfx_generator import generate_all_sfx, generate_music_for_story
 from src.story_generator import generate_story
 from src.storyboard import StoryboardContractError, generate_storyboard
+from src.production import (
+    build_audio_timeline,
+    build_character_manifest,
+    build_shot_plan,
+    normalize_voice_timing,
+    representative_shot_frames,
+)
 from src.storyboard_models import Storyboard
 from src.subtitle_generator import generate_ass
 from src.utils import ensure_ffmpeg, find_font, json_dump, json_load, setup_logging, utc_now, which
 from src.voice_and_timing import synthesize_story_voice
+from src.visual_qc import analyze_frame_paths, build_contact_sheet, evaluate_categories
+from src.youtube_upload import build_upload_metadata
+from src.youtube_upload import upload_video as youtube_upload
 
 
 STAGES = ["story", "storyboard", "faces", "voice", "subtitles", "audio", "render", "assemble", "qc", "all"]
@@ -64,6 +74,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--allow-network", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--strict-qc", action=argparse.BooleanOptionalAction, default=None)
     parser.add_argument("--dry-run", action="store_true", help="Generate story/assets/timing only; do not render or assemble")
+    parser.add_argument("--upload", default=os.environ.get("YOUTUBE_UPLOAD", "none"), choices=["none", "unlisted", "private", "public"], help="YouTube privacy if uploading after QC (default: none). Credentials come from YOUTUBE_* env vars; never from flags.")
+    parser.add_argument("--no-contact-gate", action="store_true", help="Skip the pre-render contact-sheet visual gate")
     return parser.parse_args()
 
 
@@ -83,6 +95,16 @@ def _run_blender(
     faces_manifest_path: Path,
     frames_dir: Path,
     log_file: Path,
+    storyboard_path: Optional[Path] = None,
+    shot_plan_path: Optional[Path] = None,
+    character_manifest_path: Optional[Path] = None,
+    still_frames: Optional[List[int]] = None,
+    camera_distance_scale: float = 1.0,
+    width: Optional[int] = None,
+    height: Optional[int] = None,
+    samples: Optional[int] = None,
+    fps: Optional[int] = None,
+    engine: Optional[str] = None,
 ) -> Dict[str, Any]:
     blender = which(config.blender_bin) or shutil.which("blender")
     if not blender:
@@ -105,16 +127,26 @@ def _run_blender(
         "--frames-dir",
         str(frames_dir),
         "--width",
-        str(config.render.width),
+        str(width or config.render.width),
         "--height",
-        str(config.render.height),
+        str(height or config.render.height),
         "--fps",
-        str(config.render.fps),
+        str(fps or config.render.fps),
         "--samples",
-        str(config.render.samples),
+        str(samples if samples is not None else config.render.samples),
         "--engine",
-        config.render.engine,
+        engine or config.render.engine,
     ]
+    if storyboard_path is not None and Path(storyboard_path).exists():
+        command.extend(["--storyboard", str(storyboard_path)])
+    if shot_plan_path is not None and Path(shot_plan_path).exists():
+        command.extend(["--shot-plan", str(shot_plan_path)])
+    if character_manifest_path is not None and Path(character_manifest_path).exists():
+        command.extend(["--character-manifest", str(character_manifest_path)])
+    if float(camera_distance_scale or 1.0) != 1.0:
+        command.extend(["--camera-distance-scale", str(camera_distance_scale)])
+    if still_frames:
+        command.extend(["--still-frames", ",".join(str(int(frame)) for frame in still_frames)])
     log_file.parent.mkdir(parents=True, exist_ok=True)
     with open(log_file, "w", encoding="utf-8") as handle:
         handle.write("$ " + " ".join(command) + "\n\n")
@@ -136,13 +168,134 @@ def _run_blender(
 
     frames = sorted(frames_dir.glob("frame_*.png"))
     frames = [frame for frame in frames if frame.stat().st_size > 0]
-    return {
+    info: Dict[str, Any] = {
         "blender": blender,
         "command": command,
         "frame_count": len(frames),
         "frames_dir": str(frames_dir),
         "log": str(log_file),
+        "still_frames": still_frames or [],
+        "camera_distance_scale": camera_distance_scale,
     }
+    blender_manifest_path = frames_dir.parent / "blender_render_manifest.json"
+    if blender_manifest_path.exists():
+        try:
+            blender_manifest = json_load(blender_manifest_path)
+            for key in (
+                "storyboard_loaded",
+                "shot_plan_shots",
+                "props_built",
+                "storyboard_acting_used",
+                "camera_plan_used",
+                "width",
+                "height",
+                "fps",
+                "samples",
+                "engine",
+            ):
+                if key in blender_manifest:
+                    info[key] = blender_manifest[key]
+        except Exception:
+            pass
+    return info
+
+
+def _shot_labels_for_frames(shot_plan: Dict[str, Any], fps: int, frames: List[int]) -> List[str]:
+    shots = shot_plan.get("shots", []) if shot_plan else []
+    labels: List[str] = []
+    for frame in frames:
+        moment = frame / float(fps) if fps else 0.0
+        match = next(
+            (shot for shot in shots if float(shot.get("start", 0.0)) <= moment <= float(shot.get("end", 0.0))),
+            shots[-1] if shots else {},
+        )
+        labels.append(f"{match.get('id', 'shot')} {moment:.1f}s")
+    return labels
+
+
+def _run_contact_gate(
+    *,
+    config: PipelineConfig,
+    story_path: Path,
+    faces_manifest_path: Path,
+    storyboard_path: Path,
+    shot_plan_path: Path,
+    character_manifest_path: Path,
+    shot_plan: Dict[str, Any],
+    logger,
+) -> Dict[str, Any]:
+    """Render representative stills, build a contact sheet and judge pixels.
+
+    This is the mandatory Phase D production gate: it runs BEFORE the full
+    render. A first failure triggers one bounded repair retry with the camera
+    pulled back (distance scale 1.35); a second failure stops production.
+    """
+    frames = representative_shot_frames(shot_plan, config.render.fps, max_frames=28)
+    if not frames:
+        raise RuntimeError("contact-sheet gate: shot plan produced no representative frames")
+    gate_dir = config.build_dir / "contact_sheet_frames"
+    gate_dir.mkdir(parents=True, exist_ok=True)
+    gate_w = min(config.render.width, 360)
+    gate_h = int(round(gate_w * 16 / 9))
+    gate_samples = 3 if config.render.mode == "final" else 2
+    labels = _shot_labels_for_frames(shot_plan, config.render.fps, frames)
+    attempts: List[Dict[str, Any]] = []
+    last_result: Dict[str, Any] = {}
+    for attempt, distance_scale in enumerate((1.0, 1.35), start=1):
+        for old in gate_dir.glob("frame_*.png"):
+            old.unlink()
+        _run_blender(
+            config=config,
+            story_path=story_path,
+            faces_manifest_path=faces_manifest_path,
+            frames_dir=gate_dir,
+            log_file=config.build_dir / "logs" / f"blender_contact_gate_{attempt}.log",
+            storyboard_path=storyboard_path,
+            shot_plan_path=shot_plan_path,
+            character_manifest_path=character_manifest_path,
+            still_frames=frames,
+            camera_distance_scale=distance_scale,
+            width=gate_w,
+            height=gate_h,
+            samples=gate_samples,
+        )
+        frame_paths = [gate_dir / f"frame_{frame:04d}.png" for frame in frames]
+        frame_paths = [path for path in frame_paths if path.exists() and path.stat().st_size > 0]
+        if len(frame_paths) < max(1, int(len(frames) * 0.8)):
+            raise RuntimeError(
+                f"contact-sheet gate rendered only {len(frame_paths)}/{len(frames)} stills"
+            )
+        sheet_path = config.build_dir / "contact_sheet.jpg"
+        build_contact_sheet(frame_paths, sheet_path, labels)
+        analysis = analyze_frame_paths(frame_paths, labels)
+        last_result = {
+            "attempt": attempt,
+            "camera_distance_scale": distance_scale,
+            "passed": bool(analysis["passed"]),
+            "issues": analysis["issues"],
+            "warnings": analysis["warnings"],
+            "extreme_closeup_count": analysis["extreme_closeup_count"],
+            "frame_count": analysis["frame_count"],
+            "contact_sheet": str(sheet_path),
+        }
+        attempts.append(last_result)
+        json_dump(analysis, config.build_dir / "visual_qc_gate.json")
+        logger.info(
+            "Contact-sheet gate attempt %s (scale %.2f): passed=%s extreme=%s issues=%s",
+            attempt, distance_scale, analysis["passed"], analysis["extreme_closeup_count"], analysis["issues"],
+        )
+        if analysis["passed"]:
+            shutil.copy2(sheet_path, config.output_dir / "contact_sheet.jpg")
+            return {
+                "status": "pass",
+                "attempts": attempts,
+                "passed": True,
+                "contact_sheet": str(sheet_path),
+                "gate_frames_dir": str(gate_dir),
+            }
+    raise RuntimeError(
+        "contact-sheet gate failed after repair retry: " + "; ".join(last_result.get("issues", []))
+    )
 
 
 def _expected_frame_count(duration: float, fps: int) -> int:
@@ -314,6 +467,50 @@ def main() -> int:
             storyboard = Storyboard.parse_obj(json_load(storyboard_path))
             logger.info("Reusing storyboard: %s", storyboard_path)
 
+        # 3c) Phase D production planning: voice-first shot plan, character
+        # manifest, normalised voice timing and the audio timeline. These
+        # artifacts are consumed by Blender (camera/acting/props), the audio
+        # mixer and QC/upload below.
+        shot_plan_path = config.build_dir / "shot_plan.json"
+        audio_timeline_path = config.build_dir / "audio_timeline.json"
+        character_manifest_path = config.build_dir / "character_manifest.json"
+        voice_timing_path = config.build_dir / "voice_timing.json"
+        if args.stage in {"all", "storyboard"} or not shot_plan_path.exists():
+            character_manifest = build_character_manifest(story)
+            voice_timing = normalize_voice_timing(words, story)
+            shot_plan = build_shot_plan(story, words, storyboard)
+            audio_timeline = build_audio_timeline(story, words, storyboard, shot_plan)
+            json_dump(character_manifest, character_manifest_path)
+            json_dump(voice_timing, voice_timing_path)
+            json_dump(shot_plan, shot_plan_path)
+            json_dump(audio_timeline, audio_timeline_path)
+            for _source in (shot_plan_path, audio_timeline_path, character_manifest_path, voice_timing_path):
+                shutil.copy2(_source, config.output_dir / _source.name)
+            manifest["stages"]["production_plan"] = {
+                "status": "ok",
+                "shots": len(shot_plan.get("shots", [])),
+                "characters": len(character_manifest.get("characters", [])),
+                "music_segments": len(audio_timeline.get("music_segments", [])),
+                "sfx_events": len(audio_timeline.get("sfx_events", [])),
+                "shot_plan": str(shot_plan_path),
+                "audio_timeline": str(audio_timeline_path),
+                "character_manifest": str(character_manifest_path),
+                "voice_timing": str(voice_timing_path),
+            }
+            _write_manifest(manifest_path, manifest)
+            logger.info(
+                "Production plan ready: %s shots, %s music segments, %s SFX events",
+                len(shot_plan.get("shots", [])),
+                len(audio_timeline.get("music_segments", [])),
+                len(audio_timeline.get("sfx_events", [])),
+            )
+        else:
+            shot_plan = json_load(shot_plan_path)
+            audio_timeline = json_load(audio_timeline_path) if audio_timeline_path.exists() else {}
+            character_manifest = json_load(character_manifest_path) if character_manifest_path.exists() else {}
+            voice_timing = json_load(voice_timing_path) if voice_timing_path.exists() else words
+            logger.info("Reusing production plan: %s", shot_plan_path)
+
         # 4) Subtitles
         ass_path = config.build_dir / "subtitles.ass"
         if args.stage in {"all", "subtitles"} or not ass_path.exists():
@@ -374,12 +571,28 @@ def main() -> int:
             manifest["stages"]["render"] = {"status": "skipped", "reason": "--skip-render"}
             _write_manifest(manifest_path, manifest)
         elif needs_render:
+            if not args.no_contact_gate and shot_plan:
+                gate_result = _run_contact_gate(
+                    config=config,
+                    story_path=story_path,
+                    faces_manifest_path=faces_manifest_path,
+                    storyboard_path=storyboard_path,
+                    shot_plan_path=shot_plan_path,
+                    character_manifest_path=character_manifest_path,
+                    shot_plan=shot_plan,
+                    logger=logger,
+                )
+                manifest["stages"]["contact_sheet_gate"] = gate_result
+                _write_manifest(manifest_path, manifest)
             render_info = _run_blender(
                 config=config,
                 story_path=story_path,
                 faces_manifest_path=faces_manifest_path,
                 frames_dir=frames_dir,
                 log_file=config.build_dir / "logs" / "blender.log",
+                storyboard_path=storyboard_path,
+                shot_plan_path=shot_plan_path,
+                character_manifest_path=character_manifest_path,
             )
             render_info["status"] = "ok"
             render_info["expected_frames"] = expected_frames
@@ -418,6 +631,7 @@ def main() -> int:
                 voice_manifest=voice_manifest,
                 ass_result=_Ass(),
                 config=config,
+                audio_timeline=audio_timeline if audio_timeline else None,
             )
             manifest["stages"]["assemble"] = {"status": "ok", **result}
             _write_manifest(manifest_path, manifest)
@@ -434,13 +648,90 @@ def main() -> int:
             expected_height=config.render.height,
             expected_fps=config.render.fps,
         )
+        # Phase D visual QC: contact sheet from representative full-render
+        # frames + categorised report (technical/visual/story/audio/captions).
+        try:
+            gate_frames_dir = config.build_dir / "contact_sheet_frames"
+            selected = representative_shot_frames(shot_plan, config.render.fps, max_frames=28) if shot_plan else []
+            selected_paths = [frames_dir / f"frame_{frame:04d}.png" for frame in selected]
+            selected_paths = [path for path in selected_paths if path.exists() and path.stat().st_size > 0]
+            labels = _shot_labels_for_frames(shot_plan, config.render.fps, selected) if shot_plan else []
+            if selected_paths:
+                sheet_out = config.output_dir / "contact_sheet.jpg"
+                build_contact_sheet(selected_paths, sheet_out, labels)
+                visual_analysis = analyze_frame_paths(selected_paths, labels)
+            elif (config.build_dir / "contact_sheet.jpg").exists():
+                sheet_out = config.output_dir / "contact_sheet.jpg"
+                shutil.copy2(config.build_dir / "contact_sheet.jpg", sheet_out)
+                gate_paths = sorted(gate_frames_dir.glob("frame_*.png"))
+                visual_analysis = analyze_frame_paths(gate_paths, labels) if gate_paths else {"passed": True, "issues": [], "warnings": [], "frames": [], "frame_count": 0}
+            else:
+                sheet_out = config.output_dir / "contact_sheet.jpg"
+                visual_analysis = {"passed": True, "issues": [], "warnings": [], "frames": [], "frame_count": 0}
+            categories = evaluate_categories(
+                technical_report=report,
+                visual_report=visual_analysis,
+                shot_plan=shot_plan if shot_plan else None,
+                storyboard=storyboard.dict() if storyboard else None,
+                audio_timeline=audio_timeline if audio_timeline else None,
+                voice_timing=voice_timing if voice_timing else None,
+            )
+            report["visual_qc"] = visual_analysis
+            report["categories"] = categories
+            report["contact_sheet"] = str(sheet_out)
+            if not visual_analysis.get("passed", True):
+                for issue in visual_analysis.get("issues", []):
+                    if issue not in report["issues"]:
+                        report["issues"].append(f"visual: {issue}")
+                report["passed"] = False
+            if categories["story_to_visual"]["status"] == "fail":
+                for issue in categories["story_to_visual"]["issues"]:
+                    if issue not in report["issues"]:
+                        report["issues"].append(f"story-to-visual: {issue}")
+                report["passed"] = False
+            report["summary"]["issues"] = len(report["issues"])
+            report["summary"]["warnings"] = len(report["warnings"])
+            json_dump(visual_analysis, config.build_dir / "visual_qc.json")
+        except Exception as exc:
+            logger.exception("Visual QC failed to run: %s", exc)
+            report.setdefault("issues", []).append(f"visual QC error: {exc}")
+            report["passed"] = False
+
         report_path = config.output_dir / "quality_report.json"
         write_quality_report(report, report_path)
+
+        # Phase D metadata + guarded YouTube upload (never on QC failure).
+        cover_source = config.output_dir / "cover.png"
+        thumbnail_path = config.output_dir / "thumbnail.png"
+        if cover_source.exists():
+            shutil.copy2(cover_source, thumbnail_path)
+            shutil.copy2(thumbnail_path, config.build_dir / "thumbnail.png")
+        youtube_metadata = build_upload_metadata(story, shot_plan if shot_plan else None)
+        json_dump(youtube_metadata, config.build_dir / "youtube_metadata.json")
+        json_dump(youtube_metadata, config.output_dir / "youtube_metadata.json")
+        manifest["youtube_metadata"] = {"title": youtube_metadata.get("title"), "path": str(config.output_dir / "youtube_metadata.json")}
+        upload_result: Dict[str, Any] = {"status": "not_requested", "privacy": args.upload}
+        if args.upload and args.upload != "none":
+            upload_result = youtube_upload(
+                video_path,
+                youtube_metadata,
+                privacy=args.upload,
+                qc_passed=bool(report.get("passed")),
+                state_path=config.build_dir / "youtube_upload_state.json",
+                thumbnail_path=thumbnail_path if thumbnail_path.exists() else None,
+            )
+            json_dump(upload_result, config.build_dir / "youtube_upload.json")
+            json_dump(upload_result, config.output_dir / "youtube_upload.json")
+            manifest["stages"]["youtube_upload"] = upload_result
+            logger.info("YouTube upload: %s", upload_result.get("status"))
+
         manifest["stages"]["qc"] = {
             "status": "pass" if report["passed"] else "fail",
             "path": str(report_path),
             "issues": report.get("issues", []),
             "warnings": report.get("warnings", []),
+            "categories": report.get("categories", {}),
+            "contact_sheet": report.get("contact_sheet"),
         }
         manifest["status"] = "ok" if report["passed"] or not config.qc.strict else "failed_qc"
         manifest["finished_utc"] = utc_now()
@@ -450,6 +741,12 @@ def main() -> int:
         shutil.copy2(story_path, config.output_dir / "story.json")
         shutil.copy2(words_path, config.output_dir / "words.json")
         shutil.copy2(storyboard_path, config.output_dir / "storyboard.json")
+        for _name in ("shot_plan.json", "audio_timeline.json", "character_manifest.json", "voice_timing.json", "youtube_metadata.json", "youtube_upload.json"):
+            _candidate = config.build_dir / _name
+            if _candidate.exists():
+                shutil.copy2(_candidate, config.output_dir / _name)
+        if thumbnail_path.exists():
+            pass  # already in output
         shutil.copy2(manifest_path, config.output_dir / "manifest.json")
 
         if not report["passed"] and config.qc.strict:

@@ -478,6 +478,9 @@ MUSIC_FOR_ARCHETYPE = {
     "fantasy": "fantasy",
     "social_experiment": "chiptune",
     "unexpected_twist": "suspense",
+    "comedy": "comedy",
+    "emotional_story": "emotional",
+    "secret_identity": "chiptune",
 }
 
 

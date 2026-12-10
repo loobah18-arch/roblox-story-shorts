@@ -34,6 +34,16 @@ on:
         required: false
         default: ""
         type: string
+      upload:
+        description: "YouTube upload after QC (none/unlisted/private/public). Requires YOUTUBE_* secrets; default none."
+        required: false
+        default: "none"
+        type: choice
+        options:
+          - "none"
+          - "unlisted"
+          - "private"
+          - "public"
 
 permissions:
   contents: read
@@ -56,6 +66,10 @@ jobs:
       GROQ_MODEL: ${{ vars.GROQ_MODEL || 'llama-3.3-70b-versatile' }}
       POLLINATIONS_ENABLED: "true"
       STRICT_QC: "true"
+      YOUTUBE_UPLOAD: ${{ inputs.upload }}
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -94,9 +108,9 @@ jobs:
         run: |
           set -euxo pipefail
           if [ -n "$SEED" ]; then
-            python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --seed "$SEED" --analyze-reference
+            python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --seed "$SEED" --analyze-reference --upload "$YOUTUBE_UPLOAD"
           else
-            python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --analyze-reference
+            python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --analyze-reference --upload "$YOUTUBE_UPLOAD"
           fi
 
       - name: Verify artifacts
@@ -106,6 +120,13 @@ jobs:
           test -s output/cover.png
           test -s output/story.json
           test -s output/storyboard.json
+          test -s output/shot_plan.json
+          test -s output/audio_timeline.json
+          test -s output/voice_timing.json
+          test -s output/character_manifest.json
+          test -s output/contact_sheet.jpg
+          test -s output/thumbnail.png
+          test -s output/youtube_metadata.json
           test -s output/words.json
           test -s output/quality_report.json
           ffprobe -v error -show_entries format=duration,size -of default=nw=1 output/final_short.mp4
@@ -120,11 +141,31 @@ jobs:
             output/cover.png
             output/story.json
             output/storyboard.json
+            output/shot_plan.json
+            output/audio_timeline.json
+            output/voice_timing.json
+            output/character_manifest.json
+            output/contact_sheet.jpg
+            output/thumbnail.png
+            output/youtube_metadata.json
+            output/youtube_upload.json
             output/words.json
             output/quality_report.json
             output/manifest.json
             build/manifest.json
             build/storyboard.json
+            build/shot_plan.json
+            build/audio_timeline.json
+            build/voice_timing.json
+            build/character_manifest.json
+            build/contact_sheet.jpg
+            build/visual_qc.json
+            build/visual_qc_gate.json
+            build/youtube_metadata.json
+            build/youtube_upload.json
+            build/subtitles.ass
+            build/mix.wav
+            build/render/blender_render_manifest.json
             build/blender_render_manifest.json
             build/logs/**
             build/reference_analysis.json

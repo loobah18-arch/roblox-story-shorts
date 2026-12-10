@@ -56,30 +56,30 @@ def _shot_pose(shot: Dict, rigs: Dict, interior: bool) -> Tuple[Vector, Vector]:
 
     if shot_type == "wide":
         look = Vector((cx * 0.4, 0.8, 2.35))
-        camera = Vector((cx * 0.25, -10.6 * squeeze, 5.3))
+        camera = Vector((cx * 0.25, -11.5 * squeeze, 5.6))
     elif shot_type == "medium":
         look = Vector((cx, cy, 3.0 * height))
-        camera = Vector((cx + side * 0.45, cy - 6.6 * squeeze, 3.9 * height))
+        camera = Vector((cx + side * 0.45, cy - 7.2 * squeeze, 3.9 * height))
     elif shot_type == "closeup":
-        look = Vector((cx, cy, 4.32 * height))
-        camera = Vector((cx + side * 0.4, cy - 2.55 * squeeze, 4.32 * height))
+        look = Vector((cx, cy, 4.05 * height))
+        camera = Vector((cx + side * 0.4, cy - 4.6 * squeeze, 4.05 * height))
     elif shot_type == "reaction":
         look = Vector((cx, cy, 3.9 * height))
-        camera = Vector((cx + side * 2.1, cy - 4.1 * squeeze, 4.2 * height))
+        camera = Vector((cx + side * 2.1, cy - 5.4 * squeeze, 4.2 * height))
     elif shot_type == "over_shoulder":
         look = Vector((0.0, -0.7, 2.9))
         camera = Vector((cx + side * 1.7, cy + 2.3, 4.15 * height))
     elif shot_type == "low_angle":
         look = Vector((cx, cy, 3.7 * height))
-        camera = Vector((cx + side * 0.35, cy - 5.4 * squeeze, 0.85))
+        camera = Vector((cx + side * 0.35, cy - 6.0 * squeeze, 0.85))
     elif shot_type == "high_angle":
         look = Vector((cx, cy, 2.45))
-        camera = Vector((cx + side * 0.4, cy - 5.0 * squeeze, 9.2))
+        camera = Vector((cx + side * 0.4, cy - 5.6 * squeeze, 9.2))
     elif shot_type == "tracking":
         look = Vector((cx, cy, 3.25 * height))
-        camera = Vector((cx + side * 5.5 * squeeze, cy - 2.2, 3.6 * height))
+        camera = Vector((cx + side * 3.2 * squeeze, cy - 3.6, 3.6 * height))
     elif shot_type == "orbit":
-        radius = 5.8 * squeeze
+        radius = 6.6 * squeeze
         angle = side * 0.62
         look = Vector((cx, cy, 3.15 * height))
         camera = Vector((cx + math.sin(angle) * radius, cy - math.cos(angle) * radius, 3.8 * height))
@@ -94,15 +94,15 @@ def _apply_move(camera: Vector, look: Vector, move: str, progress: float, side: 
     if direction.length < 0.001:
         return camera, look
     if move == "push_in":
-        camera = camera + direction * 0.24 * progress
+        camera = camera + direction * 0.12 * progress
     elif move == "pull_out":
-        camera = camera - direction * 0.22 * progress
+        camera = camera - direction * 0.12 * progress
     elif move in {"pan_left", "pan_right"}:
         perp = Vector((-direction.y, direction.x, 0.0))
         if perp.length > 0.001:
             perp.normalize()
         sign = 1.0 if move == "pan_right" else -1.0
-        camera = camera + perp * 2.1 * sign * progress
+        camera = camera + perp * 1.1 * sign * progress
     elif move == "orbit":
         offset = camera - look
         angle = 1.15 * side * progress
@@ -151,7 +151,7 @@ def animate_camera(
                     character_pos, height = _character_state(rigs, shot.get("target", "scene"))
                     base_look = Vector((character_pos.x, character_pos.y, 3.25 * height))
                     squeeze = 0.78 if interior else 1.0
-                    base_camera = Vector((character_pos.x, character_pos.y - 5.8 * squeeze, 3.8 * height))
+                    base_camera = Vector((character_pos.x, character_pos.y - 6.6 * squeeze, 3.8 * height))
                 camera_pos, look_pos = _apply_move(
                     base_camera.copy(),
                     base_look.copy(),
@@ -164,3 +164,127 @@ def animate_camera(
                 target.location = look_pos
                 target.keyframe_insert(data_path="location", frame=frame)
     bpy.context.scene.frame_set(1)
+
+# ---------------------------------------------------------------------------
+# Phase D: camera directed by the voice-first shot plan / storyboard.
+# Distances are deliberately generous: even the tightest framing keeps a
+# full head + shoulders in frame instead of filling the screen with a face.
+# ---------------------------------------------------------------------------
+
+FRAMING_DISTANCE = {
+    "wide": 10.8,
+    "medium": 7.2,
+    "closeup": 4.8,
+    "reaction": 5.6,
+    "insert": 4.2,
+    "reveal": 6.0,
+    "tracking": 6.8,
+    "over_shoulder": 5.8,
+    "low_angle": 6.4,
+    "high_angle": 7.6,
+    "orbit": 7.4,
+}
+FRAMING_LOOK_HEIGHT = {
+    "wide": 0.52,
+    "medium": 0.58,
+    "closeup": 0.78,
+    "reaction": 0.76,
+    "insert": 0.30,
+    "reveal": 0.55,
+    "tracking": 0.62,
+    "over_shoulder": 0.66,
+    "low_angle": 0.70,
+    "high_angle": 0.45,
+    "orbit": 0.60,
+}
+
+
+def _focus_point(shot, rigs, prop_roots, interior):
+    camera_info = shot.get("camera") or {}
+    focus_kind = camera_info.get("focus", "scene")
+    focus_id = camera_info.get("focus_id", "scene")
+    framing = camera_info.get("framing", "medium")
+    if focus_kind == "prop" and focus_id in (prop_roots or {}):
+        obj = prop_roots[focus_id]
+        position = obj.location.copy()
+        position.z = 1.35
+        height = 1.0
+        return position, height
+    if focus_kind == "character" and focus_id in rigs:
+        position, height = _character_state(rigs, focus_id)
+        return position, height
+    # Scene/environment focus: average the characters present in this shot.
+    frame_context = shot.get("characters") or []
+    positions = []
+    height = 1.0
+    for character_id in frame_context:
+        if character_id in rigs:
+            pos, h = _character_state(rigs, character_id)
+            positions.append(pos)
+            height = h
+    if positions:
+        average = positions[0].copy()
+        for pos in positions[1:]:
+            average += pos
+        average /= len(positions)
+        return Vector((average.x, average.y, 0.0)), height
+    primary = (shot.get("primary_action") or {}).get("actor")
+    if primary in rigs:
+        return _character_state(rigs, primary)
+    return SCENE_CENTER.copy(), height
+
+
+def animate_camera_from_plan(camera, target, rigs, prop_roots, shot_plan, story, fps, total_frames, distance_scale=1.0):
+    shots = (shot_plan or {}).get("shots", [])
+    if not shots:
+        raise ValueError("shot plan has no shots")
+    environments = {env.get("id"): env for env in story.get("environments", [])}
+    for shot_index, shot in enumerate(shots):
+        start_frame = max(1, min(total_frames, 1 + int(round(float(shot.get("start", 0.0)) * fps))))
+        end_frame = max(start_frame, min(total_frames, 1 + int(round(float(shot.get("end", 0.0)) * fps))))
+        camera_info = shot.get("camera") or {}
+        framing = camera_info.get("framing", "medium")
+        move = camera_info.get("move", "static")
+        distance = FRAMING_DISTANCE.get(framing, 7.2) * float(distance_scale or 1.0)
+        look_fraction = FRAMING_LOOK_HEIGHT.get(framing, 0.58)
+        side = 1.0 if shot_index % 2 == 0 else -1.0
+        frames = list(range(start_frame, end_frame + 1, 3))
+        if frames[-1] != end_frame:
+            frames.append(end_frame)
+        for frame in frames:
+            bpy.context.scene.frame_set(frame)
+            focus_pos, height = _focus_point(shot, rigs, prop_roots, False)
+            look = Vector((focus_pos.x, focus_pos.y, look_fraction * 5.0 * height))
+            if framing == "insert":
+                look.z = 1.35
+            progress = 0.0 if end_frame == start_frame else (frame - start_frame) / float(end_frame - start_frame)
+            effective_distance = distance
+            if move == "push_in":
+                effective_distance = distance * (1.0 - 0.12 * progress)
+            elif move == "pull_out":
+                effective_distance = distance * (1.0 + 0.12 * progress)
+            side_offset = effective_distance * (0.34 if framing == "tracking" else 0.16) * side
+            camera_pos = Vector((
+                look.x + side_offset,
+                look.y - effective_distance,
+                look.z + (1.7 if framing == "wide" else 0.55 if framing in {"medium", "tracking"} else 0.25) * height,
+            ))
+            if move == "pan_left":
+                look.x -= 0.8 * progress
+            elif move == "pan_right":
+                look.x += 0.8 * progress
+            elif move == "orbit":
+                angle = 0.35 * side * progress
+                offset = camera_pos - look
+                rotated = Vector((
+                    offset.x * math.cos(angle) - offset.y * math.sin(angle),
+                    offset.x * math.sin(angle) + offset.y * math.cos(angle),
+                    offset.z,
+                ))
+                camera_pos = look + rotated
+            camera.location = camera_pos
+            camera.keyframe_insert(data_path="location", frame=frame)
+            target.location = look
+            target.keyframe_insert(data_path="location", frame=frame)
+    bpy.context.scene.frame_set(1)
+

@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from .config import PipelineConfig
 from .models import Story
-from .sfx_generator import generate_music_for_story, generate_sfx, write_wav
+from .sfx_generator import generate_music, generate_music_for_story, generate_sfx, write_wav
 from .subtitle_generator import AssResult
 from .utils import CommandError, audio_duration, clamp, find_font, hex_to_rgb, json_dump, run_command
 
@@ -98,6 +98,7 @@ def mix_audio(
     voice_manifest: Dict[str, Any],
     build_dir: Path,
     config: PipelineConfig,
+    audio_timeline: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     build_dir = Path(build_dir)
     sample_rate = config.audio.sample_rate
@@ -131,17 +132,48 @@ def mix_audio(
                 }
             )
 
-    # Music bed, generated if the pipeline did not already make one.
-    music_path = build_dir / "music.wav"
-    if not music_path.exists():
-        generate_music_for_story(
-            story.story_archetype,
-            duration + 1.0,
-            music_path,
-            seed=story.seed,
-        )
-    music = _to_stereo(_decode_audio(music_path, sample_rate, channels=2))
-    music = _fit(music, total_samples)
+    # Music bed. When a Phase D audio timeline is present, each scene gets
+    # its own mood segment (generated with the existing procedural music
+    # engine) so curiosity/tension/relief actually change under the story.
+    music_segments = (audio_timeline or {}).get("music_segments") if audio_timeline else None
+    if music_segments:
+        music = np.zeros((total_samples, 2), dtype=np.float64)
+        segments_dir = build_dir / "music_segments"
+        segments_dir.mkdir(parents=True, exist_ok=True)
+        for segment in music_segments:
+            scene_index = int(segment.get("scene", 0))
+            seg_duration = float(segment.get("duration", 0.0))
+            if seg_duration <= 0:
+                continue
+            style = str(segment.get("style", "marimba"))
+            seg_path = segments_dir / f"scene_{scene_index:02d}_{style}.wav"
+            if not seg_path.exists():
+                generate_music(style, seg_duration + 0.6, seg_path, seed=int(story.seed or 0) + scene_index)
+            clip = _to_stereo(_decode_audio(seg_path, sample_rate, channels=2))
+            seg_samples = int(round(seg_duration * sample_rate))
+            clip = _fit(clip, seg_samples) * float(segment.get("gain_multiplier", 1.0))
+            fade = min(int(0.12 * sample_rate), max(1, seg_samples // 4))
+            if fade > 1 and seg_samples > 2 * fade:
+                ramp = np.linspace(0.0, 1.0, fade)[:, None]
+                clip[:fade] *= ramp
+                clip[-fade:] *= ramp[::-1]
+            _add_at(music, clip, int(float(segment.get("start", 0.0)) * sample_rate))
+        for pause in (audio_timeline.get("pauses", []) if audio_timeline else []):
+            start_sample = max(0, int(float(pause.get("start", 0.0)) * sample_rate))
+            end_sample = min(total_samples, int(float(pause.get("end", 0.0)) * sample_rate))
+            if end_sample > start_sample:
+                music[start_sample:end_sample] *= float(pause.get("music_gain_multiplier", 0.25))
+    else:
+        music_path = build_dir / "music.wav"
+        if not music_path.exists():
+            generate_music_for_story(
+                story.story_archetype,
+                duration + 1.0,
+                music_path,
+                seed=story.seed,
+            )
+        music = _to_stereo(_decode_audio(music_path, sample_rate, channels=2))
+        music = _fit(music, total_samples)
     envelope = _smooth_envelope(voice, sample_rate)
     # Duck music to roughly 35% while narration/dialogue is active, with a
     # smooth envelope so it never sounds like a hard gate.
@@ -165,6 +197,28 @@ def mix_audio(
             gain = config.audio.sfx_gain * (0.45 + event.gain)
             _add_at(effects, clip * gain, int(start * sample_rate))
             sfx_events.append({"name": event.name, "start": round(start, 3), "gain": round(gain, 3)})
+
+    # Phase D timeline SFX: storyboard actions/environment events (door,
+    # reveal, phone, impact...) on the final timeline. De-duplicated against
+    # the story-level effects above so nothing is doubled.
+    if audio_timeline:
+        existing = {(item["name"], int(round(float(item["start"]) * 2))) for item in sfx_events}
+        for event in audio_timeline.get("sfx_events", []):
+            name = str(event.get("name", ""))
+            start = float(event.get("start", 0.0))
+            key = (name, int(round(start * 2)))
+            if key in existing or not name:
+                continue
+            path = sfx_dir / f"{name}.wav"
+            if not path.exists():
+                generate_sfx(name, path)
+            if name not in sfx_cache:
+                sfx_cache[name] = _to_stereo(_decode_audio(path, sample_rate, channels=2))
+            gain = config.audio.sfx_gain * (0.45 + float(event.get("gain", 0.5)))
+            _add_at(effects, sfx_cache[name] * gain, int(start * sample_rate))
+            sfx_events.append({"name": name, "start": round(start, 3), "gain": round(gain, 3), "source": event.get("source")})
+            existing.add(key)
+        sfx_events.sort(key=lambda item: item["start"])
 
     voice_stereo = np.column_stack([voice, voice])
     mix = voice_stereo + music + effects
@@ -404,12 +458,13 @@ def assemble(
     voice_manifest: Dict[str, Any],
     ass_result: AssResult,
     config: PipelineConfig,
+    audio_timeline: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     build_dir = Path(build_dir)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    audio_report = mix_audio(story, voice_manifest, build_dir, config)
+    audio_report = mix_audio(story, voice_manifest, build_dir, config, audio_timeline=audio_timeline)
     frames_dir = build_dir / "render" / "frames"
     video_path = output_dir / "final_short.mp4"
     render_video(

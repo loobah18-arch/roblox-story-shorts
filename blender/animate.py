@@ -124,6 +124,68 @@ def _pose(action: Optional[str], time: float, start: float, duration: float) -> 
         pose["l_leg"][0] = -0.3 * env
         pose["r_leg"][0] = 0.3 * env
         root_z = 1.25 * math.sin(math.pi * progress) * env
+    elif action == "look":
+        pose["head"][2] = 0.38 * env
+        pose["head"][0] = -0.06 * env
+        pose["torso"][2] = 0.10 * env
+    elif action == "turn":
+        pose["torso"][2] = 0.55 * env
+        pose["head"][2] = 0.35 * env
+    elif action == "stand":
+        pose["l_arm"][0] = -0.06 * env
+        pose["r_arm"][0] = -0.06 * env
+    elif action == "reach":
+        pose["r_arm"][0] = -1.35 * env
+        pose["r_arm"][2] = -0.10 * env
+        pose["head"][0] = 0.08 * env
+    elif action == "grab":
+        pose["r_arm"][0] = -1.20 * env
+        pose["l_arm"][0] = -0.85 * env
+        pose["torso"][0] = 0.16 * env
+    elif action == "hold":
+        pose["r_arm"][0] = -0.90 * env
+        pose["l_arm"][0] = -0.90 * env
+        pose["r_arm"][2] = 0.18 * env
+        pose["l_arm"][2] = -0.18 * env
+    elif action == "lift":
+        pose["l_arm"][0] = -2.05 * env
+        pose["r_arm"][0] = -2.05 * env
+        root_z = 0.07 * env
+    elif action == "drop":
+        pose["r_arm"][0] = -0.35 * env
+        pose["torso"][0] = 0.24 * env
+        pose["head"][0] = 0.18 * env
+    elif action == "push":
+        pose["l_arm"][0] = -1.35 * env
+        pose["r_arm"][0] = -1.35 * env
+        pose["torso"][0] = 0.30 * env
+    elif action == "pull":
+        pose["l_arm"][0] = -1.15 * env
+        pose["r_arm"][0] = -1.15 * env
+        pose["torso"][0] = -0.24 * env
+    elif action == "give":
+        pose["r_arm"][0] = -1.28 * env
+        pose["l_arm"][0] = -0.30 * env
+        pose["torso"][2] = 0.08 * env
+    elif action == "receive":
+        pose["l_arm"][0] = -1.0 * env
+        pose["r_arm"][0] = -1.0 * env
+        pose["head"][0] = 0.10 * env
+    elif action == "protect":
+        pose["l_arm"][0] = -1.05 * env
+        pose["l_arm"][2] = 0.75 * env
+        pose["torso"][2] = 0.28 * env
+        pose["r_arm"][0] = -0.45 * env
+    elif action == "interact_prop":
+        pose["r_arm"][0] = -1.20 * env
+        pose["r_arm"][1] = 0.25 * math.sin(phase * 2.0) * env
+        pose["head"][0] = 0.14 * env
+    elif action == "react":
+        progress = min(1.0, max(0.0, (time - start) / max(0.01, duration)))
+        pose["l_arm"][1] = -0.75 * env
+        pose["r_arm"][1] = 0.75 * env
+        pose["head"][0] = -0.16 * env
+        root_z = 0.16 * math.sin(math.pi * progress) * env
     elif action == "sit":
         pose["l_leg"][0] = -1.35 * env
         pose["r_leg"][0] = -1.35 * env
@@ -260,6 +322,140 @@ def animate_character_scene(
         root.keyframe_insert(data_path="rotation_euler", frame=frame)
 
         rig["faces"].set_expression(_expression(scene, rig["id"], time), frame)
+
+
+# Storyboard action -> pose handled by _pose above. Kept in sync with
+# src/production.py ACTION_TO_POSE (asserted by the test-suite).
+ACTION_POSE_MAP = {
+    "walk": "walk", "run": "run", "escape": "run", "follow": "walk",
+    "sad_walk": "sad_walk", "stop": "stand", "stand": "stand",
+    "turn": "turn", "look": "look", "point": "point", "sit": "sit",
+    "reach": "reach", "grab": "grab", "hold": "hold", "lift": "lift",
+    "drop": "drop", "push": "push", "pull": "pull", "give": "give",
+    "receive": "receive", "protect": "protect",
+    "interact_prop": "interact_prop", "react": "react",
+    "shock": "shock", "cry": "cry", "laugh": "laugh", "talk": "talk",
+    "talking": "talk", "nod": "nod", "shake_head": "shake_head",
+    "wave": "wave", "celebrate": "celebrate", "jump": "jump", "idle": "idle",
+}
+
+STAGE_X_SCALE = 0.82
+STAGE_Y_SCALE = 0.88
+STAGE_Y_OFFSET = 1.15
+
+
+def stage_to_blender(point) -> Tuple[float, float]:
+    """Map Phase C stage metres to Blender world X/Y.
+
+    Stage +Y is toward the audience. The Blender camera sits at -Y looking
+    toward +Y, so stage foreground (+Y) maps to smaller Blender Y (closer to
+    camera). X keeps its sign; the affine map preserves continuity.
+    """
+    if isinstance(point, dict):
+        x, y = float(point.get("x", 0.0)), float(point.get("y", 0.0))
+    else:
+        x, y = float(point[0]), float(point[1])
+    return (x * STAGE_X_SCALE, STAGE_Y_OFFSET - y * STAGE_Y_SCALE)
+
+
+def _board_action_at(actions, actor_id: str, time: float):
+    active = None
+    for action in actions or []:
+        if action.get("actor") != actor_id:
+            continue
+        start = float(action.get("start", 0.0))
+        end = float(action.get("end", start))
+        if start <= time <= end:
+            if active is None or start >= float(active.get("start", 0.0)):
+                active = action
+    return active
+
+
+def _blocking_progress(blocking, actions, time: float, scene_duration: float) -> float:
+    start = blocking.get("start", {})
+    end = blocking.get("end", start)
+    if (start.get("x"), start.get("y")) == (end.get("x"), end.get("y")):
+        return 0.0
+    moving = [
+        a for a in (actions or [])
+        if a.get("actor") == blocking.get("character")
+        and ACTION_POSE_MAP.get(str(a.get("action")), "") in {"walk", "run", "sad_walk"}
+    ]
+    if moving:
+        first = min(moving, key=lambda a: float(a.get("start", 0.0)))
+        a_start = float(first.get("start", 0.0))
+        a_end = float(first.get("end", a_start))
+        if time <= a_start:
+            return 0.0
+        if time >= a_end:
+            return 1.0
+        return _smoothstep(0.0, 1.0, (time - a_start) / max(0.01, a_end - a_start))
+    if blocking.get("path"):
+        window = max(0.5, scene_duration * 0.35)
+        return _smoothstep(0.0, 1.0, min(1.0, max(0.0, time / window)))
+    return 0.0
+
+
+def animate_character_scene_from_plan(
+    rig: Dict,
+    scene: Dict,
+    board_scene: Dict,
+    blocking: Dict,
+    scene_start_frame: int,
+    scene_end_frame: int,
+    fps: int,
+) -> None:
+    """Act from the Phase C storyboard: blocking positions/facing + actions."""
+    character_id = rig["id"]
+    actions = board_scene.get("actions", []) if board_scene else []
+    scene_duration = max(0.1, float(scene.get("duration", 1.0)))
+    start_xy = stage_to_blender(blocking.get("start", {"x": 0.0, "y": 0.0}))
+    end_xy = stage_to_blender(blocking.get("end", blocking.get("start", {"x": 0.0, "y": 0.0})))
+    facing_deg = float(blocking.get("facing", 0.0) or 0.0)
+    root = rig["root"]
+    step = max(1, int(round(fps / 12.0)))
+    frames = list(range(scene_start_frame, scene_end_frame + 1, step))
+    if frames[-1] != scene_end_frame:
+        frames.append(scene_end_frame)
+
+    for frame in frames:
+        time = max(0.0, (frame - scene_start_frame) / float(fps))
+        action = _board_action_at(actions, character_id, time)
+        if action is not None:
+            pose_name = ACTION_POSE_MAP.get(str(action.get("action")), "idle")
+            pose, root_z = _pose(
+                pose_name,
+                time,
+                float(action.get("start", 0.0)),
+                max(0.1, float(action.get("end", 0.1)) - float(action.get("start", 0.0))),
+            )
+        else:
+            pose, root_z = _pose(None, time, 0.0, 0.1)
+        idle = math.sin(time * 1.3)
+        pose["head"] = (pose["head"][0], pose["head"][1], pose["head"][2] + 0.018 * idle)
+        pose["torso"] = (pose["torso"][0], pose["torso"][1], pose["torso"][2] + 0.01 * idle)
+        rig["left_arm"].rotation_euler = pose["l_arm"]
+        rig["right_arm"].rotation_euler = pose["r_arm"]
+        rig["left_leg"].rotation_euler = pose["l_leg"]
+        rig["right_leg"].rotation_euler = pose["r_leg"]
+        rig["head"].rotation_euler = pose["head"]
+        rig["torso"].rotation_euler = pose["torso"]
+        for key in ("left_arm", "right_arm", "left_leg", "right_leg", "head", "torso"):
+            rig[key].keyframe_insert(data_path="rotation_euler", frame=frame)
+
+        progress = _blocking_progress(blocking, actions, time, scene_duration)
+        x = start_xy[0] + (end_xy[0] - start_xy[0]) * progress
+        y = start_xy[1] + (end_xy[1] - start_xy[1]) * progress
+        root.location = (x, y, root_z)
+        root.rotation_euler = (0.0, 0.0, math.radians(facing_deg))
+        root.keyframe_insert(data_path="location", frame=frame)
+        root.keyframe_insert(data_path="rotation_euler", frame=frame)
+
+        expression = _expression(scene, character_id, time)
+        if action is not None and not _dialogue_active(scene, character_id, time):
+            if time > (float(action.get("start", 0.0)) + float(action.get("end", 0.0))) / 2.0:
+                expression = blocking.get("emotion_end", expression) or expression
+        rig["faces"].set_expression(expression, frame)
 
 
 def scene_positions(scene_characters: Sequence[str]) -> Dict[str, Tuple[float, float]]:

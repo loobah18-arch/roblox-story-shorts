@@ -24,9 +24,10 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
-from animate import animate_character_scene, finalise_interpolation, scene_positions  # noqa: E402
-from camera import animate_camera, create_camera  # noqa: E402
+from animate import animate_character_scene, animate_character_scene_from_plan, finalise_interpolation, scene_positions  # noqa: E402
+from camera import animate_camera, animate_camera_from_plan, create_camera  # noqa: E402
 from environment import INTERIORS, build_environment  # noqa: E402
+from props import build_props  # noqa: E402
 from r6 import build_character, hex_rgba  # noqa: E402
 
 MOOD_STRENGTH = {"day": 0.55, "sunset": 0.38, "night": 0.13}
@@ -48,6 +49,11 @@ def parse_args():
     parser.add_argument("--samples", type=int, default=20)
     parser.add_argument("--engine", default="cycles")
     parser.add_argument("--blend", default="")
+    parser.add_argument("--storyboard", default="")
+    parser.add_argument("--shot-plan", default="")
+    parser.add_argument("--character-manifest", default="")
+    parser.add_argument("--still-frames", default="", help="Comma-separated frame numbers to render as stills instead of the full animation")
+    parser.add_argument("--camera-distance-scale", type=float, default=1.0)
     return parser.parse_args(argv)
 
 
@@ -68,8 +74,17 @@ def scene_bounds(story: Dict, fps: int) -> List[Tuple[int, int]]:
     return bounds
 
 
-def configure_scene(scene, width: int, height: int, fps: int, samples: int, frames_dir: str):
-    scene.render.engine = "CYCLES"
+def configure_scene(scene, width: int, height: int, fps: int, samples: int, frames_dir: str, engine: str = "cycles"):
+    if str(engine).lower().startswith("eevee"):
+        try:
+            scene.render.engine = "BLENDER_EEVEE_NEXT"
+        except Exception:
+            try:
+                scene.render.engine = "BLENDER_EEVEE"
+            except Exception:
+                scene.render.engine = "CYCLES"
+    else:
+        scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = samples
     scene.cycles.use_adaptive_sampling = True
@@ -135,12 +150,24 @@ def main() -> int:
     os.makedirs(args.frames_dir, exist_ok=True)
     story = load_json(args.story)
     face_manifest = load_json(args.faces)
+    storyboard = load_json(args.storyboard) if args.storyboard and os.path.exists(args.storyboard) else None
+    shot_plan = load_json(args.shot_plan) if args.shot_plan and os.path.exists(args.shot_plan) else None
+    character_manifest = load_json(args.character_manifest) if args.character_manifest and os.path.exists(args.character_manifest) else None
+    if character_manifest:
+        manifest_by_id = {c.get("id"): c for c in character_manifest.get("characters", [])}
+        for character in story.get("characters", []):
+            entry = manifest_by_id.get(character.get("id"))
+            if entry:
+                for field in ("skin", "shirt", "pants", "hair", "hair_style", "accessory", "height"):
+                    if entry.get(field) is not None:
+                        character[field] = entry[field]
+        print(f"[production] character manifest applied: {len(manifest_by_id)} characters")
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     fps = int(args.fps)
     scene["story_duration"] = float(story["duration"])
-    configure_scene(scene, args.width, args.height, fps, args.samples, args.frames_dir)
+    configure_scene(scene, args.width, args.height, fps, args.samples, args.frames_dir, engine=args.engine)
 
     environments_by_id = {env["id"]: env for env in story["environments"]}
     first_env = environments_by_id.get(story["scenes"][0]["environment"]) or story["environments"][0]
@@ -179,21 +206,107 @@ def main() -> int:
             rig["root"].scale = (scale, scale, scale)
             rig["root"].keyframe_insert(data_path="scale", frame=start_frame)
 
-    # Acting.
+    # Phase D props + environment-event lighting from the storyboard.
+    prop_roots = {}
+    if storyboard:
+        try:
+            prop_roots, _prop_objects = build_props(storyboard, bounds, fps)
+            print(f"[props] built {len(prop_roots)} storyboard props: {sorted(prop_roots)}")
+        except Exception as exc:
+            print(f"[props] WARNING storyboard prop build failed, continuing without props: {exc}")
+            prop_roots = {}
+        try:
+            base_energy = {}
+            for group in environment_groups.values():
+                for light_obj in group["lights"]:
+                    base_energy[id(light_obj.data)] = float(light_obj.data.energy)
+            for event in storyboard.get("environment_events", []):
+                if event.get("type") not in {"lights_off", "lights_on"}:
+                    continue
+                scene_index = int(event.get("scene", -1))
+                if not (0 <= scene_index < len(bounds)):
+                    continue
+                group = environment_groups.get(event.get("affected"))
+                if group is None:
+                    continue
+                factor = 0.15 if event["type"] == "lights_off" else 1.0
+                frame = bounds[scene_index][0] + max(1, int(fps * 0.3))
+                for light_obj in group["lights"]:
+                    base = base_energy.get(id(light_obj.data), float(light_obj.data.energy))
+                    light_obj.data.energy = base * factor
+                    try:
+                        light_obj.data.keyframe_insert(data_path="energy", frame=frame)
+                    except Exception:
+                        pass
+            print("[env-events] storyboard light events keyed")
+        except Exception as exc:
+            print(f"[env-events] WARNING light-event keying failed: {exc}")
+
+    # Acting. Phase D: storyboard blocking/actions when available; the
+    # legacy story actions remain as a per-character fallback.
+    board_by_index = {int(scene.get("index", -1)): scene for scene in (storyboard or {}).get("scenes", [])}
+    storyboard_acting_used = False
     for scene_data, (start_frame, end_frame) in zip(story["scenes"], bounds):
         positions = scene_positions(scene_data["characters"])
+        board_scene = board_by_index.get(int(scene_data.get("index", -1))) if storyboard else None
+        blocking_by_character = {
+            item.get("character"): item for item in (board_scene or {}).get("blocking", [])
+        }
         for character_id in scene_data["characters"]:
             rig = rigs.get(character_id)
             if rig is None:
                 continue
+            blocking = blocking_by_character.get(character_id)
+            if board_scene is not None and blocking is not None:
+                try:
+                    animate_character_scene_from_plan(rig, scene_data, board_scene, blocking, start_frame, end_frame, fps)
+                    storyboard_acting_used = True
+                    continue
+                except Exception as exc:
+                    print(f"[anim] WARNING storyboard acting failed for {character_id} scene {scene_data.get('index')}: {exc}")
             base = positions[character_id]
             animate_character_scene(rig, scene_data, start_frame, end_frame, fps, base)
-    print("[anim] character animation keyed")
+    print(f"[anim] character animation keyed (storyboard_acting={storyboard_acting_used})")
 
-    # Camera.
+    # Camera. Phase D: directed by the shot plan (voice-first timing) with
+    # storyboard prop focus; legacy story camera shots are the fallback.
     camera, camera_target = create_camera(args.width, args.height)
-    animate_camera(story, camera, camera_target, rigs, bounds, fps)
-    print("[camera] shot animation keyed")
+    camera_plan_used = False
+    plan_to_use = shot_plan
+    if plan_to_use is None and storyboard:
+        pseudo_shots = []
+        cursor = 0.0
+        for scene_data in story["scenes"]:
+            scene_index = int(scene_data.get("index", 0))
+            board_scene = board_by_index.get(scene_index, {})
+            duration_s = float(scene_data.get("duration", 0.0))
+            for intent_index, intent in enumerate(board_scene.get("camera", [])):
+                share = duration_s / max(1, len(board_scene.get("camera") or [intent]))
+                pseudo_shots.append({
+                    "id": f"shot_s{scene_index}_{intent_index}",
+                    "scene": scene_index,
+                    "start": cursor + intent_index * share,
+                    "end": cursor + (intent_index + 1) * share,
+                    "characters": scene_data.get("characters", []),
+                    "camera": {
+                        "framing": intent.get("framing", "medium"),
+                        "focus": intent.get("focus", "scene"),
+                        "focus_id": intent.get("focus_id", "scene"),
+                        "move": "push_in" if intent.get("needs_reveal") else "static",
+                    },
+                })
+            cursor += duration_s
+        plan_to_use = {"shots": pseudo_shots}
+    if plan_to_use:
+        try:
+            animate_camera_from_plan(camera, camera_target, rigs, prop_roots, plan_to_use, story, fps, total_frames, distance_scale=float(args.camera_distance_scale or 1.0))
+            camera_plan_used = True
+            print(f"[camera] shot-plan camera keyed: {len(plan_to_use.get('shots', []))} shots, distance_scale={args.camera_distance_scale}")
+        except Exception as exc:
+            print(f"[camera] WARNING shot-plan camera failed, falling back to story camera: {exc}")
+    if not camera_plan_used:
+        animate_camera(story, camera, camera_target, rigs, bounds, fps)
+        print("[camera] legacy story camera keyed")
 
     # World mood per scene.
     background = world.node_tree.nodes.get("Background")
@@ -231,9 +344,26 @@ def main() -> int:
         "scenes": len(story["scenes"]),
         "characters": len(story["characters"]),
         "environments": len(story["environments"]),
+        "storyboard_loaded": bool(storyboard),
+        "shot_plan_shots": len((shot_plan or {}).get("shots", [])) if shot_plan else 0,
+        "props_built": sorted(prop_roots.keys()),
+        "storyboard_acting_used": bool(storyboard_acting_used),
+        "camera_plan_used": bool(camera_plan_used),
+        "camera_distance_scale": float(args.camera_distance_scale or 1.0),
+        "still_frames": args.still_frames or "",
     }
     with open(os.path.join(os.path.dirname(os.path.abspath(args.frames_dir)), "blender_render_manifest.json"), "w", encoding="utf-8") as handle:
         json.dump(manifest, handle, indent=2)
+
+    if args.still_frames:
+        still_list = [int(part) for part in str(args.still_frames).split(",") if part.strip()]
+        for frame_number in still_list:
+            scene.frame_set(max(1, min(total_frames, frame_number)))
+            scene.render.filepath = os.path.join(args.frames_dir, f"frame_{frame_number:04d}")
+            bpy.ops.render.render(write_still=True)
+            print(f"[still] frame {frame_number} -> {scene.render.filepath}.png")
+        print("[done] still contact-sheet frames rendered")
+        return 0
 
     print(f"[render] frames 1..{total_frames} -> {args.frames_dir}")
     bpy.ops.render.render(animation=True)
