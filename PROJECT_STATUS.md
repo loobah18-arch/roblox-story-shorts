@@ -107,14 +107,39 @@
 - Phase C did not modify Blender, audio or subtitle implementation and did not
   start Phase D.
 
+### Phase D production pipeline (2026-12-10)
+
+- Renderer now genuinely consumes Phase C: Blender receives
+  `--storyboard`, `--shot-plan` and `--character-manifest`; blocking,
+  mapped action poses, shot-plan camera, built props (door/guitar/diary/
+  letter), environment light/door events all affect frames. Legacy story
+  actions/camera remain only as fallback.
+- Voice-first `shot_plan.json` (14 shots for the seed-104 story),
+  `audio_timeline.json` (per-scene music moods + visible-action SFX),
+  `voice_timing.json`, `character_manifest.json` are generated after voice
+  and consumed downstream (Blender, mixer, QC).
+- Mandatory contact-sheet gate renders representative stills BEFORE the
+  full render, builds `contact_sheet.jpg`, runs pixel QC and retries once
+  with pulled-back camera (now up to 3 attempts: 1.0/1.35/1.7×). It
+  correctly rejected run 48474784893 (7/14 → 4/14 extreme close-ups).
+- Comparable renders (same story/seed 104): baseline 48266533506 measured
+  10/14 extreme close-ups with no visible props; final run 48478781612
+  (39m07s) passed gate + categorised QC (3/14 extreme warning), props
+  visible, MP4 50.933s preview specs, QC issues/warnings empty.
+- Guarded YouTube module + metadata (title/description/chapters/tags):
+  upload disabled by default, QC-gated, duplicate-safe, env credentials
+  only. No upload was executed (no `YOUTUBE_*` secrets exist in the repo).
+- Full report: [`docs/PRODUCTION_PIPELINE.md`](docs/PRODUCTION_PIPELINE.md).
+
 ### Not yet verified
 
 - **Final 50-60s production render** at 720x1280/24fps. The preview render is verified; the final run has not been executed yet.
 - The Phase A findings are addressed progressively by Phases B–J; D–J are not started.
-- Phase C preview was rendered in GitHub Actions and technically verified, but
-  sampled frames still show extreme close-ups and weak prop readability because
-  the current renderer does not consume `storyboard.json` yet.
-- The Blender renderer does not consume `storyboard.json` yet; that is Phase D work.
+- Phase D preview is measurably better than the Phase C baseline (props
+  visible, extreme close-ups 10/14 → 3/14), but some inserts still crop the
+  holder and the full motion was not watched — only contact-sheet frames.
+- Final 720x1280/24fps render and a real YouTube upload (unlisted test)
+  have not been executed yet; both are now wired but deliberately gated.
 
 ### Known limitations / risks
 

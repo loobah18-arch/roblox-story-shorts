@@ -132,15 +132,94 @@ Translated into this phone-only, GitHub-Actions-only pipeline:
 
 ### Local (phone, no Blender)
 
-PENDING_RUN_EVIDENCE
+- Full suite: **103 passed** (90 pre-existing + 13 Phase D production tests).
+- Phase D tests cover: shot-plan timeline contiguity/coverage, determinism,
+  reveal framing, audio-timeline music/SFX/reveal cues, character-manifest
+  stability, representative-frame bounds, pixel-QC extreme-close-up detection
+  and contact-sheet building, YouTube metadata + QC/duplicate/missing-credential
+  guards (fake HTTP, no network), storyboard-action→pose sync with
+  `blender/animate.py`, structural renderer-consumption checks, legacy loads.
+- Real local pipeline stage (seed 104, 60s, offline templates + Edge TTS)
+  reproduced the baseline story/timings exactly (132 words, 50.94s) and
+  generated `shot_plan.json` (14 shots), `audio_timeline.json` (5 music
+  segments, 11 SFX events), `voice_timing.json`, `character_manifest.json`.
+- Baseline quantified with the new pixel QC at the same 14 shot midpoints:
+  **10/14 extreme close-ups**, skin area up to 98% — i.e. the old video
+  would now be rejected by the gate.
+
+### GitHub Actions renders (real, same story/seed 104, preview 60s)
+
+1. **Run 48474784893 — gate correctly rejected.** Blender consumed the
+   storyboard (props built, storyboard acting/camera used), but the gate
+   measured 7/14 extreme close-ups on attempt 1 and 4/14 after the 1.35×
+   camera repair, then stopped production before the full render.
+2. **Run 48475228033 — success (26m26s).** Gate passed on attempt 1 with a
+   warning (3/14 extreme). Contact-sheet inspection then showed insert
+   shots occluded by the holder standing in front of the prop.
+3. **Run 48478781612 — success (39m07s), current best.** Commit `1136357`
+   widened insert framing (6.2 units, higher look point, stronger side
+   offset). Gate passed attempt 1 (3/14 extreme as warning, 0 duplicates).
+
+Final run verification (downloaded artifact `roblox-short-preview-7`):
+
+- ffprobe: H.264 `480x854` 15fps yuv420p, AAC 48kHz stereo, `50.933333s`,
+  `9,960,757` bytes — preview specs, **not** final 720×1280/24.
+- `quality_report.json`: `passed=true`, issues `[]`, warnings `[]`;
+  categories — technical pass, visual pass (3/14 extreme warning),
+  story-to-visual **warn** (only 7/14 shots have a primary storyboard
+  action; prop readability recorded `uncertain`), audio pass
+  (mean −18.5 dB, max −0.8 dB), captions pass, upload-readiness pass.
+- Blender manifest: `storyboard_loaded=true`, `shot_plan_shots=14`,
+  `props_built=[diary, door, guitar, letter]`, `storyboard_acting_used=true`,
+  `camera_plan_used=true`, 764/764 frames.
+- Artifacts preserved: MP4, story, storyboard, shot plan, audio timeline,
+  voice timing, character manifest, contact sheet, thumbnail, metadata,
+  mix/subtitles, visual QC + gate JSON, render manifest, logs.
 
 ## Comparable render vs baseline
 
-PENDING_RUN_EVIDENCE
+Same story and seed (104, bedroom-door template) in all renders, so the
+comparison isolates the renderer/planner changes:
+
+| Measure | Baseline 48266533506 | Final 48478781612 |
+| --- | --- | --- |
+| Gate (new pixel QC, 14 shot midpoints) | 10/14 extreme close-ups, skin ≤98% | 3/14 extreme (warn), 0 duplicates |
+| Props in frames | none visible (narration only) | door panel/frame, guitar body, diary/letter on plinths visible in bedroom shots |
+| Camera | legacy close-up dominant, face fills frame | wide/medium/insert/tracking mix from shot plan; insert repair after run 48475228033 |
+| Acting | legacy story actions/presets | storyboard blocking + mapped poses (look/reach/react/…) |
+| Environments | all geometry always visible | per-scene visibility actually toggles (snapshot fix) |
+| Audio | one music bed + story SFX | per-scene mood segments + timeline SFX (door pop, reveal sparkle) |
+| Runtime | 46m26s | 39m07s (previous iteration 26m26s; runner variance) |
+| QC | technical pass only | categorised pass (story-to-visual warn) |
+
+Contact-sheet inspection (14 labelled shot frames, full motion not watched):
+the opening wide shows the full character beside the door; the repaired
+door insert shows panel/frame beside the holder; guitar and diary are
+recognisable in scene 1–2 inserts; crying/smile expressions read in
+scenes 3–4. Remaining flaws are recorded below rather than hidden.
 
 ## Honest limitations
 
-PENDING_RUN_EVIDENCE
+- **Preview only.** No final 720×1280/24fps render was run in this task;
+  the comparable render intentionally matches the baseline preview specs.
+- **Full motion was not watched.** Inspection = the 14-frame contact sheet
+  plus metrics. Sub-second acting quality cannot be claimed from stills.
+- **Framing still imperfect.** Some inserts still crop the holder at the
+  top of frame; scene-3 reactions remain tight; raised-arm poses can look
+  abrupt in stills; facial features are small on the wide head plane.
+- **Story-to-visual coverage is partial.** Pixel QC marks prop readability
+  `uncertain`; the planner warns only 7/14 shots have a primary storyboard
+  action overlapping the shot midpoint (others rely on scene actions).
+- **Audio peak varied by run** (one run warned `audio peak is hot (0.0 dB)`;
+  final run max −0.8 dB, no warning). Loudnorm is applied, but newly layered
+  timeline SFX should keep being watched.
+- **YouTube upload was not executed.** Repo audit found no pre-existing
+  uploader and no `YOUTUBE_*` secret names (`gh secret list` empty); the new
+  uploader is env-guarded and all verification runs used `upload=none`.
+  Metadata generation is proven; a real upload still needs the three
+  `YOUTUBE_*` secrets configured, then a first `unlisted` test.
+- **Schedule remains disabled** (commented cron) to avoid surprise runner
+  cost/uploads; enable deliberately once upload secrets exist.
 
 ## Next steps
 

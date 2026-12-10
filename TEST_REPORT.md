@@ -1,5 +1,71 @@
 # Test Report
 
+## 2026-12-10 — Phase D production pipeline
+
+### Automated tests
+
+Command:
+
+```bash
+python3 -m pytest -q
+```
+
+Result: **103 passed** (90 pre-existing + 13 Phase D tests in
+`tests/test_production_pipeline.py`).
+
+Phase D coverage:
+
+- shot plan covers every scene contiguously (no gaps/overlaps, ≤6s shots),
+  carries narration/camera/blocking/environment references, deterministic;
+- reveal scene receives reveal/insert framing;
+- audio timeline: per-scene music moods, SFX from visible actions/events
+  (door pop, reveal sparkle), deliberate reveal pause;
+- character manifest stability + identity hash vs story;
+- representative frames bounded to shot midpoints;
+- pixel QC flags synthetic extreme close-ups, passes wide frames, builds
+  contact sheets;
+- YouTube metadata shape; upload guards (failed-QC skip, missing-credential
+  skip, dry-run, fake-HTTP success + duplicate prevention, no secret in state);
+- storyboard-action→pose mapping sync with `blender/animate.py`;
+- structural checks that Blender/pipeline/workflow consume
+  storyboard/shot-plan/contact-sheet artifacts; legacy story still loads.
+
+### Local real pipeline stage
+
+Seed 104 / 60s offline-template run reproduced the baseline story and
+timings (132 words, 50.94s, 100% verified) and generated a 14-shot plan,
+5 music segments and 11 SFX events. No local Blender claim (none on phone).
+
+### GitHub Actions renders (same story/seed, preview)
+
+| Run | Result | Gate / QC evidence |
+| --- | --- | --- |
+| 48474784893 | **failed (gate)** | 7/14 extreme → repair 1.35× → 4/14 extreme; production stopped pre-render (gate works) |
+| 48475228033 | success 26m26s | Gate pass attempt 1 (3/14 extreme warn); inspection found insert occlusion |
+| 48478781612 | **success 39m07s** | Gate pass attempt 1 (3/14 extreme warn, 0 duplicates); insert framing repaired |
+
+Final run ffprobe: H.264 `480x854` 15fps, AAC 48kHz stereo, `50.933333s`,
+`9,960,757` bytes. Categorised QC: technical/visual/audio/captions/
+upload-readiness **pass**, story-to-visual **warn** (7/14 shots with a
+primary action at midpoint; prop readability `uncertain`), issues `[]`.
+
+Baseline re-measured with the new pixel QC at identical shot midpoints:
+**10/14 extreme close-ups** (skin area up to 98%), no visible props.
+Final contact sheet (14 labelled shots) shows door/guitar/diary props and
+expressions; remaining flaws (some holder cropping in inserts, tight
+reactions, small facial features) are recorded in
+`docs/PRODUCTION_PIPELINE.md`. Full motion was not watched.
+
+### Not run / not claimed
+
+- No final 720×1280/24fps render in Phase D (preview comparison only).
+- No YouTube upload executed (`upload=none`; repo has no `YOUTUBE_*`
+  secrets — `gh secret list` empty). Uploader+metadata are unit-tested
+  with fake HTTP only.
+- No local Blender execution (phone has none); 3D evidence is Actions-only.
+
+---
+
 ## 2026-12-09 — Phase C storyboard intelligence
 
 ### Environment

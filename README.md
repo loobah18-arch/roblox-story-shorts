@@ -16,6 +16,9 @@ Each run can publish these artifacts:
 - `cover.png` — thumbnail/cover image
 - `story.json` — validated story contract used by the renderer
 - `storyboard.json` — Phase C visual plan: blocking, actions, props, environment events, camera intent and twist-clue visuals
+- `shot_plan.json` / `audio_timeline.json` / `voice_timing.json` / `character_manifest.json` — Phase D voice-first production plan consumed by Blender, the mixer and QC
+- `contact_sheet.jpg` — representative shot frames reviewed by the pre-render visual gate
+- `thumbnail.png` / `youtube_metadata.json` — cover thumbnail and generated upload metadata (upload itself is explicit and QC-gated)
 - `words.json` — narration word timings (Edge TTS word boundaries when available)
 - `quality_report.json` — ffprobe/ffmpeg QC results
 
@@ -36,6 +39,8 @@ Topic (/roblox-story or workflow input)
   -> story.json              (Pydantic-validated contract)
   -> storyboard.py           (Phase C visual plan + validation gate)
   -> storyboard.json         (blocking/props/events/camera contract)
+  -> production.py           (voice-first shot plan + audio timeline)
+  -> contact-sheet gate      (Blender stills -> pixel QC -> repair retry)
   -> face_generator.py       (Pillow 512x512 expression PNGs)
   -> voice_and_timing.py     (Edge TTS word boundaries; Piper/espeak fallback)
   -> subtitle_generator.py   (ASS captions, 1-2 words, keyword highlight)
@@ -107,6 +112,28 @@ storyboard is Phase D work.
 
 Samples: `docs/PHASE_C_SAMPLES.md` and `docs/PHASE_C_SAMPLES.json`.
 Report: `docs/PHASE_C_REPORT.md`.
+
+## Production pipeline (Phase D)
+
+The Blender renderer now consumes the storyboard and shot plan directly:
+blocking-derived positions/facing, mapped action poses (look/reach/grab/
+give/protect/…), built props with appearance/state keying, environment
+light/door events, and shot-plan camera framing. Before any full render,
+representative stills are rendered and judged as a contact sheet; extreme
+close-ups, dark/blown frames and repeated compositions fail the gate (with
+one bounded camera-pullback repair loop). Music moods and SFX follow the
+audio timeline; QC reports technical/visual/story/audio/caption/upload
+categories, with prop readability honestly marked `uncertain` by pixel QC.
+
+Comparable-render evidence (same story/seed): baseline 10/14 extreme
+close-ups and no visible props → improved render 3/14 with door/guitar/
+diary visible and categorised QC pass. See `docs/PRODUCTION_PIPELINE.md`.
+
+YouTube upload is guarded and off by default (`--upload none`). With
+`YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` and `YOUTUBE_REFRESH_TOKEN`
+configured as secrets, `--upload unlisted` uploads only after QC passes;
+duplicates are prevented by file-hash state. No upload was executed in the
+verification runs.
 
 ## /roblox-story skill
 

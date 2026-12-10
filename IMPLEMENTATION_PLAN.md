@@ -39,33 +39,46 @@ Build a fully automated 3D Roblox R6 story YouTube Shorts generator that can be 
      unchanged until Phase D.
    - Reproducible sample evidence: `docs/PHASE_C_SAMPLES.md`.
 
-3. **Face textures** (`src/face_generator.py`)
+3. **Production planning** (`src/production.py`)
+   - Voice-first shot plan from real word timings + storyboard: per-shot
+     narration, timing, blocking, action, expression, props, camera,
+     environment events, caption range.
+   - Character manifest (stable identity/hash), normalised voice timing,
+     audio timeline (music moods per beat + visible-action SFX + pauses).
+   - Blender consumes storyboard/shot-plan/manifest directly (acting,
+     camera, props, light/door events); legacy paths are fallback only.
+   - Pre-render contact-sheet gate (`src/visual_qc.py`): stills → sheet →
+     pixel QC → bounded camera-distance repair retries before full render.
+   - Evidence: `docs/PRODUCTION_PIPELINE.md` (gate rejection + comparable
+     baseline-vs-new renders, runs 48474784893/48475228033/48478781612).
+
+4. **Face textures** (`src/face_generator.py`)
    - Pillow renders 512x512 crisp expression PNGs per character.
    - No Blender image generation dependency.
 
-4. **Voice + timing** (`src/voice_and_timing.py`)
+5. **Voice + timing** (`src/voice_and_timing.py`)
    - Edge TTS with `boundary="WordBoundary"` for real word timestamps.
    - Fallbacks: Piper, espeak-ng, silent scratch (silent is QC-fail for final).
    - Retimes scenes to actual audio duration.
 
-5. **Subtitles** (`src/subtitle_generator.py`)
+6. **Subtitles** (`src/subtitle_generator.py`)
    - ASS captions from word timings.
    - 1–2 words, uppercase, outline/shadow, keyword gold highlight, mobile-safe margin.
 
-6. **Audio** (`src/sfx_generator.py`, `src/assemble_video.py`)
+7. **Audio** (`src/sfx_generator.py`, `src/assemble_video.py`)
    - Original NumPy SFX + procedural music bed.
    - Mix with ducking and loudness normalization.
 
-7. **3D render** (`blender/*.py`)
+8. **3D render** (`blender/*.py`)
    - Procedural R6 block characters and modular environments.
    - Deterministic actions/camera/face swaps keyed by scene timings.
    - Headless Cycles CPU default.
 
-8. **Assembly** (`src/assemble_video.py`)
+9. **Assembly** (`src/assemble_video.py`)
    - FFmpeg burns ASS subtitles, muxes AAC audio, outputs H.264 MP4 faststart.
    - Generates `cover.png`.
 
-9. **Quality control** (`src/quality_control.py`)
+10. **Quality control** (`src/quality_control.py`)
    - ffprobe format checks.
    - blackdetect / freezedetect / silencedetect / volumedetect.
    - Writes `quality_report.json`.
@@ -80,8 +93,10 @@ Build a fully automated 3D Roblox R6 story YouTube Shorts generator that can be 
 - Local dry-run (`--dry-run`) for non-Blender stages on phone.
 - GitHub Actions preview run (30s) for real render.
 - Phase C preview run 48266533506 (60s target, seed 104) produced a verified
-  50.933s preview MP4 and QC pass; sampled frames still show renderer framing
-  limits because the storyboard is not consumed yet.
-- Final run (50–60s, 720x1280/24fps) only after preview artifact/QC passes and
-  later renderer phases consume the storyboard.
+  50.933s preview MP4 and QC pass (technical only at the time).
+- Phase D comparable runs: gate rejection 48474784893, first pass
+  48475228033, insert-repaired final 48478781612 — extreme close-ups
+  10/14 (baseline, re-measured) → 3/14, props now visible, categorised QC pass.
+- Final run (50–60s, 720x1280/24fps) only after preview contact sheet passes;
+  YouTube upload only with `YOUTUBE_*` secrets + explicit upload input.
 - Report only observed ffprobe/QC/Actions results.
