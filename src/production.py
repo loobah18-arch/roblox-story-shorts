@@ -75,8 +75,8 @@ CAMERA_GUIDANCE: Dict[str, Dict[str, float]] = {
     "wide": {"distance": 10.5, "look_height": 0.52},
     "medium": {"distance": 7.0, "look_height": 0.58},
     "closeup": {"distance": 5.4, "look_height": 0.78},
-    "reaction": {"distance": 6.4, "look_height": 0.76},
-    "insert": {"distance": 6.2, "look_height": 0.30},
+    "reaction": {"distance": 7.2, "look_height": 0.68},
+    "insert": {"distance": 7.0, "look_height": 0.41},
     "reveal": {"distance": 6.4, "look_height": 0.55},
     "tracking": {"distance": 6.8, "look_height": 0.62},
     "over_shoulder": {"distance": 5.6, "look_height": 0.66},
@@ -491,16 +491,36 @@ def build_shot_plan(story: Any, words_payload: Any, storyboard: Any) -> Dict[str
                 if float(action.get("start", 0.0)) <= midpoint_rel <= float(action.get("end", 0.0))
             ]
             primary = None
+            primary_source = None
+            protagonist = board.get("protagonist_id") or story_data.get("protagonist_id")
+
+            def _action_rank(action):
+                return (
+                    0 if action.get("target_prop") else 1,
+                    0 if action.get("actor") == protagonist else 1,
+                    float(action.get("start", 0.0)),
+                )
+
             if overlapping:
-                protagonist = board.get("protagonist_id") or story_data.get("protagonist_id")
-                primary = sorted(
-                    overlapping,
-                    key=lambda a: (
-                        0 if a.get("target_prop") else 1,
-                        0 if a.get("actor") == protagonist else 1,
-                        float(a.get("start", 0.0)),
-                    ),
-                )[0]
+                primary = sorted(overlapping, key=_action_rank)[0]
+                primary_source = "storyboard_overlap"
+            elif actions:
+                # Phase E: a shot whose midpoint falls just outside a short
+                # action still belongs to that action's beat. Assign the
+                # nearest storyboard action in the scene (preferring targeted
+                # / protagonist actions on ties) instead of leaving the shot
+                # with no visual governor.
+                def _distance(action):
+                    a_start = float(action.get("start", 0.0))
+                    a_end = float(action.get("end", a_start))
+                    if midpoint_rel < a_start:
+                        return a_start - midpoint_rel
+                    if midpoint_rel > a_end:
+                        return midpoint_rel - a_end
+                    return 0.0
+
+                primary = sorted(actions, key=lambda a: (_distance(a),) + _action_rank(a))[0]
+                primary_source = "storyboard_nearest"
             speakers: List[str] = []
             for word in segment:
                 speaker = word.get("speaker") or "Narrator"
@@ -528,6 +548,7 @@ def build_shot_plan(story: Any, words_payload: Any, storyboard: Any) -> Dict[str
                     "characters": list(scene.get("characters", [])),
                     "blocking": _blocking_at(board_scene.get("blocking", []), actions, midpoint_rel, scene_duration),
                     "primary_action": primary,
+                    "primary_action_source": primary_source,
                     "actions": overlapping,
                     "expression": (
                         (primary or {}).get("emotion")

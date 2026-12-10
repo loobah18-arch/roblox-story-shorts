@@ -175,8 +175,8 @@ FRAMING_DISTANCE = {
     "wide": 10.8,
     "medium": 7.2,
     "closeup": 5.4,
-    "reaction": 6.4,
-    "insert": 6.2,
+    "reaction": 7.2,
+    "insert": 7.0,
     "reveal": 6.4,
     "tracking": 6.8,
     "over_shoulder": 5.8,
@@ -188,7 +188,7 @@ FRAMING_LOOK_HEIGHT = {
     "wide": 0.52,
     "medium": 0.58,
     "closeup": 0.78,
-    "reaction": 0.76,
+    "reaction": 0.68,
     "insert": 0.30,
     "reveal": 0.55,
     "tracking": 0.62,
@@ -221,12 +221,12 @@ def _focus_point(shot, rigs, prop_roots, interior):
         if best is not None:
             char_pos, char_height = best
             position = Vector((
-                position.x * 0.85 + char_pos.x * 0.15,
-                position.y * 0.85 + char_pos.y * 0.15,
-                1.9,
+                position.x * 0.80 + char_pos.x * 0.20,
+                position.y * 0.80 + char_pos.y * 0.20,
+                2.05,
             ))
             return position, char_height
-        position.z = 1.9
+        position.z = 2.05
         return position, 1.0
     if focus_kind == "character" and focus_id in rigs:
         position, height = _character_state(rigs, focus_id)
@@ -274,7 +274,7 @@ def animate_camera_from_plan(camera, target, rigs, prop_roots, shot_plan, story,
             focus_pos, height = _focus_point(shot, rigs, prop_roots, False)
             look = Vector((focus_pos.x, focus_pos.y, look_fraction * 5.0 * height))
             if framing == "insert":
-                look.z = 1.9
+                look.z = 2.05
             progress = 0.0 if end_frame == start_frame else (frame - start_frame) / float(end_frame - start_frame)
             effective_distance = distance
             if move == "push_in":

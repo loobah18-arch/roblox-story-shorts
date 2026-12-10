@@ -176,6 +176,8 @@ jobs:
             build/visual_qc.json
             output/build/visual_qc_gate.json
             build/visual_qc_gate.json
+            output/build/motion_qc.json
+            build/motion_qc.json
             output/build/youtube_metadata.json
             build/youtube_metadata.json
             output/build/youtube_upload.json

@@ -51,7 +51,7 @@ from src.storyboard_models import Storyboard
 from src.subtitle_generator import generate_ass
 from src.utils import ensure_ffmpeg, find_font, json_dump, json_load, setup_logging, utc_now, which
 from src.voice_and_timing import synthesize_story_voice
-from src.visual_qc import analyze_frame_paths, build_contact_sheet, evaluate_categories
+from src.visual_qc import analyze_frame_paths, build_contact_sheet, evaluate_categories, motion_report_for_video
 from src.youtube_upload import build_upload_metadata
 from src.youtube_upload import upload_video as youtube_upload
 
@@ -671,6 +671,14 @@ def main() -> int:
             else:
                 sheet_out = config.output_dir / "contact_sheet.jpg"
                 visual_analysis = {"passed": True, "issues": [], "warnings": [], "frames": [], "frame_count": 0}
+            motion_analysis = None
+            if shot_plan:
+                try:
+                    motion_analysis = motion_report_for_video(
+                        video_path, shot_plan, config.build_dir / "motion_frames"
+                    )
+                except Exception as motion_exc:
+                    logger.warning("Motion QC could not run: %s", motion_exc)
             categories = evaluate_categories(
                 technical_report=report,
                 visual_report=visual_analysis,
@@ -678,8 +686,18 @@ def main() -> int:
                 storyboard=storyboard.dict() if storyboard else None,
                 audio_timeline=audio_timeline if audio_timeline else None,
                 voice_timing=voice_timing if voice_timing else None,
+                motion_report=motion_analysis,
+                character_manifest=character_manifest if character_manifest else None,
             )
             report["visual_qc"] = visual_analysis
+            if motion_analysis is not None:
+                report["motion_qc"] = motion_analysis
+                json_dump(motion_analysis, config.build_dir / "motion_qc.json")
+                if not motion_analysis.get("passed", True):
+                    for issue in motion_analysis.get("issues", []):
+                        if issue not in report["issues"]:
+                            report["issues"].append(f"animation: {issue}")
+                    report["passed"] = False
             report["categories"] = categories
             report["contact_sheet"] = str(sheet_out)
             if not visual_analysis.get("passed", True):

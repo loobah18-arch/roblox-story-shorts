@@ -171,7 +171,7 @@ class PipelineConfig:
                 width=_env_int("ROBLOX_STORY_WIDTH", 720),
                 height=_env_int("ROBLOX_STORY_HEIGHT", 1280),
                 fps=_env_int("ROBLOX_STORY_FPS", 24),
-                samples=_env_int("ROBLOX_STORY_SAMPLES", 20),
+                samples=_env_int("ROBLOX_STORY_SAMPLES", 12),
                 engine=_env("ROBLOX_STORY_ENGINE", "cycles"),
                 max_bounces=_env_int("ROBLOX_STORY_MAX_BOUNCES", 4),
             )

@@ -291,7 +291,7 @@ def build_props(storyboard: Dict, scene_bounds: List[Tuple[int, int]], fps: int)
         bpy.context.collection.objects.link(root)
         root.location = (fx, fy, 0.0)
         roots[prop_id] = root
-        scale_by_importance = {"critical": 1.15, "supporting": 1.0, "background": 0.85}
+        scale_by_importance = {"critical": 1.3, "supporting": 1.1, "background": 0.85}
         scale = scale_by_importance.get(str(prop.get("importance", "supporting")), 1.0)
         before = set(bpy.data.objects)
         hinge = _build_prop(prop, root, (fx, fy, 0.0), scale)

@@ -46,76 +46,68 @@ def _draw_eye(
     side: int,
     skin: Tuple[int, int, int],
 ) -> None:
-    """Draw one eye. Coordinates are in the 4x canvas."""
+    """Draw one LARGE eye (readable at 720p). Coordinates are in the 4x canvas;
+    features are ~2.5x the original sizes so eyes/mouth survive downsampling
+    to the 512 texture and then to a ~250px face plane in the render."""
     black = (18, 18, 22)
     white = (250, 250, 250)
 
     if expression == "happy":
-        # Classic closed, upward-curved happy eyes.
-        draw.arc((cx - 46, cy - 12, cx + 46, cy + 62), 200, 340, fill=black, width=17)
+        draw.arc((cx - 115, cy - 30, cx + 115, cy + 150), 200, 340, fill=black, width=40)
         return
     if expression == "crying":
-        draw.arc((cx - 44, cy + 2, cx + 44, cy + 58), 205, 335, fill=black, width=15)
-        # Tear drops.
-        tear_x = cx - 24 * side
-        draw.ellipse((tear_x - 10, cy + 55, tear_x + 14, cy + 108), fill=(120, 205, 255))
-        draw.ellipse((tear_x + 2, cy + 95, tear_x + 18, cy + 132), fill=(120, 205, 255))
+        draw.arc((cx - 110, cy + 5, cx + 110, cy + 145), 205, 335, fill=black, width=36)
+        tear_x = cx - 60 * side
+        draw.ellipse((tear_x - 24, cy + 135, tear_x + 24, cy + 260), fill=(120, 205, 255))
+        draw.ellipse((tear_x + 4, cy + 230, tear_x + 34, cy + 320), fill=(120, 205, 255))
         return
-
     if expression in {"shocked", "surprised"}:
-        # Wide white eye with a small pupil.
-        draw.ellipse((cx - 48, cy - 54, cx + 48, cy + 58), fill=white, outline=black, width=8)
-        pupil_y = cy - 8
-        draw.ellipse((cx - 18, pupil_y - 22, cx + 18, pupil_y + 22), fill=black)
-        draw.ellipse((cx - 8, pupil_y - 16, cx + 2, pupil_y - 6), fill=white)
+        draw.ellipse((cx - 118, cy - 132, cx + 118, cy + 142), fill=white, outline=black, width=18)
+        pupil_y = cy - 20
+        draw.ellipse((cx - 44, pupil_y - 54, cx + 44, pupil_y + 54), fill=black)
+        draw.ellipse((cx - 20, pupil_y - 40, cx + 2, pupil_y - 8), fill=white)
         return
-
     if expression == "angry":
-        # Narrow eyes with an inward slant.
         draw.polygon(
             [
-                (cx - 48, cy - 8 + 8 * side),
-                (cx + 48, cy - 22 - 8 * side),
-                (cx + 46, cy + 30),
-                (cx - 46, cy + 30),
+                (cx - 118, cy - 20 + 20 * side),
+                (cx + 118, cy - 54 - 20 * side),
+                (cx + 114, cy + 74),
+                (cx - 114, cy + 74),
             ],
             fill=black,
         )
-        draw.rectangle((cx - 30, cy + 2, cx + 32, cy + 11), fill=white)
+        draw.rectangle((cx - 74, cy + 6, cx + 74, cy + 34), fill=white)
         return
-
     if expression == "smug":
-        # Half-lidded eye.
-        draw.rounded_rectangle((cx - 44, cy - 18, cx + 44, cy + 34), radius=22, fill=white, outline=black, width=7)
-        draw.rectangle((cx - 48, cy - 18, cx + 48, cy + 8), fill=skin)
-        draw.rounded_rectangle((cx - 18, cy - 2, cx + 18, cy + 30), radius=14, fill=black)
+        draw.rounded_rectangle((cx - 108, cy - 44, cx + 108, cy + 84), radius=52, fill=white, outline=black, width=16)
+        draw.rectangle((cx - 112, cy - 48, cx + 112, cy + 20), fill=skin)
+        draw.rounded_rectangle((cx - 44, cy - 6, cx + 44, cy + 74), radius=34, fill=black)
         return
-
     if expression == "sad":
-        draw.ellipse((cx - 36, cy - 34, cx + 36, cy + 46), fill=white, outline=black, width=7)
-        draw.ellipse((cx - 17, cy + 2, cx + 17, cy + 38), fill=black)
-        # Droopy upper lid.
+        draw.ellipse((cx - 88, cy - 82, cx + 88, cy + 112), fill=white, outline=black, width=16)
+        draw.ellipse((cx - 42, pupil_y := cy + 6, cx + 42, pupil_y + 92), fill=black)
         draw.polygon(
             [
-                (cx - 42, cy - 38),
-                (cx + 42, cy - 30 - 10 * side),
-                (cx + 42, cy - 8 - 4 * side),
-                (cx - 42, cy - 16),
+                (cx - 102, cy - 94),
+                (cx + 102, cy - 74 - 24 * side),
+                (cx + 102, cy - 20 - 10 * side),
+                (cx - 102, cy - 38),
             ],
             fill=skin,
         )
         return
-
     if expression == "talking":
-        draw.rounded_rectangle((cx - 35, cy - 38, cx + 35, cy + 42), radius=22, fill=white, outline=black, width=6)
-        draw.rounded_rectangle((cx - 16, cy - 6, cx + 16, cy + 34), radius=13, fill=black)
-        draw.ellipse((cx - 10, cy - 30, cx - 1, cy - 18), fill=white)
+        draw.rounded_rectangle((cx - 86, cy - 94, cx + 86, cy + 104), radius=52, fill=white, outline=black, width=14)
+        draw.rounded_rectangle((cx - 40, cy - 16, cx + 40, cy + 84), radius=30, fill=black)
+        draw.ellipse((cx - 24, cy - 74, cx + 2, cy - 44), fill=white)
         return
 
-    # Neutral default.
-    draw.rounded_rectangle((cx - 32, cy - 38, cx + 32, cy + 42), radius=22, fill=black)
-    draw.ellipse((cx - 20, cy - 26, cx - 5, cy - 8), fill=white)
-    draw.ellipse((cx - 4, cy + 18, cx + 8, cy + 30), fill=(70, 70, 80))
+    # Neutral default: big readable oval eyes.
+    draw.rounded_rectangle((cx - 84, cy - 96, cx + 84, cy + 104), radius=52, fill=black)
+    draw.ellipse((cx - 52, cy - 64, cx - 12, cy - 6), fill=white)
+    draw.ellipse((cx - 10, cy + 44, cx + 30, cy + 86), fill=(70, 70, 80))
+
 
 
 def _draw_eyebrow(
@@ -126,22 +118,23 @@ def _draw_eyebrow(
     side: int,
 ) -> None:
     brow = (28, 22, 20)
-    width = 17
+    width = 40
     if expression in {"angry"}:
-        points = [(cx - 50, cy - 22), (cx + 46, cy - 54)] if side < 0 else [(cx - 46, cy - 54), (cx + 50, cy - 22)]
+        points = [(cx - 124, cy - 54), (cx + 114, cy - 132)] if side < 0 else [(cx - 114, cy - 132), (cx + 124, cy - 54)]
         draw.line(points, fill=brow, width=width)
     elif expression in {"sad", "crying"}:
-        points = [(cx - 48, cy - 48), (cx + 44, cy - 24)] if side < 0 else [(cx - 44, cy - 24), (cx + 48, cy - 48)]
+        points = [(cx - 118, cy - 118), (cx + 108, cy - 58)] if side < 0 else [(cx - 108, cy - 58), (cx + 118, cy - 118)]
         draw.line(points, fill=brow, width=width)
     elif expression in {"shocked", "surprised"}:
-        draw.arc((cx - 52, cy - 88, cx + 52, cy - 20), 200, 340, fill=brow, width=width)
+        draw.arc((cx - 128, cy - 214, cx + 128, cy - 48), 200, 340, fill=brow, width=width)
     elif expression == "smug":
-        points = [(cx - 44, cy - 34), (cx + 44, cy - 46)] if side < 0 else [(cx - 44, cy - 46), (cx + 44, cy - 34)]
+        points = [(cx - 108, cy - 84), (cx + 108, cy - 84)] if side < 0 else [(cx - 108, cy - 84), (cx + 108, cy - 84)]
         draw.line(points, fill=brow, width=width)
     elif expression == "happy":
-        draw.arc((cx - 50, cy - 70, cx + 50, cy - 12), 205, 335, fill=brow, width=width)
+        draw.arc((cx - 124, cy - 172, cx + 124, cy - 28), 205, 335, fill=brow, width=width)
     else:
-        draw.line((cx - 46, cy - 44, cx + 44, cy - 44), fill=brow, width=width)
+        draw.line([(cx - 112, cy - 106), (cx + 112, cy - 106)], fill=brow, width=width)
+
 
 
 def _draw_mouth(
@@ -155,34 +148,35 @@ def _draw_mouth(
     tongue = (225, 92, 102)
 
     if expression == "happy":
-        draw.ellipse((cx - 112, cy - 40, cx + 112, cy + 108), fill=black)
-        draw.rectangle((cx - 90, cy - 36, cx + 90, cy + 12), fill=white)
-        draw.ellipse((cx - 40, cy + 34, cx + 40, cy + 88), fill=tongue)
+        draw.ellipse((cx - 280, cy - 98, cx + 280, cy + 262), fill=black)
+        draw.rectangle((cx - 218, cy - 88, cx + 218, cy + 28), fill=white)
+        draw.ellipse((cx - 98, cy + 82, cx + 98, cy + 212), fill=tongue)
     elif expression == "shocked":
-        draw.ellipse((cx - 48, cy - 42, cx + 48, cy + 92), fill=black)
-        draw.ellipse((cx - 26, cy + 48, cx + 26, cy + 86), fill=tongue)
+        draw.ellipse((cx - 118, cy - 102, cx + 118, cy + 222), fill=black)
+        draw.ellipse((cx - 64, cy + 118, cx + 64, cy + 212), fill=tongue)
     elif expression == "surprised":
-        draw.ellipse((cx - 34, cy - 24, cx + 34, cy + 66), fill=black)
+        draw.ellipse((cx - 84, cy - 58, cx + 84, cy + 162), fill=black)
     elif expression == "talking":
-        draw.ellipse((cx - 62, cy - 22, cx + 62, cy + 78), fill=black)
-        draw.rectangle((cx - 48, cy - 16, cx + 48, cy + 10), fill=white)
-        draw.ellipse((cx - 30, cy + 36, cx + 30, cy + 68), fill=tongue)
+        draw.ellipse((cx - 152, cy - 54, cx + 152, cy + 190), fill=black)
+        draw.rectangle((cx - 118, cy - 40, cx + 118, cy + 24), fill=white)
+        draw.ellipse((cx - 74, cy + 88, cx + 74, cy + 176), fill=tongue)
     elif expression == "angry":
         draw.polygon(
-            [(cx - 106, cy + 36), (cx - 64, cy - 20), (cx + 64, cy - 20), (cx + 106, cy + 36), (cx, cy + 22)],
+            [(cx - 262, cy + 88), (cx - 156, cy - 48), (cx + 156, cy - 48), (cx + 262, cy + 88), (cx, cy + 54)],
             fill=black,
         )
-        draw.rectangle((cx - 56, cy - 12, cx + 56, cy + 2), fill=white)
+        draw.rectangle((cx - 136, cy - 28, cx + 136, cy + 4), fill=white)
     elif expression == "sad":
-        draw.arc((cx - 92, cy + 16, cx + 92, cy + 130), 200, 340, fill=black, width=18)
+        draw.arc((cx - 224, cy + 38, cx + 224, cy + 314), 200, 340, fill=black, width=44)
     elif expression == "crying":
-        draw.ellipse((cx - 82, cy - 14, cx + 82, cy + 104), fill=black)
-        draw.ellipse((cx - 48, cy + 38, cx + 48, cy + 86), fill=tongue)
+        draw.ellipse((cx - 200, cy - 34, cx + 200, cy + 254), fill=black)
+        draw.ellipse((cx - 118, cy + 92, cx + 118, cy + 210), fill=tongue)
     elif expression == "smug":
-        draw.arc((cx - 88, cy - 28, cx + 88, cy + 84), 12, 150, fill=black, width=18)
-        draw.ellipse((cx + 30, cy - 4, cx + 54, cy + 18), fill=(255, 255, 255))
+        draw.arc((cx - 214, cy - 68, cx + 214, cy + 204), 12, 150, fill=black, width=44)
+        draw.ellipse((cx + 72, cy - 10, cx + 132, cy + 44), fill=(255, 255, 255))
     else:  # neutral
-        draw.arc((cx - 70, cy - 24, cx + 70, cy + 58), 16, 164, fill=black, width=16)
+        draw.arc((cx - 170, cy - 58, cx + 170, cy + 140), 16, 164, fill=black, width=40)
+
 
 
 def _draw_freckles(draw: ImageDraw.ImageDraw, seed: int, skin: Tuple[int, int, int]) -> None:
@@ -192,9 +186,9 @@ def _draw_freckles(draw: ImageDraw.ImageDraw, seed: int, skin: Tuple[int, int, i
     colour = _shade(skin, 0.78)
     for side in (-1, 1):
         for _ in range(7):
-            x = CANVAS // 2 + side * rng.randint(145, 225) + rng.randint(-12, 12)
-            y = int(CANVAS * 0.58) + rng.randint(-18, 22)
-            radius = rng.randint(3, 6)
+            x = CANVAS // 2 + side * rng.randint(360, 560) + rng.randint(-30, 30)
+            y = int(CANVAS * 0.58) + rng.randint(-44, 54)
+            radius = rng.randint(8, 15)
             draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=colour)
 
 
@@ -213,7 +207,7 @@ def render_face(character: Character, expression: str, size: int = SIZE) -> Imag
     draw.rectangle((0, 610, CANVAS, CANVAS), fill=skin)
 
     eye_y = int(CANVAS * 0.41)
-    eye_dx = 142
+    eye_dx = 330
     for side, cx in ((-1, CANVAS // 2 - eye_dx), (1, CANVAS // 2 + eye_dx)):
         _draw_eye(draw, cx, eye_y, expression, side, skin)
         _draw_eyebrow(draw, cx, eye_y - 72, expression, side)
@@ -221,8 +215,8 @@ def render_face(character: Character, expression: str, size: int = SIZE) -> Imag
     # Nose: a tiny shaded block, readable even at 720p.
     nose = _shade(skin, 0.86)
     draw.rounded_rectangle(
-        (CANVAS // 2 - 16, int(CANVAS * 0.55), CANVAS // 2 + 16, int(CANVAS * 0.585)),
-        radius=8,
+        (CANVAS // 2 - 42, int(CANVAS * 0.545), CANVAS // 2 + 42, int(CANVAS * 0.60)),
+        radius=20,
         fill=nose,
     )
 

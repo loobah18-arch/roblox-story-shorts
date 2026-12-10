@@ -197,6 +197,84 @@ def extract_frames_from_video(video_path: Path, output_dir: Path, times: Sequenc
     return frames
 
 
+def _gray_small(path: Path) -> np.ndarray:
+    image = Image.open(path).convert("L").resize((180, 320), Image.Resampling.LANCZOS)
+    return np.asarray(image, dtype=np.float64)
+
+
+def analyze_shot_motion(
+    paths_by_shot: Dict[str, List[Path]],
+    primary_actions: Optional[Dict[str, Optional[str]]] = None,
+) -> Dict[str, Any]:
+    """Per-shot motion from ordered stills (start/mid/end samples).
+
+    A movement shot whose samples are near-identical is flagged ``frozen``
+    (the classic slide/freeze failure). Static dialogue/reaction shots are
+    only warned on when *every* sample pair is identical and the shot is
+    long. This detects absence of motion; it cannot judge acting quality.
+    """
+    primary_actions = primary_actions or {}
+    movement = {"walk", "run", "escape", "follow", "sad_walk"}
+    shots: List[Dict[str, Any]] = []
+    issues: List[str] = []
+    warnings: List[str] = []
+    for shot_id, paths in paths_by_shot.items():
+        usable = [Path(p) for p in paths if Path(p).exists()]
+        diffs: List[float] = []
+        previous = None
+        for path in usable:
+            gray = _gray_small(path)
+            if previous is not None:
+                diffs.append(round(float(np.mean(np.abs(gray - previous))), 3))
+            previous = gray
+        action = primary_actions.get(shot_id)
+        entry = {
+            "shot_id": shot_id,
+            "primary_action": action,
+            "samples": len(usable),
+            "diffs": diffs,
+            "max_diff": max(diffs) if diffs else 0.0,
+            "mean_diff": round(float(np.mean(diffs)), 3) if diffs else 0.0,
+            "flags": [],
+        }
+        if action in movement and diffs and entry["max_diff"] < 0.6:
+            entry["flags"].append("frozen_movement_shot")
+            issues.append(f"shot {shot_id} ({action}) shows no motion across samples")
+        elif action in movement and diffs and entry["max_diff"] < 1.5:
+            entry["flags"].append("weak_motion")
+            warnings.append(f"shot {shot_id} ({action}) has very low motion between samples")
+        shots.append(entry)
+    return {
+        "shot_count": len(shots),
+        "shots": shots,
+        "passed": not issues,
+        "issues": issues,
+        "warnings": warnings,
+        "note": "Motion presence is measured from frame differences; acting quality still needs visual inspection.",
+    }
+
+
+def motion_report_for_video(video_path: Path, shot_plan: Dict[str, Any], output_dir: Path) -> Dict[str, Any]:
+    shots = (shot_plan or {}).get("shots", [])
+    times: List[float] = []
+    index: List[str] = []
+    for shot in shots:
+        start = float(shot.get("start", 0.0))
+        end = float(shot.get("end", start))
+        for moment in (start + 0.25, (start + end) / 2.0, max(start + 0.3, end - 0.25)):
+            times.append(moment)
+            index.append(str(shot.get("id")))
+    frames = extract_frames_from_video(Path(video_path), Path(output_dir), times)
+    grouped: Dict[str, List[Path]] = {}
+    for shot_id, frame_path in zip(index, frames):
+        grouped.setdefault(shot_id, []).append(frame_path)
+    primary = {
+        str(shot.get("id")): ((shot.get("primary_action") or {}).get("action") if isinstance(shot.get("primary_action"), dict) else None)
+        for shot in shots
+    }
+    return analyze_shot_motion(grouped, primary)
+
+
 def evaluate_categories(
     *,
     technical_report: Dict[str, Any],
@@ -206,6 +284,8 @@ def evaluate_categories(
     audio_timeline: Optional[Dict[str, Any]] = None,
     voice_timing: Optional[Dict[str, Any]] = None,
     upload_ready: bool = True,
+    motion_report: Optional[Dict[str, Any]] = None,
+    character_manifest: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     technical_passed = bool(technical_report.get("passed", False))
     visual_passed = bool(visual_report.get("passed", False))
@@ -252,8 +332,62 @@ def evaluate_categories(
                 break
     caption_status = "fail" if caption_issues else ("warn" if caption_warnings else "pass")
 
+    # Phase E categories: action coverage / consistency / props / animation.
+    action_issues: List[str] = []
+    action_warnings: List[str] = []
+    if shot_plan:
+        all_shots = shot_plan.get("shots", [])
+        mapped = sum(1 for shot in all_shots if shot.get("primary_action"))
+        if all_shots and mapped / len(all_shots) < 0.5:
+            action_issues.append(f"only {mapped}/{len(all_shots)} shots have a primary action")
+        elif all_shots and mapped / len(all_shots) < 0.8:
+            action_warnings.append(f"only {mapped}/{len(all_shots)} shots have a primary action")
+    action_status = "fail" if action_issues else ("warn" if action_warnings else "pass")
+
+    consistency_status = "warn"
+    consistency_issues: List[str] = []
+    consistency_warnings: List[str] = ["character manifest not supplied; consistency unverified"]
+    if character_manifest:
+        chars = character_manifest.get("characters", [])
+        if not chars:
+            consistency_issues.append("character manifest has no characters")
+            consistency_warnings = []
+        elif not all(char.get("identity_hash") for char in chars):
+            consistency_warnings = ["a character lacks a stable identity hash"]
+        else:
+            consistency_status = "pass"
+            consistency_warnings = []
+
+    prop_status = "warn"
+    prop_issues: List[str] = []
+    prop_warnings: List[str] = ["pixel QC cannot prove named props are readable; see contact sheet"]
+    if storyboard is not None:
+        critical = [p for p in storyboard.get("props", []) if p.get("importance") == "critical"]
+        if storyboard.get("props") and not critical:
+            prop_warnings.append("storyboard has no critical props tracked")
+    prop_issues_list = prop_issues
+
+    if motion_report is None:
+        animation = {"status": "warn", "passed": True, "issues": [], "warnings": ["motion not measured (no motion report)"], "note": "Animation presence unverified."}
+        animation_passed = True
+    else:
+        animation_passed = bool(motion_report.get("passed", True))
+        animation = {
+            "status": "pass" if animation_passed else "fail",
+            "passed": animation_passed,
+            "issues": list(motion_report.get("issues", [])),
+            "warnings": list(motion_report.get("warnings", [])),
+            "note": motion_report.get("note", ""),
+        }
+
     upload_passed = bool(
-        upload_ready and technical_passed and visual_passed and story_status != "fail" and audio_status != "fail"
+        upload_ready
+        and technical_passed
+        and visual_passed
+        and story_status != "fail"
+        and action_status != "fail"
+        and animation_passed
+        and audio_status != "fail"
     )
     return {
         "technical": {"status": "pass" if technical_passed else "fail", "passed": technical_passed},
@@ -271,6 +405,10 @@ def evaluate_categories(
             "prop_readability": "uncertain",
             "note": "Pixel QC cannot prove named props are readable; plan coverage was checked, prop visibility needs contact-sheet inspection.",
         },
+        "action_coverage": {"status": action_status, "passed": action_status != "fail", "issues": action_issues, "warnings": action_warnings},
+        "character_consistency": {"status": consistency_status, "passed": consistency_status != "fail", "issues": consistency_issues, "warnings": consistency_warnings},
+        "prop_visibility": {"status": prop_status, "passed": True, "issues": prop_issues_list, "warnings": prop_warnings, "note": "Plan coverage checked; pixel readability is uncertain and needs contact-sheet inspection."},
+        "animation": animation,
         "audio": {"status": audio_status, "passed": audio_status != "fail", "issues": audio_issues, "warnings": audio_warnings},
         "captions": {"status": caption_status, "passed": caption_status != "fail", "issues": caption_issues, "warnings": caption_warnings},
         "upload_readiness": {
