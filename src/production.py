@@ -76,7 +76,7 @@ CAMERA_GUIDANCE: Dict[str, Dict[str, float]] = {
     "medium": {"distance": 7.0, "look_height": 0.58},
     "closeup": {"distance": 5.4, "look_height": 0.78},
     "reaction": {"distance": 6.4, "look_height": 0.76},
-    "insert": {"distance": 5.2, "look_height": 0.30},
+    "insert": {"distance": 6.2, "look_height": 0.30},
     "reveal": {"distance": 6.4, "look_height": 0.55},
     "tracking": {"distance": 6.8, "look_height": 0.62},
     "over_shoulder": {"distance": 5.6, "look_height": 0.66},
