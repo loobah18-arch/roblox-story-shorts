@@ -35,7 +35,7 @@ on:
         default: ""
         type: string
       upload:
-        description: "YouTube upload after QC (none/unlisted/private/public). Requires YOUTUBE_* secrets; default none."
+        description: "YouTube upload after QC (none/unlisted/private/public). Uses CLIENT_ID/CLIENT_SECRET/REFRESH_TOKEN secrets (same as roblox-auto-shorts) + its encrypted token; default none."
         required: false
         default: "none"
         type: choice
@@ -67,9 +67,9 @@ jobs:
       POLLINATIONS_ENABLED: "true"
       STRICT_QC: "true"
       YOUTUBE_UPLOAD: ${{ inputs.upload }}
-      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      CLIENT_ID: ${{ secrets.CLIENT_ID }}
+      CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+      REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -103,6 +103,12 @@ jobs:
       - name: Analyze reference metadata (non-blocking)
         continue-on-error: true
         run: python -c "from src.multimodal_analysis import analyze_reference; analyze_reference(output_path='build/reference_analysis.json')"
+
+      - name: Fetch encrypted YouTube token (roblox-auto-shorts)
+        if: ${{ inputs.upload != 'none' }}
+        run: |
+          mkdir -p analytics
+          curl -fsSL https://raw.githubusercontent.com/loobah18-arch/roblox-auto-shorts/main/analytics/token.enc -o analytics/token.enc || echo "stored token unavailable; uploader will fall back to REFRESH_TOKEN secret"
 
       - name: Generate short
         run: |

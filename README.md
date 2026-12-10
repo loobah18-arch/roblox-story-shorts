@@ -129,11 +129,23 @@ Comparable-render evidence (same story/seed): baseline 10/14 extreme
 close-ups and no visible props → improved render 3/14 with door/guitar/
 diary visible and categorised QC pass. See `docs/PRODUCTION_PIPELINE.md`.
 
-YouTube upload is guarded and off by default (`--upload none`). With
-`YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` and `YOUTUBE_REFRESH_TOKEN`
-configured as secrets, `--upload unlisted` uploads only after QC passes;
-duplicates are prevented by file-hash state. No upload was executed in the
-verification runs.
+YouTube upload is guarded and off by default (`--upload none`). It uses
+the same credential scheme as the sister repo `roblox-auto-shorts`:
+secrets named `CLIENT_ID`, `CLIENT_SECRET`, `REFRESH_TOKEN`, plus that
+repo's encrypted `analytics/token.enc` fetched at workflow runtime and
+decrypted with the client secret. GitHub cannot copy secret values
+between repos, so mirror `CLIENT_ID`/`CLIENT_SECRET` (and optionally
+`REFRESH_TOKEN`) into this repo's secrets once:
+
+```bash
+gh secret set CLIENT_ID --repo loobah18-arch/roblox-story-shorts
+gh secret set CLIENT_SECRET --repo loobah18-arch/roblox-story-shorts
+gh secret set REFRESH_TOKEN --repo loobah18-arch/roblox-story-shorts
+```
+
+Then `--upload unlisted` uploads only after QC passes; duplicates are
+prevented by file-hash state. No upload was executed in the verification
+runs (all used `upload=none`).
 
 ## /roblox-story skill
 

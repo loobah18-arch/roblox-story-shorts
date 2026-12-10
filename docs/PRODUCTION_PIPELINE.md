@@ -213,11 +213,16 @@ scenes 3–4. Remaining flaws are recorded below rather than hidden.
 - **Audio peak varied by run** (one run warned `audio peak is hot (0.0 dB)`;
   final run max −0.8 dB, no warning). Loudnorm is applied, but newly layered
   timeline SFX should keep being watched.
-- **YouTube upload was not executed.** Repo audit found no pre-existing
-  uploader and no `YOUTUBE_*` secret names (`gh secret list` empty); the new
-  uploader is env-guarded and all verification runs used `upload=none`.
-  Metadata generation is proven; a real upload still needs the three
-  `YOUTUBE_*` secrets configured, then a first `unlisted` test.
+- **YouTube upload was not executed.** Credential source is the sister repo
+  `loobah18-arch/roblox-auto-shorts` (secrets `CLIENT_ID`/`CLIENT_SECRET`/
+  `REFRESH_TOKEN` + encrypted `analytics/token.enc`). The uploader and
+  workflow now implement exactly that scheme (same env names, stored-token
+  decryption via OpenSSL, token fetched from the sister repo at runtime).
+  GitHub secret values are write-only and cannot be copied repo-to-repo via
+  any API, so the owner must mirror `CLIENT_ID`/`CLIENT_SECRET` (and
+  optionally `REFRESH_TOKEN`) into this repo's secrets once; then a first
+  `upload=unlisted` dispatch is a real test. The decrypt unit test runs on
+  GitHub runners (OpenSSL present) and skips on the phone (no OpenSSL).
 - **Schedule remains disabled** (commented cron) to avoid surprise runner
   cost/uploads; enable deliberately once upload secrets exist.
 

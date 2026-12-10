@@ -28,7 +28,7 @@ from src.story_generator import generate_story
 from src.storyboard import generate_storyboard
 from src.storyboard_models import ACTION_TYPES
 from src.visual_qc import analyze_frame_paths, build_contact_sheet
-from src.youtube_upload import build_upload_metadata, upload_video
+from src.youtube_upload import _stored_refresh_token, build_upload_metadata, upload_video
 
 ROOT = Path(__file__).parents[1]
 
@@ -214,9 +214,9 @@ class _FakeHttp:
 
 def _clear_youtube_env(monkeypatch):
     for name in (
-        "YOUTUBE_CLIENT_ID", "GOOGLE_CLIENT_ID",
-        "YOUTUBE_CLIENT_SECRET", "GOOGLE_CLIENT_SECRET",
-        "YOUTUBE_REFRESH_TOKEN", "GOOGLE_REFRESH_TOKEN",
+        "CLIENT_ID", "YOUTUBE_CLIENT_ID", "GOOGLE_CLIENT_ID",
+        "CLIENT_SECRET", "YOUTUBE_CLIENT_SECRET", "GOOGLE_CLIENT_SECRET",
+        "REFRESH_TOKEN", "YOUTUBE_REFRESH_TOKEN", "GOOGLE_REFRESH_TOKEN",
     ):
         monkeypatch.delenv(name, raising=False)
 
@@ -238,6 +238,7 @@ def test_youtube_metadata_and_guards(tmp_path, monkeypatch):
     _clear_youtube_env(monkeypatch)
     missing = upload_video(video, metadata, http_client=_FakeHttp())
     assert missing["status"] == "skipped_missing_credentials"
+    assert "CLIENT_ID" in missing["missing_env"]
 
     dry = upload_video(video, metadata, dry_run=True, http_client=_FakeHttp())
     assert dry["status"] == "dry_run"
@@ -245,9 +246,9 @@ def test_youtube_metadata_and_guards(tmp_path, monkeypatch):
 
 def test_youtube_upload_success_and_duplicate_prevention(tmp_path, monkeypatch):
     _clear_youtube_env(monkeypatch)
-    monkeypatch.setenv("YOUTUBE_CLIENT_ID", "client")
-    monkeypatch.setenv("YOUTUBE_CLIENT_SECRET", "secret")
-    monkeypatch.setenv("YOUTUBE_REFRESH_TOKEN", "refresh")
+    monkeypatch.setenv("CLIENT_ID", "client")
+    monkeypatch.setenv("CLIENT_SECRET", "secret")
+    monkeypatch.setenv("REFRESH_TOKEN", "refresh")
     video = tmp_path / "video.mp4"
     video.write_bytes(b"fake-mp4-bytes-for-upload")
     metadata = {"title": "A Test Story", "description": "desc", "tags": ["roblox"], "category_id": "24"}
@@ -285,7 +286,7 @@ def test_renderer_consumes_storyboard_and_shot_plan():
     assert '"closeup": 5.4' in camera_text
     for token in ("shot_plan.json", "audio_timeline.json", "contact_sheet.jpg", "youtube_metadata.json", "_run_contact_gate"):
         assert token in pipeline_text, token
-    for token in ("output/shot_plan.json", "output/contact_sheet.jpg", "output/youtube_metadata.json", "YOUTUBE_CLIENT_ID"):
+    for token in ("output/shot_plan.json", "output/contact_sheet.jpg", "output/youtube_metadata.json", "secrets.CLIENT_ID", "roblox-auto-shorts/main/analytics/token.enc"):
         assert token in workflow_text, token
 
 
@@ -294,3 +295,27 @@ def test_legacy_story_still_loads():
     assert legacy.schema_version == "1.0"
     manifest = build_character_manifest(legacy)
     assert manifest["characters"]
+
+def test_stored_token_decrypts_like_roblox_auto_shorts(tmp_path, monkeypatch):
+    """analytics/token.enc: openssl AES-256-CBC/PBKDF2, passphrase=client secret."""
+    import shutil
+    import subprocess
+
+    if shutil.which("openssl") is None:
+        pytest.skip("openssl not available in this environment (present on GitHub runners)")
+    analytics = tmp_path / "analytics"
+    analytics.mkdir()
+    token_path = analytics / "token.enc"
+    proc = subprocess.run(
+        ["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-a",
+         "-pass", "pass:test-client-secret", "-out", str(token_path)],
+        input=b"test-refresh-token-value", capture_output=True, timeout=30,
+    )
+    assert proc.returncode == 0
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("IGNORE_STORED_TOKEN", raising=False)
+    assert _stored_refresh_token("test-client-secret") == "test-refresh-token-value"
+    assert _stored_refresh_token("wrong-secret") is None
+    monkeypatch.setenv("IGNORE_STORED_TOKEN", "1")
+    assert _stored_refresh_token("test-client-secret") is None
+

@@ -1,13 +1,23 @@
 """YouTube metadata generation and guarded upload.
 
-Audit note (2026-12): the repository previously had **no** YouTube uploader
-module and the workflow referenced no ``YOUTUBE_*`` secrets. This module adds
-the integration without inventing credentials:
+Audit note (2026-12): this repository previously had **no** YouTube uploader.
+The credential source of truth is the sister repo
+``loobah18-arch/roblox-auto-shorts``, which uses env/secret names
+``CLIENT_ID``, ``CLIENT_SECRET`` and ``REFRESH_TOKEN`` plus an encrypted
+refresh token at ``analytics/token.enc`` (OpenSSL AES-256-CBC, PBKDF2,
+passphrase = client secret; see its ``yt_auth.yml``). This module adopts
+exactly that scheme so the same secrets/token work in both repos:
 
-- credentials are read from the environment only
-  (``YOUTUBE_CLIENT_ID``/``GOOGLE_CLIENT_ID``,
-  ``YOUTUBE_CLIENT_SECRET``/``GOOGLE_CLIENT_SECRET``,
-  ``YOUTUBE_REFRESH_TOKEN``/``GOOGLE_REFRESH_TOKEN``);
+- credentials are read from the environment only, accepting
+  ``CLIENT_ID``/``YOUTUBE_CLIENT_ID``/``GOOGLE_CLIENT_ID`` (and the
+  matching secret/token names);
+- when ``analytics/token.enc`` is present (the workflow fetches it from
+  ``roblox-auto-shorts`` at runtime), it is decrypted with the client
+  secret and preferred over the ``REFRESH_TOKEN`` env value
+  (``IGNORE_STORED_TOKEN=1`` skips it);
+- GitHub secret *values* cannot be read or copied between repos via any
+  API, so ``CLIENT_ID``/``CLIENT_SECRET`` must be mirrored into this
+  repo's secrets once by the owner (same values as roblox-auto-shorts);
 - the default privacy is ``unlisted`` and upload is disabled unless the
   pipeline is explicitly run with ``--upload unlisted|private|public``;
 - a video that failed QC is never uploaded;
@@ -27,9 +37,9 @@ from typing import Any, Dict, List, Optional
 
 ALLOWED_PRIVACY = {"private", "unlisted", "public"}
 _CREDENTIAL_ENV = {
-    "client_id": ("YOUTUBE_CLIENT_ID", "GOOGLE_CLIENT_ID"),
-    "client_secret": ("YOUTUBE_CLIENT_SECRET", "GOOGLE_CLIENT_SECRET"),
-    "refresh_token": ("YOUTUBE_REFRESH_TOKEN", "GOOGLE_REFRESH_TOKEN"),
+    "client_id": ("CLIENT_ID", "YOUTUBE_CLIENT_ID", "GOOGLE_CLIENT_ID"),
+    "client_secret": ("CLIENT_SECRET", "YOUTUBE_CLIENT_SECRET", "GOOGLE_CLIENT_SECRET"),
+    "refresh_token": ("REFRESH_TOKEN", "YOUTUBE_REFRESH_TOKEN", "GOOGLE_REFRESH_TOKEN"),
 }
 
 
@@ -95,6 +105,46 @@ def build_upload_metadata(story: Any, shot_plan: Optional[Dict[str, Any]] = None
         "privacy_default": "unlisted",
     }
 
+
+
+def _stored_refresh_token(client_secret: str) -> Optional[str]:
+    """Decrypt ``analytics/token.enc`` as in roblox-auto-shorts.
+
+    The sister repo's ``yt_auth.yml`` stores the OAuth refresh token with
+    ``openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -a`` using the client
+    secret as passphrase. Returns ``None`` when absent/undecryptable or
+    when ``IGNORE_STORED_TOKEN`` is set. The passphrase is passed via env,
+    never argv/logs.
+    """
+    if not client_secret or os.environ.get("IGNORE_STORED_TOKEN", "").strip().lower() in {"1", "true", "yes"}:
+        return None
+    candidates: List[Path] = []
+    override = os.environ.get("YOUTUBE_TOKEN_ENC_PATH", "").strip()
+    if override:
+        candidates.append(Path(override))
+    candidates.append(Path.cwd() / "analytics" / "token.enc")
+    candidates.append(Path(__file__).resolve().parents[1] / "analytics" / "token.enc")
+    token_path = next((path for path in candidates if path.exists()), None)
+    if token_path is None:
+        return None
+    try:
+        import subprocess
+
+        result = subprocess.run(
+            [
+                "openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-iter", "200000",
+                "-a", "-pass", "env:_YT_TOKPASS", "-in", str(token_path),
+            ],
+            env={**os.environ, "_YT_TOKPASS": str(client_secret).strip()},
+            capture_output=True,
+            timeout=30,
+        )
+    except Exception:
+        return None
+    if result.returncode != 0:
+        return None
+    token = result.stdout.decode(errors="ignore").strip()
+    return token or None
 
 def _credentials() -> Dict[str, str]:
     values: Dict[str, str] = {}
@@ -177,7 +227,16 @@ def upload_video(
         return {"status": "dry_run", "privacy": privacy, "upload_key": upload_key, "would_upload": str(video_path)}
 
     credentials = _credentials()
-    missing = credentials.pop("_missing", [])  # type: ignore[assignment]
+    credentials.pop("_missing", None)
+    # roblox-auto-shorts scheme: stored encrypted token wins over env token.
+    stored_token = _stored_refresh_token(credentials.get("client_secret", ""))
+    if stored_token:
+        credentials["refresh_token"] = stored_token
+    missing = [
+        names[0]
+        for key, names in _CREDENTIAL_ENV.items()
+        if not str(credentials.get(key, "")).strip()
+    ]
     if missing:
         return {"status": "skipped_missing_credentials", "privacy": privacy, "missing_env": missing}
 

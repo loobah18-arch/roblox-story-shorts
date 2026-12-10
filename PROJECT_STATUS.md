@@ -128,7 +128,10 @@
   visible, MP4 50.933s preview specs, QC issues/warnings empty.
 - Guarded YouTube module + metadata (title/description/chapters/tags):
   upload disabled by default, QC-gated, duplicate-safe, env credentials
-  only. No upload was executed (no `YOUTUBE_*` secrets exist in the repo).
+  only, using the `roblox-auto-shorts` scheme (`CLIENT_ID`/`CLIENT_SECRET`/
+  `REFRESH_TOKEN` + encrypted `token.enc` fetched at runtime). No upload was
+  executed; the owner must mirror those secret values into this repo once
+  (GitHub cannot copy secret values between repos).
 - Full report: [`docs/PRODUCTION_PIPELINE.md`](docs/PRODUCTION_PIPELINE.md).
 
 ### Not yet verified
