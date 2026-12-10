@@ -100,6 +100,10 @@
 - Five fixed-seed samples: [`docs/PHASE_C_SAMPLES.md`](docs/PHASE_C_SAMPLES.md)
   and [`docs/PHASE_C_SAMPLES.json`](docs/PHASE_C_SAMPLES.json).
 - Full report: [`docs/PHASE_C_REPORT.md`](docs/PHASE_C_REPORT.md).
+- Real GitHub Actions preview run **48266533506** succeeded (preview, 60s
+  target, seed 104). Downloaded `final_short.mp4` verified by ffprobe/QC:
+  H.264/AAC, 480x854, 15fps, 50.933s, QC pass with 0 issues/warnings.
+  The artifact `storyboard.json` re-validated locally with 0 issues.
 - Phase C did not modify Blender, audio or subtitle implementation and did not
   start Phase D.
 
@@ -107,7 +111,9 @@
 
 - **Final 50-60s production render** at 720x1280/24fps. The preview render is verified; the final run has not been executed yet.
 - The Phase A findings are addressed progressively by Phases B–J; D–J are not started.
-- Phase B/C stories and storyboards are validated as data, not visually verified. No new video was rendered for Phase C.
+- Phase C preview was rendered in GitHub Actions and technically verified, but
+  sampled frames still show extreme close-ups and weak prop readability because
+  the current renderer does not consume `storyboard.json` yet.
 - The Blender renderer does not consume `storyboard.json` yet; that is Phase D work.
 
 ### Known limitations / risks

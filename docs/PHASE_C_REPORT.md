@@ -196,9 +196,54 @@ inside each retimed scene.
 
 ### GitHub Actions preview
 
-Recorded in the final validation section after the real workflow run. No Blender
-result is claimed from local execution, because Blender is not installed on the
-phone.
+Real workflow run **48266533506** completed successfully:
+
+- URL: https://github.com/loobah18-arch/roblox-story-shorts/actions/runs/48266533506
+- Trigger: `workflow_dispatch`, `mode=preview`, `duration=60`, `seed=104`,
+  `topic=random`
+- Started `2026-12-09T09:01:42Z`, completed `2026-12-09T09:48:08Z`
+- Artifact downloaded locally to
+  `build/downloaded_48266533506/roblox-short-preview-4/`; it contains
+  `final_short.mp4`, `cover.png`, `story.json`, `storyboard.json`,
+  `words.json`, `manifest.json`, `quality_report.json` and
+  `reference_analysis.json`. The MP4 is not committed.
+- Story: "I Found a Door in My Bedroom That Shouldn't Exist" (`fantasy`
+  archetype selected by seed). Edge TTS retimed it to `50.944s` with
+  `verified_ratio=1.0` over 132 words; 68 Bangers captions were generated.
+- Manifest storyboard stage: `storyboard-generic`, attempt 2, 5 scenes,
+  4 props, 2 environment events, 2 twist clues, `passed=true`, no warnings.
+  Re-validating the downloaded `story.json` + `storyboard.json` locally also
+  returned `passed=true` with 0 issues and 0 warnings.
+- Blender rendered 764/764 expected frames (Cycles, preview settings).
+
+Downloaded MP4 verified with ffprobe:
+
+```text
+codec_name=h264
+width=480
+height=854
+avg_frame_rate=15/1
+codec_name=aac
+sample_rate=48000
+channels=2
+duration=50.933333
+size=9377293
+bit_rate=1472873
+```
+
+QC report: `passed=true`, 0 issues, 0 warnings; no black/freeze/silence
+intervals; mean volume `-17.8 dB`, max `-1.3 dB`.
+
+Frame inspection was limited to six extracted stills (1s, 10s, 20s, 30s, 40s,
+49s) assembled into a local contact sheet for this report; the full motion
+video was not watched frame-by-frame. The stills show the blocky character,
+changing expressions and burned-in captions, but many frames are extreme
+close-ups/crops and the door/guitar/diary props are not clearly readable in the
+samples. One sampled caption at 20s has low contrast over a grey platform.
+This is the expected Phase C limitation: the current renderer does not consume
+`storyboard.json` yet, so the run proves the pipeline + storyboard artifact,
+not improved visual storytelling. No Blender result is claimed from local
+execution, because Blender is not installed on the phone.
 
 ## Honest limitations
 
@@ -207,8 +252,8 @@ phone.
   Phases D–G are where blocking, props, events and camera intent become frames.
 - Camera intent is semantic metadata; it does not move a real camera in this
   phase.
-- Visual quality of the storyboard has not been judged by watching a new video.
-  The five samples are inspected as data and rendered summary text.
+- Visual quality was judged only from six extracted frames from the preview
+  MP4 plus the five data samples; the full motion video was not watched.
 - Curated hints cover the built-in templates. Provider stories use the generic
   narration/lexicon fallback, which is valid but less specific.
 - The gate validates plan coherence, not taste. A technically valid plan can

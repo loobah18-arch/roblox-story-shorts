@@ -79,5 +79,9 @@ Build a fully automated 3D Roblox R6 story YouTube Shorts generator that can be 
   (`docs/PHASE_C_SAMPLES.md`).
 - Local dry-run (`--dry-run`) for non-Blender stages on phone.
 - GitHub Actions preview run (30s) for real render.
-- Final run (50–60s) only after preview artifact/QC passes.
+- Phase C preview run 48266533506 (60s target, seed 104) produced a verified
+  50.933s preview MP4 and QC pass; sampled frames still show renderer framing
+  limits because the storyboard is not consumed yet.
+- Final run (50–60s, 720x1280/24fps) only after preview artifact/QC passes and
+  later renderer phases consume the storyboard.
 - Report only observed ffprobe/QC/Actions results.

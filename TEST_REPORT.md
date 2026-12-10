@@ -77,14 +77,58 @@ JSON against `build/story.json` returned `passed=true`, 0 issues, 0 warnings.
 Full data: `docs/PHASE_C_SAMPLES.json` / `docs/PHASE_C_SAMPLES.md`.
 Report: `docs/PHASE_C_REPORT.md`.
 
+### GitHub Actions preview render (real)
+
+Run: https://github.com/loobah18-arch/roblox-story-shorts/actions/runs/48266533506
+
+- Trigger: `workflow_dispatch`, `mode=preview`, `duration=60`, `seed=104`,
+  `topic=random`; started `2026-12-09T09:01:42Z`, completed
+  `2026-12-09T09:48:08Z`, conclusion **success**.
+- Artifact `roblox-short-preview-4` downloaded to
+  `build/downloaded_48266533506/roblox-short-preview-4/` (MP4 not committed).
+- Story produced: "I Found a Door in My Bedroom That Shouldn't Exist"
+  (`fantasy`). Voice: Edge TTS, `verified_ratio=1.0`, 132 words, retimed
+  duration `50.944s`; subtitles: 68 captions, Bangers.
+- Storyboard stage in manifest: generator `storyboard-generic`, attempt 2,
+  5 scenes, 4 props, 2 environment events, 2 twist clues, `passed=true`,
+  warnings `[]`. Local revalidation of the downloaded story + storyboard:
+  `passed=true`, 0 issues, 0 warnings.
+- Render: Blender Cycles, 764/764 expected frames.
+
+ffprobe on downloaded `final_short.mp4`:
+
+```text
+codec_name=h264
+width=480
+height=854
+avg_frame_rate=15/1
+codec_name=aac
+sample_rate=48000
+channels=2
+duration=50.933333
+size=9377293
+bit_rate=1472873
+```
+
+QC: `passed=true`, issues `[]`, warnings `[]`; black/freeze/silence intervals
+empty; mean volume `-17.8 dB`, max `-1.3 dB`.
+
+Frame inspection (honest limit): six frames were extracted locally at
+1s/10s/20s/30s/40s/49s and assembled into a contact sheet for inspection.
+They show the blocky character, expression changes and burned-in captions,
+but several frames are extreme close-ups/crops, the planned door/guitar/diary
+props are not clearly readable in the samples, and the 20s caption has low
+contrast over a grey platform. The full motion video was not watched. This
+matches the known limitation that the renderer does not consume
+`storyboard.json` yet (Phase D work).
+
 ### Not run in Phase C
 
-- No Blender render was executed locally and no new MP4 was produced by the
-  local test run.
+- No Blender render was executed locally (Blender is unavailable on the phone);
+  the 3D render above ran in GitHub Actions.
+- No final 720x1280/24fps render was run in Phase C; this was a preview.
 - The Blender renderer still reads the Phase B story; it does not consume
   `storyboard.json` yet.
-- No visual quality claim is made for the storyboard until the GitHub Actions
-  preview artifact is inspected.
 
 ---
 
