@@ -527,6 +527,21 @@ def build_shot_plan(story: Any, words_payload: Any, storyboard: Any) -> Dict[str
                 if speaker not in speakers:
                     speakers.append(speaker)
             camera = _choose_camera(board_scene, primary, segment_index, len(segments), speakers, reveal_scene, speaker_to_id)
+            if (
+                camera.get("framing") == "insert"
+                and shots
+                and (shots[-1].get("camera") or {}).get("framing") == "insert"
+                and not camera.get("needs_reveal")
+            ):
+                # Reference pacing alternates inserts with character shots;
+                # a run of prop inserts hides the actors. Downgrade repeats
+                # to a medium on the acting character.
+                camera = dict(camera)
+                camera["framing"] = "medium"
+                camera["focus"] = "character"
+                camera["focus_id"] = (primary or {}).get("actor") or story_data.get("protagonist_id")
+                camera["move"] = "static"
+                camera["distance_guidance"] = CAMERA_GUIDANCE["medium"]
             visible_props = list(board_scene.get("visible_props", []))
             if primary is not None and primary.get("target_prop") and primary["target_prop"] not in visible_props:
                 visible_props.append(primary["target_prop"])

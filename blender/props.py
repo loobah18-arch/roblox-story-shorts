@@ -101,12 +101,12 @@ def _build_locker(prop, root, center, scale):
     body_mat = _mat(pid, "body", "#3A86FF", 0.55)
     dark_mat = _mat(pid, "dark", "#1D3557", 0.7)
     h = 3.1 * scale
-    _box(f"{pid}_body", (1.5 * scale, 0.9 * scale, h), (x, y, h / 2), body_mat, root)
+    _box(f"{pid}_body", (1.25 * scale, 0.85 * scale, h), (x, y, h / 2), body_mat, root)
     hinge = bpy.data.objects.new(f"{pid}_hinge", None)
     bpy.context.collection.objects.link(hinge)
-    hinge.location = (x - 0.7 * scale, y - 0.48 * scale, 0.0)
+    hinge.location = (x - 0.58 * scale, y - 0.46 * scale, 0.0)
     parent_keep(hinge, root)
-    _box(f"{pid}_door", (1.4 * scale, 0.1 * scale, h - 0.2 * scale), (x, y - 0.5 * scale, h / 2), body_mat, hinge)
+    _box(f"{pid}_door", (1.15 * scale, 0.1 * scale, h - 0.2 * scale), (x, y - 0.5 * scale, h / 2), body_mat, hinge)
     _sph(f"{pid}_handle", 0.09 * scale, (x + 0.5 * scale, y - 0.6 * scale, 1.5 * scale), dark_mat, hinge)
     for index in range(3):
         _box(f"{pid}_vent_{index}", (0.9 * scale, 0.05 * scale, 0.14 * scale), (x, y - 0.56 * scale, h - 0.45 * scale - index * 0.3), dark_mat, hinge)
@@ -179,6 +179,21 @@ def _build_generic(prop, root, center, scale, colour="#06D6A0"):
     return None
 
 
+
+
+def _build_number(prop, root, center, scale):
+    """Floating score panel for kindness-number style props (dark, readable)."""
+    pid = prop["id"]
+    x, y, _ = center
+    panel_mat = _mat(pid, "panel", "#1B2432", 0.5)
+    glow_mat = _mat(pid, "glow", "#FFFFFF", 0.3, emission=0.85)
+    _cyl(f"{pid}_pole", 0.05 * scale, 1.7 * scale, (x, y + 0.3 * scale, 0.85 * scale), _mat(pid, "pole", "#2B2D42", 0.6), root, vertices=8)
+    _box(f"{pid}_panel", (1.35 * scale, 0.14 * scale, 0.72 * scale), (x, y, 2.05 * scale), panel_mat, root)
+    for index, dx in enumerate((-0.36, 0.0, 0.36)):
+        _box(f"{pid}_digit_{index}", (0.16 * scale, 0.06 * scale, 0.42 * scale), (x + dx * scale, y - 0.1 * scale, 2.05 * scale), glow_mat, root)
+    return None
+
+
 def _build_prop(prop: Dict, root, center: Tuple[float, float, float], scale: float):
     text = f"{prop.get('id','')} {prop.get('name','')} {prop.get('description','')}".lower()
     pid = str(prop.get("id", "prop"))
@@ -196,6 +211,8 @@ def _build_prop(prop: Dict, root, center: Tuple[float, float, float], scale: flo
         return _build_lamp(prop, root, center, scale)
     if "phone" in text:
         return _build_phone(prop, root, center, scale)
+    if "number" in text:
+        return _build_number(prop, root, center, scale)
     if any(word in text for word in ("coin", "robux")):
         return _build_small(prop, root, center, scale)
     if any(word in text for word in ("diary", "letter", "envelope", "card", "notebook", "note", "book")):

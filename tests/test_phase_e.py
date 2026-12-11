@@ -138,3 +138,27 @@ def test_visual_upgrade_markers_present():
     assert 'origin == "top"' in r6_text and "Translation((0.0, 0.0, -0.5))" in r6_text
     assert "_clouds" in env_text and "floor_plank_" in env_text and "room_window" in env_text
     assert "phase * 1.15" in animate_text
+
+
+def test_no_consecutive_insert_shots_in_plan():
+    from collections import Counter
+
+    story = generate_story("random", 60, seed=105, allow_network=False, archetype="social_experiment").story
+    board = generate_storyboard(story).storyboard
+    cursor = 0.0
+    words = []
+    for scene in story.scenes:
+        tokens = scene.narration.split()
+        step = scene.duration / max(1, len(tokens))
+        for index, token in enumerate(tokens):
+            start = cursor + index * step
+            words.append({"word": token, "start": round(start, 3), "end": round(start + step * 0.92, 3), "scene": scene.index, "speaker": "Narrator", "verified": True})
+        cursor += scene.duration
+    payload = {"duration": cursor, "provider": "synthetic", "verified_ratio": 1.0, "word_count": len(words), "words": words}
+    plan = build_shot_plan(story, payload, board)
+    framings = [shot["camera"]["framing"] for shot in plan["shots"]]
+    for previous, current in zip(framings, framings[1:]):
+        assert not (previous == "insert" and current == "insert"), framings
+    assert Counter(framings)["insert"] <= len(framings) // 2 + 1
+    props_text = (ROOT / "blender" / "props.py").read_text(encoding="utf-8")
+    assert "_build_number" in props_text

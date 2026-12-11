@@ -221,8 +221,8 @@ def _focus_point(shot, rigs, prop_roots, interior):
         if best is not None:
             char_pos, char_height = best
             position = Vector((
-                position.x * 0.78 + char_pos.x * 0.22,
-                position.y * 0.78 + char_pos.y * 0.22,
+                position.x * 0.55 + char_pos.x * 0.45,
+                position.y * 0.55 + char_pos.y * 0.45,
                 2.3,
             ))
             return position, char_height
