@@ -283,35 +283,10 @@ def animate_camera_from_plan(camera, target, rigs, prop_roots, shot_plan, story,
             elif move == "pull_out":
                 effective_distance = distance * (1.0 + 0.12 * progress)
             side_factor = 0.34 if framing == "tracking" else 0.5 if framing == "insert" else 0.16
-            # Bias the camera toward the focus character's front quadrant so
-            # faces are visible instead of backs (blend audience direction
-            # with the character's facing direction, max ~55 degrees).
-            facing_theta = None
-            focus_rig = rigs.get(camera_info.get("focus_id"))
-            if focus_rig is None:
-                actor_id = (shot.get("primary_action") or {}).get("actor")
-                focus_rig = rigs.get(actor_id)
-            if focus_rig is not None:
-                try:
-                    facing_theta = float(focus_rig["root"].rotation_euler[2])
-                except Exception:
-                    facing_theta = None
-            audience_dir = Vector((side * side_factor, -1.0, 0.0))
-            if audience_dir.length > 0.001:
-                audience_dir.normalize()
-            if facing_theta is not None:
-                front = Vector((math.sin(facing_theta), -math.cos(facing_theta), 0.0))
-                perp = Vector((front.y, -front.x, 0.0))
-                desired = front * 0.72 + perp * (0.62 * side)
-                if desired.length > 0.001:
-                    desired.normalize()
-                    blended = audience_dir * 0.45 + desired * 0.75
-                    if blended.length > 0.001:
-                        blended.normalize()
-                        audience_dir = blended
+            side_offset = effective_distance * side_factor * side
             camera_pos = Vector((
-                look.x + audience_dir.x * effective_distance,
-                look.y + audience_dir.y * effective_distance,
+                look.x + side_offset,
+                look.y - effective_distance,
                 look.z + (1.7 if framing == "wide" else 0.55 if framing in {"medium", "tracking"} else 0.25) * height,
             ))
             if move == "pan_left":
