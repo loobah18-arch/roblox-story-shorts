@@ -9,8 +9,9 @@ Design constraints (from the HyperFrames HTML schema):
 
 - timed DOM clips carry ``data-start`` / ``data-duration`` — no imperative
   playback calls, no wall-clock/randomness (deterministic renders);
-- ``data-no-timeline`` root: visibility is clip-timing only, so no GSAP/CDN
-  dependency in v1 (per-word karaoke tweens are a later enhancement);
+- one paused GSAP timeline (``window.__timelines.main``) drives word-by-word
+  karaoke highlights, hook/reveal/chip pops and camera punch-in zooms —
+  all seekable tweens at absolute timeline times, no repeats/randomness;
 - the source video is **muted** in the composition; the final audio is muxed
   back from the assembled MP4 with ffmpeg stream copy, so HF audio mixing
   is never on the critical path;
@@ -37,7 +38,14 @@ _CSS = """
 }
 html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
 #root { position: relative; overflow: hidden; isolation: isolate; }
-#bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 45%; }
+.reveal-card {
+  left: 8%; right: 8%; top: 34%; text-align: center;
+  font-family: "Bangers", sans-serif; color: #ffffff;
+  background: rgba(10, 12, 20, 0.82); border: 5px solid #ffd23f; border-radius: 22px;
+  padding: 26px 28px; z-index: 35; line-height: 1.08;
+  text-shadow: 2px 2px 0 #000;
+}
 .clip { position: absolute; }
 #hook-title {
   left: 6%; right: 6%; top: 12%; text-align: center;
@@ -92,15 +100,18 @@ def _caption_groups(words: List[Dict[str, Any]], keywords: List[str]) -> List[Di
         for word in group:
             token = str(word.get("word", ""))
             clean = token.strip(".,!?;:\"'()[]").lower()
+            word_id = int(word.get("_hf_index", -1))
+            span_open = f'<span id="w{word_id}"' if word_id >= 0 else "<span"
             if clean in keyword_set:
-                parts.append(f'<span class="kw">{html.escape(token)}</span>')
+                parts.append(f'{span_open} class="kw">{html.escape(token)}</span>')
             else:
-                parts.append(html.escape(token))
+                parts.append(f"{span_open}>{html.escape(token)}</span>")
         result.append(
             {
                 "start": float(group[0].get("start", 0.0)),
                 "end": float(group[-1].get("end", group[0].get("start", 0.0))),
                 "html": " ".join(parts),
+                "words": group,
             }
         )
     return result
@@ -141,10 +152,21 @@ def build_project(
     for word in words_payload.get("words", []):
         words_by_scene.setdefault(int(word.get("scene", 0)), []).append(word)
 
+    # Global word indexes (GSAP targets) in timeline order.
+    indexed_words: List[Dict[str, Any]] = []
+    for word in sorted(words_payload.get("words", []), key=lambda w: float(w.get("start", 0.0))):
+        copied = dict(word)
+        copied["_hf_index"] = len(indexed_words)
+        indexed_words.append(copied)
+    words_by_indexed_scene: Dict[int, List[Dict[str, Any]]] = {}
+    for word in indexed_words:
+        words_by_indexed_scene.setdefault(int(word.get("scene", 0)), []).append(word)
+
     caption_sections: List[str] = []
     caption_count = 0
+    tween_lines: List[str] = []
     for scene in story.get("scenes", []):
-        scene_words = words_by_scene.get(int(scene.get("index", 0)), [])
+        scene_words = words_by_indexed_scene.get(int(scene.get("index", 0)), [])
         for group in _caption_groups(scene_words, list(story.get("keywords") or [])):
             start = max(0.0, group["start"])
             dur = max(0.12, group["end"] - start)
@@ -154,6 +176,18 @@ def build_project(
                 f'style="bottom:{margin_px}px;font-size:{font_px}px;line-height:1.05;">{group["html"]}</div>'
             )
             caption_count += 1
+            for word in group.get("words", []):
+                wid = int(word.get("_hf_index", -1))
+                if wid < 0:
+                    continue
+                w_start = float(word.get("start", start))
+                w_end = float(word.get("end", w_start + 0.1))
+                tween_lines.append(
+                    f'tl.to("#w{wid}", {{color:"#ffd23f", scale:1.22, duration:0.07, ease:"power2.out"}}, {w_start:.3f});'
+                )
+                tween_lines.append(
+                    f'tl.to("#w{wid}", {{scale:1.0, duration:0.12, ease:"power1.out"}}, {max(w_start + 0.07, w_end - 0.05):.3f});'
+                )
 
     starts = _scene_starts(story)
     props_by_id = {p.get("id"): p for p in storyboard.get("props", [])} if storyboard else {}
@@ -174,6 +208,41 @@ def build_project(
         )
         chip_count += 1
 
+    chip_tweens: List[str] = []
+    import re as _re
+    for chip_section in chip_sections:
+        m_start = _re.search(r'data-start="([0-9.]+)"', chip_section)
+        m_id = _re.search(r'id="(chip-\d+)"', chip_section)
+        if m_start and m_id:
+            chip_tweens.append(
+                f'tl.fromTo("#{m_id.group(1)}", {{y:26, opacity:0}}, {{y:0, opacity:1, duration:0.35, ease:"back.out(2)"}}, {float(m_start.group(1)):.3f});'
+            )
+    zoom_tweens: List[str] = []
+    if shot_plan:
+        for shot in shot_plan.get("shots", []):
+            framing = str((shot.get("camera") or {}).get("framing", ""))
+            if framing in {"closeup", "reaction", "reveal", "insert"}:
+                z_start = float(shot.get("start", 0.0))
+                z_dur = max(0.2, float(shot.get("duration", 1.0)))
+                zoom_tweens.append(
+                    f'tl.fromTo("#bg", {{scale:1.0}}, {{scale:1.12, duration:{z_dur:.3f}, ease:"none"}}, {z_start:.3f});'
+                )
+                zoom_tweens.append(f'tl.set("#bg", {{scale:1.0}}, {z_start + z_dur:.3f});')
+    reveal_section = ""
+    reveal_tweens: List[str] = []
+    twist = story.get("twist") if isinstance(story.get("twist"), dict) else None
+    if twist and twist.get("reveal") and isinstance(twist.get("reveal_scene"), int):
+        reveal_idx = int(twist["reveal_scene"])
+        if 0 <= reveal_idx < len(starts) and starts[reveal_idx] + 2.4 < duration:
+            reveal_start = starts[reveal_idx] + 0.1
+            reveal_text = html.escape(str(twist["reveal"]))
+            reveal_section = (
+                f'<section id="reveal-card" class="clip reveal-card" data-start="{reveal_start:.3f}" '
+                f'data-duration="2.4" data-track-index="5" style="font-size:{max(24, int(round(font_px * 0.72)))}px;">{reveal_text}</section>'
+            )
+            reveal_tweens.append(
+                f'tl.fromTo("#reveal-card", {{scale:0.7, opacity:0}}, {{scale:1.0, opacity:1, duration:0.45, ease:"back.out(1.8)"}}, {reveal_start:.3f});'
+            )
     hook_text = html.escape(str(story.get("title") or "A Roblox Story").upper())
     hook_dur = min(2.2, max(0.8, duration * 0.04)) if duration else 2.0
     document = f"""<!doctype html>
@@ -181,15 +250,27 @@ def build_project(
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width={width}, height={height}" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
 <style>{_CSS}</style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="{duration:.3f}" data-width="{width}" data-height="{height}" data-fps="{fps}" data-no-timeline="true" style="width:{width}px;height:{height}px;">
+<div id="root" data-composition-id="main" data-start="0" data-duration="{duration:.3f}" data-width="{width}" data-height="{height}" data-fps="{fps}" style="width:{width}px;height:{height}px;">
   <video id="bg" src="./assets/source.mp4" data-start="0" data-duration="{duration:.3f}" data-track-index="0" muted playsinline style="z-index:1;"></video>
   <section id="hook-title" class="clip" data-start="0" data-duration="{hook_dur:.3f}" data-track-index="4" style="font-size:{title_font_px}px;line-height:1.02;">{hook_text}</section>
 {chr(10).join(caption_sections)}
 {chr(10).join(chip_sections)}
+{reveal_section}
 </div>
+<script>
+window.__timelines = window.__timelines || {{}};
+const tl = gsap.timeline({{ paused: true }});
+tl.fromTo("#hook-title", {{scale:0.55, opacity:0}}, {{scale:1.0, opacity:1, duration:0.55, ease:"back.out(2.2)"}}, 0.05);
+{chr(10).join(tween_lines)}
+{chr(10).join(chip_tweens)}
+{chr(10).join(zoom_tweens)}
+{chr(10).join(reveal_tweens)}
+window.__timelines.main = tl;
+</script>
 </body>
 </html>
 """

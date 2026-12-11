@@ -9,6 +9,8 @@ import pytest
 
 from src.hyperframes_stage import build_project, hyperframes_available, mux_audio
 from src.story_generator import generate_story
+from src.face_generator import render_outfit
+from src.models import Character
 from src.storyboard import generate_storyboard
 
 
@@ -45,7 +47,10 @@ def test_hyperframes_project_structure(tmp_path):
     )
     document = (project / "index.html").read_text(encoding="utf-8")
     assert 'data-composition-id="main"' in document
-    assert 'data-no-timeline="true"' in document
+    assert "window.__timelines.main" in document
+    assert "gsap.min.js" in document
+    assert 'id="w0"' in document
+    assert 'id="hook-title"' in document
     assert 'src="./assets/source.mp4"' in document
     assert "muted" in document
     assert summary["captions"] > 0
@@ -81,3 +86,11 @@ def test_mux_audio_copies_video_and_audio(tmp_path):
         capture_output=True, text=True, check=True, timeout=60,
     )
     assert "video" in probe.stdout and "audio" in probe.stdout
+
+
+def test_outfit_has_name_tag():
+    character = Character(id="theo", name="Theo", skin="#F1C27D", shirt="#06D6A0", pants="#1D3557", seed=1)
+    image = render_outfit(character)
+    # Tag background near its left edge should be near-white.
+    pixel = image.getpixel((84, 98))
+    assert all(channel > 235 for channel in pixel), pixel

@@ -333,6 +333,24 @@ def render_outfit(character: Character, size: int = OUTFIT_SIZE) -> Image.Image:
     elif pattern == "star":
         draw.polygon(_star_points(size // 2, int(size * 0.48), 62, 26), fill=white)
         draw.polygon(_star_points(size // 2, int(size * 0.48), 40, 17), fill=accent)
+    # Chest name tag (references use name-tagged outfits): white tag with
+    # the character's first name in dark letters, readable at render scale.
+    tag_w, tag_h = int(size * 0.52), int(size * 0.17)
+    tag_x0, tag_y0 = (size - tag_w) // 2, int(size * 0.30)
+    draw.rounded_rectangle((tag_x0, tag_y0, tag_x0 + tag_w, tag_y0 + tag_h), radius=10, fill=white, outline=dark, width=5)
+    label = (character.name or character.id).split()[0].upper()
+    try:
+        from PIL import ImageFont as _IF
+        try:
+            tag_font = _IF.truetype("DejaVuSans-Bold.ttf", int(tag_h * 0.52))
+        except Exception:
+            tag_font = _IF.load_default()
+    except Exception:
+        tag_font = None
+    if tag_font is not None:
+        bbox = draw.textbbox((0, 0), label, font=tag_font)
+        tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+        draw.text(((size - tw) // 2, tag_y0 + (tag_h - th) // 2 - 2), label, font=tag_font, fill=(17, 19, 24))
     # plain_collar (and shared finishing): collar band + buttons.
     draw.rectangle((0, 0, size, 20), fill=dark)
     for y in range(48, size, 42):
