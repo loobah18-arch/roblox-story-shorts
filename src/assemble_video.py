@@ -272,7 +272,7 @@ def _escape_filter_path(path: Path) -> str:
 def render_video(
     frames_dir: Path,
     audio_path: Path,
-    ass_path: Path,
+    ass_path: Optional[Path],
     output_path: Path,
     config: PipelineConfig,
     duration: float,
@@ -287,7 +287,11 @@ def render_video(
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     fonts_dir = config.assets_dir / "fonts"
-    ass_filter = f"ass=filename='{_escape_filter_path(ass_path)}':fontsdir='{_escape_filter_path(fonts_dir)}'"
+    ass_filter = (
+        f"ass=filename='{_escape_filter_path(ass_path)}':fontsdir='{_escape_filter_path(fonts_dir)}'"
+        if ass_path is not None
+        else None
+    )
     command = [
         "ffmpeg",
         "-y",
@@ -301,8 +305,7 @@ def render_video(
         str(Path(frames_dir) / "frame_%04d.png"),
         "-i",
         str(audio_path),
-        "-vf",
-        ass_filter,
+        *(["-vf", ass_filter] if ass_filter else []),
         "-t",
         f"{duration:.3f}",
         "-c:v",
@@ -329,7 +332,7 @@ def render_video(
         str(output_path),
     ]
     result = run_command(command, check=False, timeout=1800)
-    if result.returncode != 0:
+    if result.returncode != 0 and ass_filter:
         # Retry once without the fontsdir option in case libass is picky about
         # the bundled font directory; the font is also installed system-wide.
         LOG.warning("ASS burn failed, retrying with system font lookup")
@@ -459,6 +462,7 @@ def assemble(
     ass_result: AssResult,
     config: PipelineConfig,
     audio_timeline: Optional[Dict[str, Any]] = None,
+    burn_subtitles: bool = True,
 ) -> Dict[str, Any]:
     build_dir = Path(build_dir)
     output_dir = Path(output_dir)
@@ -470,7 +474,7 @@ def assemble(
     render_video(
         frames_dir=frames_dir,
         audio_path=Path(audio_report["path"]),
-        ass_path=ass_result.path,
+        ass_path=ass_result.path if burn_subtitles else None,
         output_path=video_path,
         config=config,
         duration=story.duration,

@@ -40,6 +40,7 @@ from src.quality_control import run_quality_checks, write_quality_report
 from src.sfx_generator import generate_all_sfx, generate_music_for_story
 from src.story_generator import generate_story
 from src.storyboard import StoryboardContractError, generate_storyboard
+from src.hyperframes_stage import apply_hyperframes, hyperframes_available
 from src.production import (
     build_audio_timeline,
     build_character_manifest,
@@ -76,6 +77,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dry-run", action="store_true", help="Generate story/assets/timing only; do not render or assemble")
     parser.add_argument("--upload", default=os.environ.get("YOUTUBE_UPLOAD", "none"), choices=["none", "unlisted", "private", "public"], help="YouTube privacy if uploading after QC (default: none). Credentials come from YOUTUBE_* env vars; never from flags.")
     parser.add_argument("--no-contact-gate", action="store_true", help="Skip the pre-render contact-sheet visual gate")
+    parser.add_argument("--hyperframes", default=os.environ.get("HYPERFRAMES", "none"), choices=["none", "full"], help="Render code-generated caption/title overlays with HyperFrames over the Blender footage (ASS burn becomes fallback)")
     return parser.parse_args()
 
 
@@ -643,6 +645,9 @@ def main() -> int:
             class _Ass:
                 path = ass_path
 
+            hf_requested = bool(getattr(args, "hyperframes", "none") == "full")
+            hf_available = hyperframes_available()
+            hf_enabled = hf_requested and hf_available
             result = assemble(
                 story=story,
                 build_dir=config.build_dir,
@@ -651,7 +656,40 @@ def main() -> int:
                 ass_result=_Ass(),
                 config=config,
                 audio_timeline=audio_timeline if audio_timeline else None,
+                burn_subtitles=not hf_enabled,
             )
+            if hf_requested and not hf_available:
+                manifest["stages"]["hyperframes"] = {"status": "unavailable_fallback_ass", "reason": "node/npx not found"}
+                logger.warning("HyperFrames requested but node/npx unavailable; using ASS captions")
+            elif hf_enabled:
+                try:
+                    hf_result = apply_hyperframes(
+                        project_dir=config.build_dir / "hyperframes",
+                        source_video=config.output_dir / "final_short.mp4",
+                        final_video=config.output_dir / "final_short.mp4",
+                        story=story.dict(),
+                        storyboard=storyboard.dict() if storyboard else {},
+                        words_payload=words or {},
+                        shot_plan=shot_plan if shot_plan else None,
+                        width=config.render.width,
+                        height=config.render.height,
+                        fps=config.render.fps,
+                    )
+                    manifest["stages"]["hyperframes"] = {"status": "ok", **hf_result}
+                    logger.info("HyperFrames overlays applied: %s captions, %s chips", hf_result.get("captions"), hf_result.get("prop_chips"))
+                except Exception as hf_exc:
+                    logger.warning("HyperFrames stage failed (%s); falling back to ASS assembly", hf_exc)
+                    manifest["stages"]["hyperframes"] = {"status": "fallback_ass", "error": str(hf_exc)[:300]}
+                    result = assemble(
+                        story=story,
+                        build_dir=config.build_dir,
+                        output_dir=config.output_dir,
+                        voice_manifest=voice_manifest,
+                        ass_result=_Ass(),
+                        config=config,
+                        audio_timeline=audio_timeline if audio_timeline else None,
+                        burn_subtitles=True,
+                    )
             manifest["stages"]["assemble"] = {"status": "ok", **result}
             _write_manifest(manifest_path, manifest)
             logger.info("Assembled: %s", result["video"])

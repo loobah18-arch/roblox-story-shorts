@@ -45,6 +45,14 @@ on:
           - "unlisted"
           - "private"
           - "public"
+      hyperframes:
+        description: "Code-rendered overlays via HyperFrames (none = ASS captions only)"
+        required: false
+        default: "none"
+        type: choice
+        options:
+          - "none"
+          - "full"
 
 permissions:
   contents: read
@@ -68,6 +76,7 @@ jobs:
       POLLINATIONS_ENABLED: "true"
       STRICT_QC: "true"
       YOUTUBE_UPLOAD: ${{ inputs.upload }}
+      HYPERFRAMES: ${{ inputs.hyperframes }}
       CLIENT_ID: ${{ secrets.CLIENT_ID }}
       CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
       REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
@@ -90,6 +99,12 @@ jobs:
           ffprobe -version | head -n 1
           blender --version | head -n 2
           espeak-ng --version 2>&1 | head -n 1 || true
+
+      - name: Set up Node (HyperFrames)
+        if: ${{ inputs.hyperframes == 'full' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - name: Install Python dependencies
         run: |
@@ -115,9 +130,9 @@ jobs:
         run: |
           set -euxo pipefail
           if [ -n "$SEED" ]; then
-            python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --seed "$SEED" --analyze-reference --upload "$YOUTUBE_UPLOAD"
+            python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --seed "$SEED" --analyze-reference --upload "$YOUTUBE_UPLOAD" --hyperframes "$HYPERFRAMES"
           else
-            python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --analyze-reference --upload "$YOUTUBE_UPLOAD"
+            python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --analyze-reference --upload "$YOUTUBE_UPLOAD" --hyperframes "$HYPERFRAMES"
           fi
 
       - name: Verify artifacts
@@ -188,6 +203,9 @@ jobs:
             output/build/outfits/**
             output/build/motion_qc.json
             build/motion_qc.json
+            output/build/hyperframes/index.html
+            output/build/hyperframes/hyperframes_project.json
+            output/build/hyperframes/hyperframes_render.log
             output/build/youtube_metadata.json
             build/youtube_metadata.json
             output/build/youtube_upload.json
