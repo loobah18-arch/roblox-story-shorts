@@ -97,6 +97,9 @@ Build a fully automated 3D Roblox R6 story YouTube Shorts generator that can be 
 - Phase D comparable runs: gate rejection 48474784893, first pass
   48475228033, insert-repaired final 48478781612 — extreme close-ups
   10/14 (baseline, re-measured) → 3/14, props now visible, categorised QC pass.
-- Final run (50–60s, 720x1280/24fps) only after preview contact sheet passes;
-  YouTube upload only with `YOUTUBE_*` secrets + explicit upload input.
+- Final run (50–60s, 720x1280/24fps) executed in Phase E: run 48711494510
+  succeeded at true 720×1280@24 (gate 0/14 extreme, categorised QC pass,
+  motion present in all shots); see `docs/PHASE_E_REPORT.md`.
+- YouTube upload only with mirrored `CLIENT_ID`/`CLIENT_SECRET` secrets +
+  explicit upload input (default remains `none`).
 - Report only observed ffprobe/QC/Actions results.

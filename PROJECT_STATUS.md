@@ -134,9 +134,25 @@
   (GitHub cannot copy secret values between repos).
 - Full report: [`docs/PRODUCTION_PIPELINE.md`](docs/PRODUCTION_PIPELINE.md).
 
+### Phase E production validation & final render (2026-12-11)
+
+- Targeted repairs on the Phase D pipeline: every shot now has a governing
+  storyboard action (25/25), shot cap ~2.8s (seed-104 avg 2.04s, matching
+  reference pacing), facial features ~2.5x larger, wider insert/reaction
+  framing, larger critical props, bigger/raised captions, motion QC
+  (frozen-movement detection) and extended QC categories.
+- Final render run **48711494510** succeeded (~2h14m, samples 8):
+  **720x1280 @24fps**, 50.944s, H.264/AAC, gate 0/14 extreme close-ups,
+  categorised QC all-pass (prop readability warn/uncertain by pixel design),
+  motion present in 25/25 shots. Contact sheet + walk-shot samples inspected;
+  full motion not watched realtime.
+- Full report: [`docs/PHASE_E_REPORT.md`](docs/PHASE_E_REPORT.md).
+  Uploads remain off (`upload=none`); no YouTube upload executed.
+
 ### Not yet verified
 
-- **Final 50-60s production render** at 720x1280/24fps. The preview render is verified; the final run has not been executed yet.
+- Final 720x1280/24fps render now executed and verified (run 48711494510);
+  remaining visual limits are documented in `docs/PHASE_E_REPORT.md`.
 - The Phase A findings are addressed progressively by Phases B–J; D–J are not started.
 - Phase D preview is measurably better than the Phase C baseline (props
   visible, extreme close-ups 10/14 → 3/14), but some inserts still crop the

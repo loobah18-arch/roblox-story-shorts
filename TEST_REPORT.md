@@ -1,5 +1,37 @@
 # Test Report
 
+## 2026-12-11 — Phase E production validation & final render
+
+### Automated tests
+
+Result: **109 passed, 1 skipped** (OpenSSL stored-token test runs in CI;
+skipped on phone). New `tests/test_phase_e.py` covers primary-action
+coverage on all shots, face feature-area readability, Phase E camera/prop
+constants, final config (720×1280@24, samples 8), frozen-vs-moving shot
+motion classification, and extended QC categories with upload blocking.
+
+### Final GitHub Actions render (real)
+
+Run **48711494510**: `mode=final`, duration 60, seed 104, `upload=none`;
+started 2026-12-11T04:12:35Z, completed 06:26:41Z, **success** (~2h14m).
+Gate attempt 1 passed with **0/14 extreme close-ups**. 1223/1223 frames.
+
+ffprobe: H.264 `720x1280` 24/1 fps, AAC stereo 48000 Hz, `50.944s`,
+`34,893,414` bytes. QC `passed=true`, issues/warnings `[]`; categories all
+pass except prop_visibility `warn` (uncertain by design). Motion QC:
+25/25 shots moving, walk-shot max diffs 20–50, no frozen shots. Volume
+mean −18.5 dB / max −0.8 dB; black/freeze/silence longest 0.0s.
+
+Inspection: 25-shot final contact sheet + start/mid/end samples for walk
+shots s2_0/s2_1/s4_1. Legs cycle (tracking shots), expressions change
+mid-shot, captions sync to narration ("I walked back and found a guitar…"
+over the guitar). Remaining flaws: occasional holder head-crop in inserts,
+tight mediums, plain prop/character fidelity vs references. Full motion
+not watched realtime. A/B table in `docs/PHASE_E_REPORT.md`.
+Uploads remain off; no YouTube upload executed.
+
+---
+
 ## 2026-12-10 — Phase D production pipeline
 
 ### Automated tests
