@@ -62,7 +62,7 @@ STAGES = ["story", "storyboard", "faces", "voice", "subtitles", "audio", "render
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Generate a 3D Roblox story short")
     parser.add_argument("--topic", default=os.environ.get("TOPIC", "random"), help="Story topic or 'random'")
-    parser.add_argument("--mode", default=os.environ.get("MODE", "preview"), choices=["preview", "final"])
+    parser.add_argument("--mode", default=os.environ.get("MODE", "preview"), choices=["preview", "final", "gate"])
     parser.add_argument("--duration", type=int, default=int(os.environ.get("DURATION", "30")))
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--output-dir", default=os.environ.get("OUTPUT_DIR", "output"))
