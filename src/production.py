@@ -278,7 +278,7 @@ def _segment_scene_words(
             index + 1 < len(scene_words)
             and scene_words[index + 1].get("speaker") != word.get("speaker")
         )
-        if current and ((duration >= 4.2 and len(current) >= 8) or speaker_changed):
+        if current and ((duration >= 2.6 and len(current) >= 6) or speaker_changed):
             segments.append(current)
             current = []
             if index + 1 < len(scene_words):
@@ -291,7 +291,7 @@ def _segment_scene_words(
     for segment in segments:
         start = float(segment[0].get("start", scene_start))
         end = float(segment[-1].get("end", start))
-        if merged and end - start < 0.9 and float(merged[-1][-1].get("end", start)) - float(merged[-1][0].get("start", start)) < 5.0:
+        if merged and end - start < 0.9 and float(merged[-1][-1].get("end", start)) - float(merged[-1][0].get("start", start)) < 2.9:
             merged[-1].extend(segment)
         else:
             merged.append(list(segment))
@@ -315,7 +315,7 @@ def _segment_scene_words(
         while segment:
             start = float(segment[0].get("start", scene_start))
             end = float(segment[-1].get("end", start))
-            if end - start <= 5.0 or len(segment) <= 4:
+            if end - start <= 2.8 or len(segment) <= 1:
                 split.append(segment)
                 break
             midpoint = (start + end) / 2.0
@@ -615,8 +615,8 @@ def validate_shot_plan(story: Any, shot_plan: Dict[str, Any]) -> List[str]:
         for shot in scene_shots:
             if float(shot.get("duration", 0.0)) <= 0:
                 issues.append(f"shot {shot.get('id')} has non-positive duration")
-            if float(shot.get("duration", 0.0)) > 6.0:
-                issues.append(f"shot {shot.get('id')} is longer than 6s")
+            if float(shot.get("duration", 0.0)) > 4.0:
+                issues.append(f"shot {shot.get('id')} is longer than 4s (reference pacing cap)")
             camera = shot.get("camera") or {}
             if camera.get("framing") not in CAMERA_GUIDANCE and camera.get("framing") not in {"insert", "reveal"}:
                 issues.append(f"shot {shot.get('id')} has unknown framing {camera.get('framing')!r}")

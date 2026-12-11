@@ -102,8 +102,8 @@ class AudioSettings:
 class SubtitleSettings:
     font_name: str = "Bangers"
     fallback_font: str = "DejaVu Sans"
-    font_size: int = 62
-    margin_v: int = 190
+    font_size: int = 84
+    margin_v: int = 300
     margin_lr: int = 52
     outline: int = 5
     shadow: int = 2
@@ -171,7 +171,7 @@ class PipelineConfig:
                 width=_env_int("ROBLOX_STORY_WIDTH", 720),
                 height=_env_int("ROBLOX_STORY_HEIGHT", 1280),
                 fps=_env_int("ROBLOX_STORY_FPS", 24),
-                samples=_env_int("ROBLOX_STORY_SAMPLES", 12),
+                samples=_env_int("ROBLOX_STORY_SAMPLES", 8),
                 engine=_env("ROBLOX_STORY_ENGINE", "cycles"),
                 max_bounces=_env_int("ROBLOX_STORY_MAX_BOUNCES", 4),
             )
@@ -225,8 +225,8 @@ class PipelineConfig:
         )
 
         subtitle_settings = SubtitleSettings(
-            font_size=_env_int("SUBTITLE_FONT_SIZE", 62),
-            margin_v=_env_int("SUBTITLE_MARGIN_V", 190),
+            font_size=_env_int("SUBTITLE_FONT_SIZE", 84),
+            margin_v=_env_int("SUBTITLE_MARGIN_V", 300),
         )
 
         qc = QCSettings(

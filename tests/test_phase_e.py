@@ -65,7 +65,7 @@ def test_camera_distances_are_phase_e_values():
 def test_final_render_config_targets_720p24_with_runner_budget():
     config = PipelineConfig.build(mode="final", duration=60, seed=104)
     assert (config.render.width, config.render.height, config.render.fps) == (720, 1280, 24)
-    assert config.render.samples == 12
+    assert config.render.samples == 8
 
 
 def _solid(path: Path, colour):
