@@ -1,0 +1,66 @@
+# HyperFrames branch — code-rendered overlays over Blender footage
+
+Branch: `hyperframes` (experiment; `main` keeps the Blender+ASS pipeline
+unchanged and remains the production default).
+
+## Idea
+
+HyperFrames (heygen-com/hyperframes, Apache-2.0) renders deterministic MP4s
+from HTML/CSS/JS compositions. In this repo it is used **only as the
+post-production graphics layer**:
+
+```
+Blender render (no caption burn when HF on)
+  → HyperFrames composition: <video> footage + hook title + karaoke captions
+    + prop chips + twist reveal card (all code, timed from words.json /
+    shot_plan.json / storyboard.json)
+  → ffmpeg mux: HF video + original mix audio
+  → existing categorised QC
+```
+
+Blender still owns characters, acting, camera and props. HyperFrames owns
+presentation: the reference Shorts' signature karaoke captions, animated
+hook titles, punch-in zooms and graphic inserts.
+
+## Implementation
+
+- `src/hyperframes_stage.py` — builds the project (`index.html`), phrase
+  captions grouped from exact TTS word timings, per-word GSAP highlight
+  tweens (`window.__timelines.main`, paused/seekable), hook-title and
+  reveal-card pops, prop chips at storyboard first-appearance times,
+  punch-in scale tweens on close/reaction/reveal/insert shots.
+- Pipeline: `--hyperframes none|full` (workflow input `hyperframes`,
+  default `none`). When `full` and Node/npx exist, assembly skips ASS burn
+  and the HF stage composites; **any HF failure falls back** to re-assembling
+  with ASS captions (manifest `stages.hyperframes.status=fallback_ass`).
+  `main` never sets it, so production behaviour there is unchanged.
+- CI: `actions/setup-node@v4` (Node 22) only when `hyperframes=full`.
+  GSAP is loaded from the pinned jsDelivr CDN at render time (CI has network);
+  Bangers font is bundled from `assets/fonts/`.
+- Audio is never rendered by HF: the composition video is muted and the
+  original mix is stream-copied back afterwards.
+
+## Evidence
+
+- V1 (clips-only captions, commit `92e1a81`): preview run 48819671307
+  succeeded; extracted MP4 frames show hook title, DOOR/LETTER chips and
+  keyword-highlighted captions.
+- V2 (GSAP karaoke + animations, commit `217aa3e`): preview run 48827576028
+  succeeded (`hyperframes.status=ok`, 68 captions, 4 chips, QC pass).
+  Extracted frames show per-word highlights, animated hook title, and the
+  twist reveal card at the reveal scene. Known minor issues: hook title
+  overlaps the top of the head in shot 0; reveal card overlaps the caption
+  line and LETTER chip for ~2s at the reveal.
+
+## Enable (branch only)
+
+Workflow dispatch from branch `hyperframes` with `hyperframes=full`
+(mode `gate` does not run HF — it stops after Blender stills; use
+`preview`/`final` to exercise the overlay render).
+
+## Limits
+
+- No character/acting improvement (Blender side, already fixed on main).
+- Punch-zooms are subtle (1.12×); full-screen graphic inserts beyond the
+  reveal card are future work.
+- If Node/HF/CDN is unavailable in CI, fallback ASS keeps output valid.
