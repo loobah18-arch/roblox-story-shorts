@@ -51,6 +51,15 @@ hook titles, punch-in zooms and graphic inserts.
   twist reveal card at the reveal scene. Known minor issues: hook title
   overlaps the top of the head in shot 0; reveal card overlaps the caption
   line and LETTER chip for ~2s at the reveal.
+- Visual upgrade pass (commits `305aad3`, `409f5fd`, `2dacdc0`): corrected
+  limb/head cube origins (arms hang, legs visible), cube-like heads,
+  beveled parts, hands, fringe hair, outfit textures with name tags,
+  lower prop plinths, plank floors/windows/posters/clouds, tuned walk
+  cycle, consecutive-insert cap, floating number panel, saturation-aware
+  skin mask. Gate sheets inspected for seeds 104 (bedroom), 101 (locker
+  mystery), 105 (kindness numbers), 102 (comedy), 103 (ten words) — all
+  pass the gate (extremes 0–6 warning-level) with recognisable characters,
+  props and environments per scenario.
 
 ## Enable (branch only)
 
