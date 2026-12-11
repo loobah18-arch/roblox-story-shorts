@@ -34,6 +34,14 @@ def _room(env, geometry: List[object], materials: Dict[str, bpy.types.Material],
     wall_mat = materials["wall"]
     accent_mat = materials["accent"]
     add_cube("room_floor", (26.0, 24.0, 0.3), (0.0, -1.0, -0.15), floor_mat)
+    plank_mat = materials["dark"]
+    for index in range(11):
+        add_cube(f"floor_plank_{index}", (26.0, 0.09, 0.03), (0.0, -10.5 + index * 2.1, 0.02), plank_mat)
+    add_cube("room_window", (4.6, 0.12, 2.7), (-6.2, 9.72, 5.7), materials["window"])
+    add_cube("room_window_frame", (5.0, 0.1, 0.22), (-6.2, 9.7, 7.1), materials["accent"])
+    add_cube("room_window_sill", (5.0, 0.22, 0.18), (-6.2, 9.62, 4.3), materials["accent"])
+    for index, (px, pz, colour) in enumerate(((7.6, 5.9, "#FFD166"), (10.2, 5.4, "#06D6A0"))):
+        add_cube(f"room_poster_{index}", (1.9, 0.08, 2.5), (px, 9.72, pz), material(f"room_poster_{index}", colour, roughness=0.85, emission=0.06))
     add_cube("room_back_wall", (26.0, 0.4, 9.0), (0.0, 10.0, 4.5), wall_mat)
     for side in (-1, 1):
         add_cube(f"room_side_wall_{side}", (0.4, 24.0, 9.0), (side * 12.8, -1.0, 4.5), wall_mat)
@@ -75,6 +83,10 @@ def _bedroom(geometry, materials, palette, rng):
     add_cube("bed_mattress", (3.4, 5.4, 0.7), (5.3, 5.6, 1.0), material("mattress", "#F7F3EE", roughness=0.9))
     add_cube("bed_blanket", (3.45, 3.4, 0.16), (5.3, 6.5, 1.42), material("blanket", _colour(palette, 1), roughness=0.9))
     add_cube("bed_pillow", (2.2, 0.9, 0.35), (5.3, 3.4, 1.5), material("pillow", "#FFFFFF", roughness=0.95))
+    add_cube("bed_headboard", (3.8, 0.35, 2.6), (5.3, 8.55, 1.6), materials["accent"])
+    add_cube("bedside_table", (1.5, 1.1, 1.15), (8.1, 3.4, 0.58), materials["accent"])
+    add_cube("bedside_book_a", (0.85, 0.62, 0.16), (8.1, 3.4, 1.24), material("bedbook_a", "#EF476F", roughness=0.85))
+    add_cube("bedside_book_b", (0.7, 0.52, 0.14), (8.15, 3.38, 1.39), material("bedbook_b", "#3A86FF", roughness=0.85))
     add_cube("bedroom_desk", (3.2, 1.4, 0.18), (-5.6, 7.4, 1.6), materials["accent"])
     add_cube("bedroom_desk_leg", (0.3, 1.0, 1.5), (-5.6, 7.4, 0.8), materials["dark"])
     add_cylinder("lamp_stand", 0.12, 0.9, (-6.6, 7.4, 2.0), materials["dark"], vertices=8)
@@ -138,6 +150,8 @@ def _town(geometry, materials, palette, rng, time_of_day):
                 )
         add_cube(f"door_{index}", (1.5, 0.2, 2.8), (x, y - depth / 2.0 - 0.11, 1.4), materials["dark"])
     _fountain(geometry, materials)
+    _skyline(materials, palette, rng)
+    _clouds(materials, rng)
     _tree(geometry, -9.0, 5.5, rng, materials)
     _tree(geometry, 9.0, 5.5, rng, materials)
     _tree(geometry, -18.0, 7.0, rng, materials)
@@ -181,6 +195,8 @@ def _street(geometry, materials, palette, rng):
         add_cone(f"house_roof_{index}", width * 0.82, 3.0, (x, y, height + 1.4), material(f"house_roof_{index}", darken(_colour(palette, 3), 0.7), roughness=0.9), vertices=4)
         add_cube(f"house_door_{index}", (1.6, 0.2, 2.7), (x, y - 3.55, 1.35), materials["dark"])
         add_cube(f"house_window_{index}", (1.8, 0.16, 1.5), (x + width * 0.25, y - 3.55, height * 0.55), materials["window"])
+    _skyline(materials, palette, rng)
+    _clouds(materials, rng)
     _car(geometry, materials, -7.0, 2.0, "#EF476F")
     _car(geometry, materials, 8.0, 4.0, "#3A86FF")
     for x in (-20.0, -11.0, 11.0, 20.0):
@@ -236,6 +252,21 @@ def _square(geometry, materials, palette, rng):
     _bench(geometry, materials, 5.5, 2.0, 0.0)
 
 
+def _clouds(materials, rng):
+    cloud_mat = material("cloud", "#FFFFFF", roughness=1.0, emission=0.18)
+    for index, (x, y, z, sx) in enumerate(((-14.0, 26.0, 17.0, 5.2), (4.0, 30.0, 20.0, 7.0), (16.0, 25.0, 16.0, 4.2))):
+        add_sphere(f"cloud_{index}_a", sx * 0.42, (x, y, z), cloud_mat, scale=(1.5, 0.8, 0.45))
+        add_sphere(f"cloud_{index}_b", sx * 0.3, (x + sx * 0.75, y, z + 0.5), cloud_mat, scale=(1.4, 0.75, 0.4))
+        add_sphere(f"cloud_{index}_c", sx * 0.26, (x - sx * 0.7, y, z + 0.35), cloud_mat, scale=(1.3, 0.7, 0.38))
+
+
+def _skyline(materials, palette, rng):
+    far_mat = material("skyline_far", darken(_colour(palette, 3, "#355C7D"), 0.45), roughness=1.0)
+    for index, x in enumerate((-22.0, -13.0, -4.0, 6.0, 15.0, 23.0)):
+        height = rng.uniform(10.0, 19.0)
+        add_cube(f"skyline_{index}", (6.5, 4.0, height), (x, 30.0, height / 2.0), far_mat)
+
+
 def _fountain(geometry, materials):
     add_cylinder("fountain_base", 3.2, 0.8, (0.0, 10.0, 0.4), material("fountain_stone", "#C9C2B4", roughness=0.8), vertices=20)
     add_cylinder("fountain_water", 2.75, 0.16, (0.0, 10.0, 0.82), material("water", "#58B4D1", roughness=0.15, metallic=0.1, emission=0.08), vertices=20)
@@ -287,7 +318,7 @@ def _light_rig(env, time_of_day: str) -> List[object]:
 
     sun_data = bpy.data.lights.new(f"sun_{env['id']}", type="SUN")
     sun_data.energy = 0.45 if night else (2.2 if sunset else 3.6)
-    sun_data.angle = math.radians(12.0)
+    sun_data.angle = math.radians(18.0)
     sun_data.color = (1.0, 0.72, 0.5) if sunset else ((0.55, 0.66, 0.95) if night else (1.0, 0.96, 0.9))
     sun = bpy.data.objects.new(f"sun_{env['id']}", sun_data)
     bpy.context.collection.objects.link(sun)
@@ -295,7 +326,7 @@ def _light_rig(env, time_of_day: str) -> List[object]:
     lights.append(sun)
 
     fill_data = bpy.data.lights.new(f"fill_{env['id']}", type="AREA")
-    fill_data.energy = 900.0 if interior else 420.0
+    fill_data.energy = 1100.0 if interior else 480.0
     fill_data.shape = "DISK"
     fill_data.size = 12.0
     fill_data.color = (1.0, 0.93, 0.82) if not night else (0.7, 0.8, 1.0)

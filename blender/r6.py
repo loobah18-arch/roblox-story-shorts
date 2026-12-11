@@ -176,6 +176,7 @@ def add_cube(
     *,
     origin: str = "center",
     parent=None,
+    bevel: float = 0.0,
 ):
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, 0.0))
     obj = bpy.context.object
@@ -188,6 +189,13 @@ def add_cube(
         obj.data.transform(Matrix.Translation((0.0, 0.0, 0.5)))
     obj.scale = size
     obj.location = location
+    if bevel > 0.0:
+        try:
+            modifier = obj.modifiers.new("soften", type="BEVEL")
+            modifier.width = float(bevel)
+            modifier.segments = 2
+        except Exception:
+            pass
     if mat is not None:
         obj.data.materials.append(mat)
     if parent is not None:
@@ -312,6 +320,8 @@ def _hair(character: Dict, head, height: float) -> List[object]:
         for index, (dx, dy) in enumerate(curls):
             objects.append(add_sphere(f"{character['id']}_curl_{index}", 0.28 * height, (dx * height, dy * height, top + 0.12 * height), mat))
 
+    if style in {"short", "bob", "curly", "spiky"}:
+        objects.append(add_cube(f"{character['id']}_hair_fringe", (1.34 * height, 0.16 * height, 0.3 * height), (0.0, -0.5 * height, top - 0.12 * height), mat))
     for obj in objects:
         parent_keep(obj, head)
     return objects
@@ -393,6 +403,7 @@ def build_character(character: Dict, faces: Dict[str, str], root_location: Tuple
         (0.0, 0.0, TORSO_CENTER_Z * height),
         shirt_mat,
         parent=root,
+        bevel=0.05,
     )
     # Simple shirt detail: a lighter collar block.
     add_cube(
@@ -410,6 +421,7 @@ def build_character(character: Dict, faces: Dict[str, str], root_location: Tuple
         skin_mat,
         origin="bottom",
         parent=root,
+        bevel=0.05,
     )
     add_cube(
         f"{character['id']}_neck",
@@ -426,6 +438,7 @@ def build_character(character: Dict, faces: Dict[str, str], root_location: Tuple
         skin_mat,
         origin="top",
         parent=root,
+        bevel=0.04,
     )
     right_arm = add_cube(
         f"{character['id']}_arm_r",
@@ -434,6 +447,7 @@ def build_character(character: Dict, faces: Dict[str, str], root_location: Tuple
         skin_mat,
         origin="top",
         parent=root,
+        bevel=0.04,
     )
     # Short sleeves, built in the arm's local space so they rotate with it.
     for name, arm in (("l", left_arm), ("r", right_arm)):
@@ -445,6 +459,14 @@ def build_character(character: Dict, faces: Dict[str, str], root_location: Tuple
             origin="top",
         )
         parent_local(sleeve, arm)
+        hand = add_cube(
+            f"{character['id']}_hand_{name}",
+            (0.92 * height, 0.92 * height, 0.38 * height),
+            (0.0, -0.04 * height, -LEG_HEIGHT * height + 0.19 * height),
+            material(f"hand_{character['id']}", darken(character["skin"], 0.85), roughness=0.8),
+            origin="top",
+        )
+        parent_local(hand, arm)
 
     left_leg = add_cube(
         f"{character['id']}_leg_l",
@@ -453,6 +475,7 @@ def build_character(character: Dict, faces: Dict[str, str], root_location: Tuple
         pants_mat,
         origin="top",
         parent=root,
+        bevel=0.04,
     )
     right_leg = add_cube(
         f"{character['id']}_leg_r",
@@ -461,6 +484,7 @@ def build_character(character: Dict, faces: Dict[str, str], root_location: Tuple
         pants_mat,
         origin="top",
         parent=root,
+        bevel=0.04,
     )
     for name, leg in (("l", left_leg), ("r", right_leg)):
         shoe = add_cube(

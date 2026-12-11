@@ -52,20 +52,20 @@ def _pose(action: Optional[str], time: float, start: float, duration: float) -> 
 
     phase = _phase(time, start, 1.0)
     if action == "walk":
-        swing = math.sin(phase * 1.7) * 0.58 * env
+        swing = math.sin(phase * 1.15) * 0.5 * env
         pose["l_leg"][0] = swing
         pose["r_leg"][0] = -swing
         pose["l_arm"][0] = -swing * 0.8
         pose["r_arm"][0] = swing * 0.8
-        root_z = 0.035 * abs(math.sin(phase * 1.7)) * env
+        root_z = 0.035 * abs(math.sin(phase * 1.15)) * env
     elif action == "run":
-        swing = math.sin(phase * 2.6) * 1.0 * env
+        swing = math.sin(phase * 2.0) * 0.9 * env
         pose["l_leg"][0] = swing
         pose["r_leg"][0] = -swing
         pose["l_arm"][0] = -swing * 0.9
         pose["r_arm"][0] = swing * 0.9
         pose["torso"][0] = 0.24 * env
-        root_z = 0.11 * abs(math.sin(phase * 2.6)) * env
+        root_z = 0.11 * abs(math.sin(phase * 2.0)) * env
     elif action == "sad_walk":
         swing = math.sin(phase * 1.05) * 0.32 * env
         pose["l_leg"][0] = swing

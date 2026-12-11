@@ -128,3 +128,13 @@ def test_gate_mode_uses_preview_settings():
     assert config.render.mode == "gate"
     assert (config.render.width, config.render.height, config.render.fps) == (480, 854, 15)
 
+
+
+def test_visual_upgrade_markers_present():
+    r6_text = (ROOT / "blender" / "r6.py").read_text(encoding="utf-8")
+    env_text = (ROOT / "blender" / "environment.py").read_text(encoding="utf-8")
+    animate_text = (ROOT / "blender" / "animate.py").read_text(encoding="utf-8")
+    assert "soften" in r6_text and "_hand_" in r6_text and "_hair_fringe" in r6_text
+    assert 'origin == "top"' in r6_text and "Translation((0.0, 0.0, -0.5))" in r6_text
+    assert "_clouds" in env_text and "floor_plank_" in env_text and "room_window" in env_text
+    assert "phase * 1.15" in animate_text
