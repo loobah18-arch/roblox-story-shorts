@@ -13,7 +13,7 @@ from src.models import Character
 from src.production import build_shot_plan
 from src.story_generator import generate_story
 from src.storyboard import generate_storyboard
-from src.visual_qc import analyze_shot_motion, evaluate_categories
+from src.visual_qc import analyze_shot_motion, evaluate_categories, frame_metrics
 
 ROOT = Path(__file__).parents[1]
 
@@ -162,3 +162,10 @@ def test_no_consecutive_insert_shots_in_plan():
     assert Counter(framings)["insert"] <= len(framings) // 2 + 1
     props_text = (ROOT / "blender" / "props.py").read_text(encoding="utf-8")
     assert "_build_number" in props_text
+''
+
+def test_pale_floor_is_not_counted_as_skin(tmp_path):
+    path = tmp_path / 'floor.png'
+    Image.new('RGB', (360, 640), (240, 225, 190)).save(path)
+    metrics = frame_metrics(path)
+    assert metrics['skin_fraction'] < 0.05

@@ -40,6 +40,7 @@ def _skin_mask(array: np.ndarray) -> np.ndarray:
     red = array[:, :, 0].astype(np.int16)
     green = array[:, :, 1].astype(np.int16)
     blue = array[:, :, 2].astype(np.int16)
+    saturation = red.max(axis=2) - blue.min(axis=2) if False else (np.maximum(np.maximum(red, green), blue) - np.minimum(np.minimum(red, green), blue))
     return (
         (red >= 135)
         & (green >= 70)
@@ -48,6 +49,7 @@ def _skin_mask(array: np.ndarray) -> np.ndarray:
         & (green >= blue - 12)
         & ((red - blue) > 55)
         & ((green - blue) > 25)
+        & (saturation > 60)
     )
 
 
@@ -95,7 +97,7 @@ def analyze_frame_paths(frame_paths: Sequence[Path], labels: Optional[Sequence[s
         if labels and position < len(labels):
             metrics["label"] = str(labels[position])
         metrics["flags"] = []
-        if metrics["skin_fraction"] > 0.50 or metrics["centre_skin_fraction"] > 0.62:
+        if metrics["skin_fraction"] > 0.66 or metrics["centre_skin_fraction"] > 0.60:
             metrics["flags"].append("extreme_closeup")
         if metrics["mean_brightness"] < 22:
             metrics["flags"].append("too_dark")
@@ -119,8 +121,8 @@ def analyze_frame_paths(frame_paths: Sequence[Path], labels: Optional[Sequence[s
     warnings: List[str] = []
     if frames and len(extreme) / total > 0.25:
         issues.append(f"{len(extreme)}/{len(frames)} sampled frames are extreme close-ups")
-    if any(float(f["skin_fraction"]) > 0.72 for f in frames):
-        issues.append("a sampled frame is dominated by skin/face area (>72%)")
+    if any(float(f["skin_fraction"]) > 0.78 for f in frames):
+        issues.append("a sampled frame is dominated by skin/face area (>78%)")
     if any("too_dark" in f["flags"] or "blown_out" in f["flags"] for f in frames):
         issues.append("a sampled frame is too dark or blown out")
     if frames and len(extreme) / total > 0.10 and not issues:

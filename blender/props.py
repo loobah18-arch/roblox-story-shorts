@@ -187,10 +187,10 @@ def _build_number(prop, root, center, scale):
     x, y, _ = center
     panel_mat = _mat(pid, "panel", "#1B2432", 0.5)
     glow_mat = _mat(pid, "glow", "#FFFFFF", 0.3, emission=0.85)
-    _cyl(f"{pid}_pole", 0.05 * scale, 1.7 * scale, (x, y + 0.3 * scale, 0.85 * scale), _mat(pid, "pole", "#2B2D42", 0.6), root, vertices=8)
-    _box(f"{pid}_panel", (1.35 * scale, 0.14 * scale, 0.72 * scale), (x, y, 2.05 * scale), panel_mat, root)
+    _cyl(f"{pid}_pole", 0.05 * scale, 4.0 * scale, (x, y + 0.3 * scale, 2.0 * scale), _mat(pid, "pole", "#2B2D42", 0.6), root, vertices=8)
+    _box(f"{pid}_panel", (1.35 * scale, 0.14 * scale, 0.72 * scale), (x, y, 4.15 * scale), panel_mat, root)
     for index, dx in enumerate((-0.36, 0.0, 0.36)):
-        _box(f"{pid}_digit_{index}", (0.16 * scale, 0.06 * scale, 0.42 * scale), (x + dx * scale, y - 0.1 * scale, 2.05 * scale), glow_mat, root)
+        _box(f"{pid}_digit_{index}", (0.16 * scale, 0.06 * scale, 0.42 * scale), (x + dx * scale, y - 0.1 * scale, 4.15 * scale), glow_mat, root)
     return None
 
 
