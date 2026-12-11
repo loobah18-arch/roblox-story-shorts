@@ -52,6 +52,7 @@ def parse_args():
     parser.add_argument("--storyboard", default="")
     parser.add_argument("--shot-plan", default="")
     parser.add_argument("--character-manifest", default="")
+    parser.add_argument("--outfits", default="")
     parser.add_argument("--still-frames", default="", help="Comma-separated frame numbers to render as stills instead of the full animation")
     parser.add_argument("--camera-distance-scale", type=float, default=1.0)
     return parser.parse_args(argv)
@@ -153,6 +154,7 @@ def main() -> int:
     storyboard = load_json(args.storyboard) if args.storyboard and os.path.exists(args.storyboard) else None
     shot_plan = load_json(args.shot_plan) if args.shot_plan and os.path.exists(args.shot_plan) else None
     character_manifest = load_json(args.character_manifest) if args.character_manifest and os.path.exists(args.character_manifest) else None
+    outfits = load_json(args.outfits) if args.outfits and os.path.exists(args.outfits) else {}
     if character_manifest:
         manifest_by_id = {c.get("id"): c for c in character_manifest.get("characters", [])}
         for character in story.get("characters", []):
@@ -195,7 +197,7 @@ def main() -> int:
     # Characters are built once and repositioned per scene.
     rigs: Dict[str, Dict] = {}
     for character in story["characters"]:
-        rig = build_character(character, face_manifest.get(character["id"], {}), (0.0, 0.0, 0.0))
+        rig = build_character(character, face_manifest.get(character["id"], {}), (0.0, 0.0, 0.0), outfit_texture=outfits.get(character["id"], ""))
         rigs[character["id"]] = rig
         print(f"[char] {character['id']} ({character.get('name')})")
 
@@ -347,6 +349,7 @@ def main() -> int:
         "storyboard_loaded": bool(storyboard),
         "shot_plan_shots": len((shot_plan or {}).get("shots", [])) if shot_plan else 0,
         "props_built": sorted(prop_roots.keys()),
+        "outfits_used": sorted(outfits.keys()) if isinstance(outfits, dict) else [],
         "storyboard_acting_used": bool(storyboard_acting_used),
         "camera_plan_used": bool(camera_plan_used),
         "camera_distance_scale": float(args.camera_distance_scale or 1.0),

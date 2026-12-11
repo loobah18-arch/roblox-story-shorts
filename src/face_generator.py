@@ -280,3 +280,75 @@ def face_manifest_dict(manifest: Dict[str, Dict[str, Path]]) -> Dict[str, Dict[s
         character_id: {expression: str(path) for expression, path in expressions.items()}
         for character_id, expressions in manifest.items()
     }
+
+OUTFIT_SIZE = 256
+
+
+def _star_points(cx, cy, outer, inner):
+    points = []
+    for index in range(10):
+        radius = outer if index % 2 == 0 else inner
+        angle = -1.5708 + index * 0.6283
+        points.append((cx + radius * __import__("math").cos(angle), cy + radius * __import__("math").sin(angle)))
+    return points
+
+
+def outfit_pattern_for(character: Character) -> str:
+    """Deterministic outfit pattern per character (stable identity)."""
+    seed = (int(character.seed or 0) * 2654435761 + sum(ord(c) for c in character.id) * 97) % 5
+    return ["stripes", "jacket", "plain_collar", "dots", "star"][seed]
+
+
+def render_outfit(character: Character, size: int = OUTFIT_SIZE) -> Image.Image:
+    """Generated shirt texture: flat colour + one readable pattern.
+
+    Applied to the torso cube so characters are recognisable by outfit.
+    Patterns are drawn for the front/back faces (cube UVs); sides stretch
+    acceptably at blocky scale.
+    """
+    base = hex_to_rgb(character.shirt)
+    accent = _shade(base, 1.35)
+    dark = _shade(base, 0.62)
+    white = (250, 250, 248)
+    image = Image.new("RGB", (size, size), base)
+    draw = ImageDraw.Draw(image)
+    pattern = outfit_pattern_for(character)
+    if pattern == "stripes":
+        for y in range(18, size, 44):
+            draw.rectangle((0, y, size, y + 16), fill=white)
+    elif pattern == "jacket":
+        draw.rectangle((0, 0, 26, size), fill=dark)
+        draw.rectangle((size - 26, 0, size, size), fill=dark)
+        draw.line((size // 2, 0, size // 2, size), fill=white, width=7)
+        for x in range(size // 2 - 10, size // 2 + 11, 20):
+            draw.line((x, 30, x, size - 30), fill=dark, width=4)
+        draw.rectangle((28, size - 78, 86, size - 30), outline=white, width=6)
+        draw.rectangle((size - 86, size - 78, size - 28, size - 30), outline=white, width=6)
+    elif pattern == "dots":
+        step = 52
+        for row, y in enumerate(range(26, size, step)):
+            offset = step // 2 if row % 2 else 0
+            for x in range(26 + offset, size, step):
+                draw.ellipse((x - 13, y - 13, x + 13, y + 13), fill=accent)
+    elif pattern == "star":
+        draw.polygon(_star_points(size // 2, int(size * 0.48), 62, 26), fill=white)
+        draw.polygon(_star_points(size // 2, int(size * 0.48), 40, 17), fill=accent)
+    # plain_collar (and shared finishing): collar band + buttons.
+    draw.rectangle((0, 0, size, 20), fill=dark)
+    for y in range(48, size, 42):
+        draw.ellipse((size // 2 - 6, y - 6, size // 2 + 6, y + 6), fill=white)
+    return image
+
+
+def generate_outfit_texture(character: Character, output_dir: Path) -> Path:
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    path = output_dir / f"{character.id}.png"
+    render_outfit(character).save(path, format="PNG", optimize=True)
+    return path
+
+
+def generate_all_outfits(characters: Iterable[Character], output_dir: Path) -> Dict[str, Path]:
+    output_dir = Path(output_dir)
+    return {character.id: generate_outfit_texture(character, output_dir) for character in characters}
+

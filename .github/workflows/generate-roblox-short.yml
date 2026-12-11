@@ -14,11 +14,12 @@ on:
         default: "random"
         type: string
       mode:
-        description: "preview (fast, lower res) or final (720x1280/24fps)"
+        description: "gate (contact-sheet stills only, fast), preview (480x854/15), or final (720x1280/24fps)"
         required: false
         default: "preview"
         type: choice
         options:
+          - gate
           - preview
           - final
       duration:
@@ -122,6 +123,13 @@ jobs:
       - name: Verify artifacts
         run: |
           set -euxo pipefail
+          if [ "$MODE" = "gate" ]; then
+            test -s output/contact_sheet.jpg
+            test -s output/shot_plan.json
+            test -s output/build/visual_qc_gate.json
+            echo "gate-only mode: contact sheet verified (no MP4 expected)"
+            exit 0
+          fi
           test -s output/final_short.mp4
           test -s output/cover.png
           test -s output/story.json
@@ -176,6 +184,8 @@ jobs:
             build/visual_qc.json
             output/build/visual_qc_gate.json
             build/visual_qc_gate.json
+            output/build/outfits.json
+            output/build/outfits/**
             output/build/motion_qc.json
             build/motion_qc.json
             output/build/youtube_metadata.json

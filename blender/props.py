@@ -88,10 +88,10 @@ def _build_guitar(prop, root, center, scale):
 def _build_booklike(prop, root, center, scale, colour="#EF476F"):
     pid = prop["id"]
     x, y, _ = center
-    _box(f"{pid}_plinth", (1.5 * scale, 1.0 * scale, 0.72 * scale), (x, y, 0.36 * scale), _mat(pid, "plinth", "#7A5230", 0.9), root)
-    _box(f"{pid}_pages", (1.15 * scale, 0.78 * scale, 0.16 * scale), (x, y, 0.86 * scale), _mat(pid, "pages", "#FFF6E5", 0.95), root, rotation_z=0.12)
-    _box(f"{pid}_cover", (1.25 * scale, 0.85 * scale, 0.1 * scale), (x, y, 0.8 * scale), _mat(pid, "cover", colour, 0.8), root, rotation_z=0.12)
-    _box(f"{pid}_pages_top", (1.05 * scale, 0.7 * scale, 0.08 * scale), (x, y, 0.97 * scale), _mat(pid, "pages2", "#FFF6E5", 0.95), root, rotation_z=0.12)
+    _box(f"{pid}_plinth", (1.7 * scale, 1.1 * scale, 0.45 * scale), (x, y, 0.22 * scale), _mat(pid, "plinth", "#7A5230", 0.9), root)
+    _box(f"{pid}_pages", (1.15 * scale, 0.78 * scale, 0.16 * scale), (x, y, 0.58 * scale), _mat(pid, "pages", "#FFF6E5", 0.95), root, rotation_z=0.12)
+    _box(f"{pid}_cover", (1.25 * scale, 0.85 * scale, 0.1 * scale), (x, y, 0.52 * scale), _mat(pid, "cover", colour, 0.8), root, rotation_z=0.12)
+    _box(f"{pid}_pages_top", (1.05 * scale, 0.7 * scale, 0.08 * scale), (x, y, 0.69 * scale), _mat(pid, "pages2", "#FFF6E5", 0.95), root, rotation_z=0.12)
     return None
 
 
@@ -116,9 +116,9 @@ def _build_locker(prop, root, center, scale):
 def _build_small(prop, root, center, scale):
     pid = prop["id"]
     x, y, _ = center
-    _box(f"{pid}_plinth", (1.4 * scale, 0.95 * scale, 0.72 * scale), (x, y, 0.36 * scale), _mat(pid, "plinth", "#7A5230", 0.9), root)
+    _box(f"{pid}_plinth", (1.6 * scale, 1.05 * scale, 0.45 * scale), (x, y, 0.22 * scale), _mat(pid, "plinth", "#7A5230", 0.9), root)
     body_mat = _mat(pid, "body", "#FFD166", 0.5, emission=0.12)
-    _cyl(f"{pid}_coin", 0.42 * scale, 0.12 * scale, (x, y, 1.0 * scale), body_mat, root, rotation_x=math.pi / 2, vertices=20)
+    _cyl(f"{pid}_coin", 0.42 * scale, 0.12 * scale, (x, y, 0.72 * scale), body_mat, root, rotation_x=math.pi / 2, vertices=20)
     return None
 
 
@@ -162,9 +162,9 @@ def _build_lamp(prop, root, center, scale):
 def _build_phone(prop, root, center, scale):
     pid = prop["id"]
     x, y, _ = center
-    _box(f"{pid}_plinth", (1.1 * scale, 0.8 * scale, 0.72 * scale), (x, y, 0.36 * scale), _mat(pid, "plinth", "#7A5230", 0.9), root)
-    _box(f"{pid}_body", (0.62 * scale, 0.1 * scale, 1.1 * scale), (x, y, 1.35 * scale), _mat(pid, "body", "#141821", 0.35), root)
-    _box(f"{pid}_screen", (0.5 * scale, 0.04 * scale, 0.92 * scale), (x, y - 0.07 * scale, 1.38 * scale), _mat(pid, "screen", "#8ED1FC", 0.2, emission=0.7), root)
+    _box(f"{pid}_plinth", (1.3 * scale, 0.9 * scale, 0.45 * scale), (x, y, 0.22 * scale), _mat(pid, "plinth", "#7A5230", 0.9), root)
+    _box(f"{pid}_body", (0.62 * scale, 0.1 * scale, 1.1 * scale), (x, y, 1.07 * scale), _mat(pid, "body", "#141821", 0.35), root)
+    _box(f"{pid}_screen", (0.5 * scale, 0.04 * scale, 0.92 * scale), (x, y - 0.07 * scale, 1.10 * scale), _mat(pid, "screen", "#8ED1FC", 0.2, emission=0.7), root)
     return None
 
 
@@ -206,10 +206,10 @@ def _build_prop(prop: Dict, root, center: Tuple[float, float, float], scale: flo
     if "key" in text:
         x, y, _ = center
         gold = _mat(pid, "gold", "#FFD700", 0.3, emission=0.2)
-        _box(f"{pid}_plinth", (1.2 * scale, 0.85 * scale, 0.72 * scale), (x, y, 0.36 * scale), _mat(pid, "plinth", "#7A5230", 0.9), root)
-        _cyl(f"{pid}_ring", 0.3 * scale, 0.1 * scale, (x - 0.25 * scale, y, 1.0 * scale), gold, root, rotation_x=math.pi / 2, vertices=18)
-        _box(f"{pid}_shaft", (0.85 * scale, 0.12 * scale, 0.16 * scale), (x + 0.45 * scale, y, 1.0 * scale), gold, root)
-        _box(f"{pid}_tooth", (0.16 * scale, 0.12 * scale, 0.34 * scale), (x + 0.72 * scale, y, 0.85 * scale), gold, root)
+        _box(f"{pid}_plinth", (1.45 * scale, 1.0 * scale, 0.45 * scale), (x, y, 0.22 * scale), _mat(pid, "plinth", "#7A5230", 0.9), root)
+        _cyl(f"{pid}_ring", 0.3 * scale, 0.1 * scale, (x - 0.25 * scale, y, 0.62 * scale), gold, root, rotation_x=math.pi / 2, vertices=18)
+        _box(f"{pid}_shaft", (0.85 * scale, 0.12 * scale, 0.16 * scale), (x + 0.45 * scale, y, 0.62 * scale), gold, root)
+        _box(f"{pid}_tooth", (0.16 * scale, 0.12 * scale, 0.34 * scale), (x + 0.72 * scale, y, 0.47 * scale), gold, root)
         return None
     if "trophy" in text:
         x, y, _ = center

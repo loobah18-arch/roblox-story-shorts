@@ -135,7 +135,7 @@ def _pose(action: Optional[str], time: float, start: float, duration: float) -> 
         pose["l_arm"][0] = -0.06 * env
         pose["r_arm"][0] = -0.06 * env
     elif action == "reach":
-        pose["r_arm"][0] = -1.35 * env
+        pose["r_arm"][0] = -1.15 * env
         pose["r_arm"][2] = -0.10 * env
         pose["head"][0] = 0.08 * env
     elif action == "grab":
@@ -182,10 +182,10 @@ def _pose(action: Optional[str], time: float, start: float, duration: float) -> 
         pose["head"][0] = 0.14 * env
     elif action == "react":
         progress = min(1.0, max(0.0, (time - start) / max(0.01, duration)))
-        pose["l_arm"][1] = -0.75 * env
-        pose["r_arm"][1] = 0.75 * env
+        pose["l_arm"][1] = -0.45 * env
+        pose["r_arm"][1] = 0.45 * env
         pose["head"][0] = -0.16 * env
-        root_z = 0.16 * math.sin(math.pi * progress) * env
+        root_z = 0.10 * math.sin(math.pi * progress) * env
     elif action == "sit":
         pose["l_leg"][0] = -1.35 * env
         pose["r_leg"][0] = -1.35 * env

@@ -162,8 +162,8 @@ class PipelineConfig:
         seed: Optional[int] = None,
     ) -> "PipelineConfig":
         mode = (mode or "preview").lower()
-        if mode not in {"preview", "final"}:
-            raise ValueError(f"Unknown mode {mode!r}; use 'preview' or 'final'.")
+        if mode not in {"preview", "final", "gate"}:
+            raise ValueError(f"Unknown mode {mode!r}; use 'preview', 'final' or 'gate'.")
 
         if mode == "final":
             render = RenderSettings(
@@ -177,7 +177,7 @@ class PipelineConfig:
             )
         else:
             render = RenderSettings(
-                mode="preview",
+                mode=mode,
                 width=_env_int("ROBLOX_STORY_PREVIEW_WIDTH", 480),
                 height=_env_int("ROBLOX_STORY_PREVIEW_HEIGHT", 854),
                 fps=_env_int("ROBLOX_STORY_PREVIEW_FPS", 15),

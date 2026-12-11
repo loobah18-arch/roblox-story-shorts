@@ -18,7 +18,7 @@ from mathutils import Matrix, Vector
 # 1 Blender unit = 1 stud. R6 is 5 studs tall.
 LEG_HEIGHT = 1.98
 TORSO_HEIGHT = 2.0
-HEAD_HEIGHT = 1.0
+HEAD_HEIGHT = 1.12
 TORSO_CENTER_Z = 2.0 + TORSO_HEIGHT / 2.0
 SHOULDER_Z = 4.0
 HIP_Z = 2.0
@@ -94,6 +94,32 @@ def material(
     _MATERIALS[key] = mat
     return mat
 
+
+
+def textured_material(name: str, image_path: str, fallback_colour: str) -> bpy.types.Material:
+    """Torso material from a generated outfit PNG (falls back to flat colour)."""
+    if not image_path or not os.path.exists(image_path):
+        return material(name, fallback_colour, roughness=0.85)
+    existing = bpy.data.materials.get(name)
+    if existing is not None:
+        return existing
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    nodes.clear()
+    output = nodes.new("ShaderNodeOutputMaterial")
+    shader = nodes.new("ShaderNodeBsdfPrincipled")
+    shader.inputs["Roughness"].default_value = 0.85
+    texture = nodes.new("ShaderNodeTexImage")
+    image = bpy.data.images.load(image_path, check_existing=True)
+    image.colorspace_settings.name = "sRGB"
+    texture.image = image
+    texture.interpolation = "Linear"
+    links.new(texture.outputs["Color"], shader.inputs["Base Color"])
+    links.new(shader.outputs["BSDF"], output.inputs["Surface"])
+    mat.diffuse_color = hex_rgba(fallback_colour)
+    return mat
 
 def face_material(name: str, image_path: str) -> bpy.types.Material:
     mat = bpy.data.materials.get(name)
@@ -235,9 +261,9 @@ def _face_planes(character_id: str, faces: Dict[str, str], head, height: float) 
         obj = bpy.context.object
         obj.name = f"{character_id}_face_{expression}"
         obj.data.materials.append(mat)
-        obj.scale = (1.74 * height, 0.92 * height, 1.0)
+        obj.scale = (1.22 * height, 1.02 * height, 1.0)
         obj.rotation_euler = (math.pi / 2.0, 0.0, 0.0)
-        obj.location = (0.0, -0.515 * height, HEAD_BASE_Z * height + HEAD_HEIGHT * height / 2.0)
+        obj.location = (0.0, -0.54 * height, HEAD_BASE_Z * height + HEAD_HEIGHT * height / 2.0)
         try:
             obj.visible_shadow = False
         except Exception:
@@ -263,21 +289,21 @@ def _hair(character: Dict, head, height: float) -> List[object]:
     if style == "none":
         return objects
     if style == "short":
-        objects.append(add_cube(f"{character['id']}_hair_top", (1.96 * height, 1.04 * height, 0.26 * height), (0.0, 0.02 * height, top + 0.08 * height), mat))
-        objects.append(add_cube(f"{character['id']}_hair_back", (1.9 * height, 0.24 * height, 0.8 * height), (0.0, 0.47 * height, head_center + 0.05 * height), mat))
+        objects.append(add_cube(f"{character['id']}_hair_top", (1.42 * height, 1.12 * height, 0.24 * height), (0.0, 0.02 * height, top + 0.08 * height), mat))
+        objects.append(add_cube(f"{character['id']}_hair_back", (1.36 * height, 0.24 * height, 0.9 * height), (0.0, 0.5 * height, head_center + 0.05 * height), mat))
     elif style == "spiky":
-        objects.append(add_cube(f"{character['id']}_hair_base", (1.94 * height, 1.04 * height, 0.2 * height), (0.0, 0.0, top + 0.05 * height), mat))
-        positions = [(-0.55, -0.2), (-0.2, 0.15), (0.15, -0.18), (0.52, 0.12), (0.0, 0.4), (-0.4, 0.42)]
+        objects.append(add_cube(f"{character['id']}_hair_base", (1.4 * height, 1.12 * height, 0.2 * height), (0.0, 0.0, top + 0.05 * height), mat))
+        positions = [(-0.38, -0.2), (-0.14, 0.15), (0.1, -0.18), (0.36, 0.12), (0.0, 0.38), (-0.28, 0.4)]
         for index, (dx, dy) in enumerate(positions):
             objects.append(add_cone(f"{character['id']}_spike_{index}", 0.22 * height, 0.5 * height, (dx * height, dy * height, top + 0.32 * height), mat, vertices=5))
     elif style == "bob":
-        objects.append(add_cube(f"{character['id']}_hair_top", (1.98 * height, 1.06 * height, 0.24 * height), (0.0, 0.0, top + 0.08 * height), mat))
+        objects.append(add_cube(f"{character['id']}_hair_top", (1.42 * height, 1.12 * height, 0.24 * height), (0.0, 0.0, top + 0.08 * height), mat))
         for side in (-1, 1):
-            objects.append(add_cube(f"{character['id']}_bob_{side}", (0.18 * height, 1.0 * height, 0.98 * height), (side * 0.98 * height, 0.05 * height, head_center), mat))
-        objects.append(add_cube(f"{character['id']}_hair_back", (1.9 * height, 0.2 * height, 1.0 * height), (0.0, 0.5 * height, head_center), mat))
+            objects.append(add_cube(f"{character['id']}_bob_{side}", (0.18 * height, 1.0 * height, 1.0 * height), (side * 0.68 * height, 0.05 * height, head_center), mat))
+        objects.append(add_cube(f"{character['id']}_hair_back", (1.36 * height, 0.2 * height, 1.05 * height), (0.0, 0.5 * height, head_center), mat))
     elif style == "bun":
         objects.append(add_cube(f"{character['id']}_hair_top", (1.96 * height, 1.04 * height, 0.24 * height), (0.0, 0.0, top + 0.06 * height), mat))
-        objects.append(add_sphere(f"{character['id']}_bun", 0.34 * height, (0.0, 0.48 * height, top + 0.18 * height), mat))
+        objects.append(add_sphere(f"{character['id']}_bun", 0.34 * height, (0.0, 0.5 * height, top + 0.18 * height), mat))
     else:  # curly
         objects.append(add_cube(f"{character['id']}_hair_base", (1.96 * height, 1.04 * height, 0.22 * height), (0.0, 0.0, top + 0.06 * height), mat))
         curls = [(-0.7, 0.0), (-0.35, -0.35), (0.0, -0.1), (0.35, -0.35), (0.7, 0.0), (-0.5, 0.4), (0.5, 0.4)]
@@ -299,22 +325,22 @@ def _accessory(character: Dict, head, torso, height: float) -> List[object]:
     if accessory == "cap":
         cap_mat = material(f"cap_{character['id']}", character.get("shirt", "#EF476F"), roughness=0.8)
         brim_mat = material(f"capbrim_{character['id']}", darken(character.get("shirt", "#EF476F"), 0.75), roughness=0.8)
-        objects.append((add_cube(f"{character['id']}_cap", (2.02 * height, 1.1 * height, 0.18 * height), (0.0, 0.0, top + 0.22 * height), cap_mat), head))
-        objects.append((add_cube(f"{character['id']}_brim", (1.9 * height, 0.55 * height, 0.07 * height), (0.0, -0.72 * height, top + 0.14 * height), brim_mat), head))
+        objects.append((add_cube(f"{character['id']}_cap", (1.46 * height, 1.16 * height, 0.18 * height), (0.0, 0.0, top + 0.22 * height), cap_mat), head))
+        objects.append((add_cube(f"{character['id']}_brim", (1.34 * height, 0.5 * height, 0.07 * height), (0.0, -0.64 * height, top + 0.14 * height), brim_mat), head))
     elif accessory == "glasses":
         glass_mat = material(f"glasses_{character['id']}", "#141821", roughness=0.25, metallic=0.4)
         for side in (-1, 1):
-            objects.append((add_cube(f"{character['id']}_lens_{side}", (0.52 * height, 0.05 * height, 0.34 * height), (side * 0.4 * height, -0.52 * height, head_center + 0.12 * height), glass_mat), head))
-        objects.append((add_cube(f"{character['id']}_bridge", (0.22 * height, 0.05 * height, 0.07 * height), (0.0, -0.52 * height, head_center + 0.14 * height), glass_mat), head))
+            objects.append((add_cube(f"{character['id']}_lens_{side}", (0.4 * height, 0.05 * height, 0.32 * height), (side * 0.3 * height, -0.56 * height, head_center + 0.12 * height), glass_mat), head))
+        objects.append((add_cube(f"{character['id']}_bridge", (0.2 * height, 0.05 * height, 0.07 * height), (0.0, -0.56 * height, head_center + 0.14 * height), glass_mat), head))
     elif accessory == "headphones":
         band_mat = material(f"headphones_{character['id']}", "#222831", roughness=0.5)
-        objects.append((add_cube(f"{character['id']}_band", (2.12 * height, 0.18 * height, 0.14 * height), (0.0, 0.1 * height, top + 0.14 * height), band_mat), head))
+        objects.append((add_cube(f"{character['id']}_band", (1.54 * height, 0.18 * height, 0.14 * height), (0.0, 0.1 * height, top + 0.14 * height), band_mat), head))
         for side in (-1, 1):
-            objects.append((add_cube(f"{character['id']}_cup_{side}", (0.2 * height, 0.42 * height, 0.5 * height), (side * 1.02 * height, 0.05 * height, head_center + 0.02 * height), band_mat), head))
-            objects.append((add_cylinder(f"{character['id']}_cushion_{side}", 0.22 * height, 0.14 * height, (side * 1.12 * height, 0.05 * height, head_center + 0.02 * height), material(f"cushion_{character['id']}", "#EF476F"), vertices=12), head))
+            objects.append((add_cube(f"{character['id']}_cup_{side}", (0.2 * height, 0.42 * height, 0.5 * height), (side * 0.74 * height, 0.05 * height, head_center + 0.02 * height), band_mat), head))
+            objects.append((add_cylinder(f"{character['id']}_cushion_{side}", 0.22 * height, 0.14 * height, (side * 0.84 * height, 0.05 * height, head_center + 0.02 * height), material(f"cushion_{character['id']}", "#EF476F"), vertices=12), head))
     elif accessory == "crown":
         crown_mat = material(f"crown_{character['id']}", "#FFD700", roughness=0.3, metallic=0.9, emission=0.25)
-        objects.append((add_cone(f"{character['id']}_crown", 0.72 * height, 0.4 * height, (0.0, 0.0, top + 0.26 * height), crown_mat, vertices=6), head))
+        objects.append((add_cone(f"{character['id']}_crown", 0.52 * height, 0.38 * height, (0.0, 0.0, top + 0.26 * height), crown_mat, vertices=6), head))
     elif accessory == "backpack":
         pack_mat = material(f"backpack_{character['id']}", "#2A9D8F", roughness=0.85)
         objects.append((add_cube(f"{character['id']}_backpack", (1.35 * height, 0.5 * height, 1.4 * height), (0.0, 0.68 * height, 3.15 * height), pack_mat), torso))
@@ -346,7 +372,7 @@ class FaceRig:
         self.current = expression
 
 
-def build_character(character: Dict, faces: Dict[str, str], root_location: Tuple[float, float, float]) -> Dict:
+def build_character(character: Dict, faces: Dict[str, str], root_location: Tuple[float, float, float], outfit_texture: str = "") -> Dict:
     height = float(character.get("height", 1.0) or 1.0)
     root = bpy.data.objects.new(f"root_{character['id']}", None)
     root.empty_display_type = "PLAIN_AXES"
@@ -355,7 +381,7 @@ def build_character(character: Dict, faces: Dict[str, str], root_location: Tuple
     root.location = root_location
 
     skin_mat = material(f"skin_{character['id']}", character["skin"], roughness=0.78)
-    shirt_mat = material(f"shirt_{character['id']}", character["shirt"], roughness=0.85)
+    shirt_mat = textured_material(f"outfit_{character['id']}", outfit_texture, character["shirt"])
     pants_mat = material(f"pants_{character['id']}", character["pants"], roughness=0.88)
     shoe_mat = material(f"shoe_{character['id']}", "#20242C", roughness=0.6)
 
@@ -377,7 +403,7 @@ def build_character(character: Dict, faces: Dict[str, str], root_location: Tuple
 
     head = add_cube(
         f"{character['id']}_head",
-        (1.9 * height, 1.0 * height, HEAD_HEIGHT * height),
+        (1.32 * height, 1.05 * height, HEAD_HEIGHT * height),
         (0.0, 0.0, HEAD_BASE_Z * height),
         skin_mat,
         origin="bottom",

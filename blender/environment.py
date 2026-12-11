@@ -332,8 +332,8 @@ def build_environment(env: Dict, time_of_day: str = "day", scene_index: int = 0)
     geometry: List[object] = []
 
     materials = {
-        "floor": material(f"floor_{env_id}", _colour(palette, 2, "#DDB892"), roughness=0.9),
-        "wall": material(f"wall_{env_id}", lighten(_colour(palette, 0), 0.55), roughness=0.95),
+        "floor": material(f"floor_{env_id}", darken(_colour(palette, 2, "#DDB892"), 0.78), roughness=0.95),
+        "wall": material(f"wall_{env_id}", lighten(_colour(palette, 0), 0.35), roughness=0.95),
         "accent": material(f"accent_{env_id}", _colour(palette, 1, "#F6D365"), roughness=0.85),
         "dark": material(f"dark_{env_id}", darken(_colour(palette, 3, "#3D405B"), 0.55), roughness=0.9),
         "light": material(f"light_{env_id}", lighten(_colour(palette, 2, "#F4F1DE"), 0.45), roughness=0.9),

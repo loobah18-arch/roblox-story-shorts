@@ -73,10 +73,10 @@ MOVEMENT_ACTIONS = {"walk", "run", "escape", "follow", "sad_walk"}
 # keeps the whole head plus shoulders in frame.
 CAMERA_GUIDANCE: Dict[str, Dict[str, float]] = {
     "wide": {"distance": 10.5, "look_height": 0.52},
-    "medium": {"distance": 7.0, "look_height": 0.58},
+    "medium": {"distance": 7.6, "look_height": 0.58},
     "closeup": {"distance": 5.4, "look_height": 0.78},
-    "reaction": {"distance": 7.2, "look_height": 0.68},
-    "insert": {"distance": 7.0, "look_height": 0.41},
+    "reaction": {"distance": 7.2, "look_height": 0.62},
+    "insert": {"distance": 7.6, "look_height": 0.45},
     "reveal": {"distance": 6.4, "look_height": 0.55},
     "tracking": {"distance": 6.8, "look_height": 0.62},
     "over_shoulder": {"distance": 5.6, "look_height": 0.66},

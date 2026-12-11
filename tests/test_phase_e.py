@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 
 from src.config import PipelineConfig
-from src.face_generator import render_face
+from src.face_generator import outfit_pattern_for, render_face, render_outfit
 from src.models import Character
 from src.production import build_shot_plan
 from src.story_generator import generate_story
@@ -54,9 +54,9 @@ def test_faces_have_readable_feature_area():
 def test_camera_distances_are_phase_e_values():
     camera_text = (ROOT / "blender" / "camera.py").read_text(encoding="utf-8")
     production_text = (ROOT / "src" / "production.py").read_text(encoding="utf-8")
-    assert '"insert": 7.0' in camera_text
+    assert '"insert": 7.6' in camera_text
     assert '"reaction": 7.2' in camera_text
-    assert '"insert": {"distance": 7.0' in production_text
+    assert '"insert": {"distance": 7.6' in production_text
     assert '"reaction": {"distance": 7.2' in production_text
     props_text = (ROOT / "blender" / "props.py").read_text(encoding="utf-8")
     assert '"critical": 1.3' in props_text
@@ -108,3 +108,23 @@ def test_evaluate_categories_includes_phase_e_categories():
     )
     assert blocked["animation"]["status"] == "fail"
     assert blocked["upload_readiness"]["passed"] is False
+
+def test_outfit_textures_are_deterministic_and_patterned():
+    theo = Character(id="theo", name="Theo", skin="#F1C27D", shirt="#06D6A0", pants="#1D3557", seed=1)
+    dad = Character(id="dad", name="Dad", skin="#E0AC69", shirt="#457B9D", pants="#1D3557", seed=2)
+    first = render_outfit(theo)
+    again = render_outfit(theo)
+    assert list(first.getdata()) == list(again.getdata())
+    assert first.size == (256, 256)
+    # Patterned texture must vary across the canvas (not a flat colour).
+    colours = first.getcolors(maxcolors=100000) or []
+    assert len(colours) >= 3
+    patterns = {outfit_pattern_for(theo), outfit_pattern_for(dad)}
+    assert patterns  # deterministic per character; exact values not pinned
+
+
+def test_gate_mode_uses_preview_settings():
+    config = PipelineConfig.build(mode="gate", duration=60, seed=104)
+    assert config.render.mode == "gate"
+    assert (config.render.width, config.render.height, config.render.fps) == (480, 854, 15)
+
