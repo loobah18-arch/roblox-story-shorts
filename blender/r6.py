@@ -180,10 +180,12 @@ def add_cube(
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, 0.0))
     obj = bpy.context.object
     obj.name = name
+    # "top" origin: limb hangs DOWN from the joint (shoulder/hip).
+    # "bottom" origin: head rises UP from its base.
     if origin == "top":
-        obj.data.transform(Matrix.Translation((0.0, 0.0, 0.5)))
-    elif origin == "bottom":
         obj.data.transform(Matrix.Translation((0.0, 0.0, -0.5)))
+    elif origin == "bottom":
+        obj.data.transform(Matrix.Translation((0.0, 0.0, 0.5)))
     obj.scale = size
     obj.location = location
     if mat is not None:
