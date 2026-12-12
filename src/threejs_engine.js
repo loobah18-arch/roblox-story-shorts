@@ -770,10 +770,10 @@ function applyTime(t) {
       focus.divideScalar(chars.length); focus.y = 2.6; focusH = chars[0].height;
     }
   }
-  const distBase = FRAMING_DIST[framing] || 7.6; // same stud scale as Blender (character ~5.1 units)
+  const distBase = (FRAMING_DIST[framing] || 7.6) * 1.25; // widened: Blender sensor-fit framing cropped heads in three.js fov
   const lookFrac = FRAMING_HEIGHT[framing] || 0.58;
   const look = new THREE.Vector3(focus.x, lookFrac * 5.12 * focusH, focus.z);
-  if (framing === "insert") look.y = 2.3;
+  if (framing === "insert") look.y = 2.6;
   const p01 = Math.min(1, Math.max(0, (t - shot.start) / Math.max(0.01, shot.duration || 1)));
   let dist = distBase;
   if (camInfo.move === "push_in") dist *= 1 - 0.12 * p01;
