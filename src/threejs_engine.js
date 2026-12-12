@@ -638,7 +638,7 @@ function poseFor(action, t, start, dur) {
 const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 
 // ---------------- camera ----------------
-const FRAMING_DIST = { wide: 10.8, medium: 7.6, closeup: 5.4, insert: 7.6, reaction: 7.2, reveal: 6.4, tracking: 6.8, over_shoulder: 5.8, low_angle: 6.4, high_angle: 7.6, orbit: 7.4 };
+const FRAMING_DIST = { wide: 10.8, medium: 7.6, closeup: 5.4, insert: 8.8, reaction: 7.2, reveal: 6.4, tracking: 6.8, over_shoulder: 5.8, low_angle: 6.4, high_angle: 7.6, orbit: 7.4 };
 const FRAMING_HEIGHT = { wide: 0.52, medium: 0.58, closeup: 0.78, insert: 0.45, reaction: 0.62, reveal: 0.55, tracking: 0.62, over_shoulder: 0.66, low_angle: 0.7, high_angle: 0.45, orbit: 0.6 };
 const FRAMING_LENS = { wide: 24, medium: 32, closeup: 48, insert: 42, reaction: 44, reveal: 40, tracking: 34, over_shoulder: 36, low_angle: 34, high_angle: 30, orbit: 32 };
 let lastLens = null;
@@ -703,7 +703,16 @@ function applyTime(t) {
     rig.legR.rotation.set(pose.r_leg[0], pose.r_leg[1], pose.r_leg[2]);
     rig.headPivot.rotation.set(pose.head[0], pose.head[2] * 0.6, pose.head[1]);
     rig.root.position.set(wx, rootY, wz);
-    rig.root.rotation.y = THREE.MathUtils.degToRad(blk.facing || 0);
+    let facingDeg = blk.facing || 0;
+    // Storytime/proto pose: stationary characters turned to a 3/4-front
+    // audience pose (lateral side preserved) instead of showing their back
+    // to the camera, except wide/over-shoulder shots where backs read fine.
+    const framingEarly = (shot.camera || {}).framing || "medium";
+    if (sx === ex && sy === ey && !["wide", "over_shoulder"].includes(framingEarly)) {
+      const fr = THREE.MathUtils.degToRad(facingDeg);
+      facingDeg = THREE.MathUtils.radToDeg(Math.atan2(Math.sin(fr), Math.max(Math.cos(fr), 0.45)));
+    }
+    rig.root.rotation.y = THREE.MathUtils.degToRad(facingDeg);
     // expression: dialogue talking toggle, else shot expression / blocking end emotion
     const speakers = (shot.speakers || []).map(s => nameToId[String(s).toLowerCase()] || s);
     let expr = shot.expression || "neutral";
@@ -760,9 +769,9 @@ function applyTime(t) {
       if (d < bestD) { bestD = d; best = r; }
     }
     if (best) {
-      // Focus the holder: looking past them at the prop crops their head.
-      // The prop (anchored beside the holder) shares the frame edge.
-      focus.set(best.root.position.x, 2.3, best.root.position.z);
+      // Midpoint of holder and prop: both stay in frame, head not cropped
+      // (wider insert distance + lower look.y below keep full figure room).
+      focus.set((best.root.position.x + p.x) / 2, 2.3, (best.root.position.z + p.z) / 2);
       focusH = best.height;
     }
   } else if (rigs[focusId]) {
@@ -778,7 +787,7 @@ function applyTime(t) {
   const distBase = FRAMING_DIST[framing] || 7.6; // same stud scale as Blender (character ~5.1 units)
   const lookFrac = FRAMING_HEIGHT[framing] || 0.58;
   const look = new THREE.Vector3(focus.x, lookFrac * 5.12 * focusH, focus.z);
-  if (framing === "insert") look.y = 3.6;
+  if (framing === "insert") look.y = 2.7 * focusH;
   const p01 = Math.min(1, Math.max(0, (t - shot.start) / Math.max(0.01, shot.duration || 1)));
   let dist = distBase;
   if (camInfo.move === "push_in") dist *= 1 - 0.12 * p01;
