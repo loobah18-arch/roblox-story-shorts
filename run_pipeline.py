@@ -31,7 +31,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.assemble_video import assemble, mix_audio, render_video
+from src.assemble_video import assemble, generate_cover, mix_audio, render_video
 from src.config import PipelineConfig
 from src.face_generator import generate_all_faces, generate_all_outfits, generate_all_pants, generate_contact_sheet
 from src.models import Story
@@ -40,7 +40,9 @@ from src.quality_control import run_quality_checks, write_quality_report
 from src.sfx_generator import generate_all_sfx, generate_music_for_story
 from src.story_generator import generate_story
 from src.storyboard import StoryboardContractError, generate_storyboard
-from src.hyperframes_stage import apply_hyperframes, hyperframes_available
+from src.hyperframes_stage import apply_hyperframes, hyperframes_available, mux_audio
+from src.threejs_stage import build_project as build_threejs_project
+from src.threejs_stage import render_threejs
 from src.production import (
     build_audio_timeline,
     build_character_manifest,
@@ -79,6 +81,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--no-contact-gate", action="store_true", help="Skip the pre-render contact-sheet visual gate")
     parser.add_argument("--hyperframes", default=os.environ.get("HYPERFRAMES", "none"), choices=["none", "full"], help="Render code-generated caption/title overlays with HyperFrames over the Blender footage (ASS burn becomes fallback)")
     parser.add_argument("--preview-seconds", type=int, default=0, help="Testing only: render/assemble just the first N seconds (0 = full)")
+    parser.add_argument("--engine", default=os.environ.get("ENGINE", "blender"), choices=["blender", "threejs"], help="3D renderer: Blender (default) or code-only Three.js via HyperFrames")
     return parser.parse_args()
 
 
@@ -600,46 +603,85 @@ def main() -> int:
             manifest["stages"]["render"] = {"status": "skipped", "reason": "--skip-render"}
             _write_manifest(manifest_path, manifest)
         elif needs_render:
-            if not args.no_contact_gate and shot_plan:
-                gate_result = _run_contact_gate(
+            if getattr(args, "engine", "blender") == "threejs":
+                if not hyperframes_available():
+                    raise RuntimeError("threejs engine requires node/npx (install Node 22 in CI)")
+                tj_summary = build_threejs_project(
+                    config.build_dir / "threejs",
+                    story=story.dict(),
+                    storyboard=storyboard.dict() if storyboard else {},
+                    shot_plan=shot_plan or {},
+                    words_payload=words or {},
+                    character_manifest=character_manifest if character_manifest else None,
+                    width=config.render.width,
+                    height=config.render.height,
+                    fps=config.render.fps,
+                    duration_override=effective_duration if args.preview_seconds else None,
+                )
+                hf_video = config.build_dir / "threejs_render.mp4"
+                render_threejs(config.build_dir / "threejs", hf_video, fps=config.render.fps)
+                frames_dir.mkdir(parents=True, exist_ok=True)
+                for old_frame in frames_dir.glob("frame_*.png"):
+                    old_frame.unlink()
+                subprocess.run(
+                    ["ffmpeg", "-y", "-v", "error", "-i", str(hf_video), str(frames_dir / "frame_%04d.png")],
+                    check=True, timeout=1200,
+                )
+                extracted = [p for p in sorted(frames_dir.glob("frame_*.png")) if p.stat().st_size > 0]
+                render_info = {
+                    "status": "ok",
+                    "engine": "threejs",
+                    "threejs_video": str(hf_video),
+                    "frame_count": len(extracted),
+                    "expected_frames": expected_frames,
+                    "frames_dir": str(frames_dir),
+                    **tj_summary,
+                }
+                json_dump(render_info, render_manifest_path)
+                manifest["stages"]["render"] = render_info
+                _write_manifest(manifest_path, manifest)
+                logger.info("Three.js render complete: %s frames (%s captions)", len(extracted), tj_summary.get("captions"))
+            else:
+                if not args.no_contact_gate and shot_plan:
+                    gate_result = _run_contact_gate(
+                        config=config,
+                        story_path=story_path,
+                        faces_manifest_path=faces_manifest_path,
+                        storyboard_path=storyboard_path,
+                        shot_plan_path=shot_plan_path,
+                        character_manifest_path=character_manifest_path,
+                        shot_plan=shot_plan,
+                        logger=logger,
+                        preview_seconds=int(args.preview_seconds or 0),
+                    )
+                    manifest["stages"]["contact_sheet_gate"] = gate_result
+                    _write_manifest(manifest_path, manifest)
+                    if config.render.mode == "gate":
+                        manifest["status"] = "ok"
+                        manifest["finished_utc"] = utc_now()
+                        _write_manifest(manifest_path, manifest)
+                        logger.info("Gate-only mode complete (contact sheet + visual QC). Manifest: %s", manifest_path)
+                        return 0
+                render_info = _run_blender(
                     config=config,
                     story_path=story_path,
                     faces_manifest_path=faces_manifest_path,
+                    frames_dir=frames_dir,
+                    log_file=config.build_dir / "logs" / "blender.log",
                     storyboard_path=storyboard_path,
                     shot_plan_path=shot_plan_path,
                     character_manifest_path=character_manifest_path,
-                    shot_plan=shot_plan,
-                    logger=logger,
-                    preview_seconds=int(args.preview_seconds or 0),
+                    outfits_path=config.build_dir / "outfits.json",
+                    pants_path=config.build_dir / "pants.json",
+                    end_frame=int(effective_duration * config.render.fps) if args.preview_seconds else None,
+                    engine="eevee" if args.preview_seconds else None,
                 )
-                manifest["stages"]["contact_sheet_gate"] = gate_result
+                render_info["status"] = "ok"
+                render_info["expected_frames"] = expected_frames
+                json_dump(render_info, render_manifest_path)
+                manifest["stages"]["render"] = render_info
                 _write_manifest(manifest_path, manifest)
-                if config.render.mode == "gate":
-                    manifest["status"] = "ok"
-                    manifest["finished_utc"] = utc_now()
-                    _write_manifest(manifest_path, manifest)
-                    logger.info("Gate-only mode complete (contact sheet + visual QC). Manifest: %s", manifest_path)
-                    return 0
-            render_info = _run_blender(
-                config=config,
-                story_path=story_path,
-                faces_manifest_path=faces_manifest_path,
-                frames_dir=frames_dir,
-                log_file=config.build_dir / "logs" / "blender.log",
-                storyboard_path=storyboard_path,
-                shot_plan_path=shot_plan_path,
-                character_manifest_path=character_manifest_path,
-                outfits_path=config.build_dir / "outfits.json",
-                pants_path=config.build_dir / "pants.json",
-                end_frame=int(effective_duration * config.render.fps) if args.preview_seconds else None,
-                engine="eevee" if args.preview_seconds else None,
-            )
-            render_info["status"] = "ok"
-            render_info["expected_frames"] = expected_frames
-            json_dump(render_info, render_manifest_path)
-            manifest["stages"]["render"] = render_info
-            _write_manifest(manifest_path, manifest)
-            logger.info("Render complete: %s frames", render_info["frame_count"])
+                logger.info("Render complete: %s frames", render_info["frame_count"])
         else:
             manifest["stages"]["render"] = {
                 "status": "reused",
@@ -660,59 +702,86 @@ def main() -> int:
         cover_path = config.output_dir / "cover.png"
         needs_assemble = args.stage in {"all", "assemble"} or not video_path.exists()
         if needs_assemble:
-            # Use the subtitle file on disk (works for reuse flows too).
-            class _Ass:
-                path = ass_path
+            if getattr(args, "engine", "blender") == "threejs":
+                audio_report = mix_audio(
+                    story, voice_manifest, config.build_dir, config,
+                    audio_timeline=audio_timeline if audio_timeline else None,
+                    duration_override=effective_duration if args.preview_seconds else None,
+                )
+                hf_video_path = Path(manifest["stages"]["render"].get("threejs_video", ""))
+                tmp_muxed = config.build_dir / "threejs_muxed.mp4"
+                mux_audio(hf_video_path, Path(audio_report["path"]), tmp_muxed)
+                shutil.copy2(tmp_muxed, video_path)
+                frame_list = [p for p in sorted(frames_dir.glob("frame_*.png")) if p.stat().st_size > 0]
+                cover_frame = frame_list[min(len(frame_list) - 1, max(0, int(effective_duration * 0.16 * config.render.fps)))] if frame_list else cover_path
+                if frame_list:
+                    generate_cover(cover_frame, story, cover_path, config, width=720, height=1280)
+                result = {
+                    "video": str(video_path),
+                    "cover": str(cover_path),
+                    "audio": audio_report,
+                    "frame_count": len(frame_list),
+                    "fps": config.render.fps,
+                    "width": config.render.width,
+                    "height": config.render.height,
+                }
+                manifest["stages"]["assemble"] = {"status": "ok", **result}
+                _write_manifest(manifest_path, manifest)
+                logger.info("Assembled (threejs): %s", result["video"])
+            else:
+                # Use the subtitle file on disk (works for reuse flows too).
+                class _Ass:
+                    path = ass_path
 
-            hf_requested = bool(getattr(args, "hyperframes", "none") == "full")
-            hf_available = hyperframes_available()
-            hf_enabled = hf_requested and hf_available
-            result = assemble(
-                story=story,
-                build_dir=config.build_dir,
-                output_dir=config.output_dir,
-                voice_manifest=voice_manifest,
-                ass_result=_Ass(),
-                config=config,
-                audio_timeline=audio_timeline if audio_timeline else None,
-                burn_subtitles=not hf_enabled,
-                duration_override=effective_duration if args.preview_seconds else None,
-            )
-            if hf_requested and not hf_available:
-                manifest["stages"]["hyperframes"] = {"status": "unavailable_fallback_ass", "reason": "node/npx not found"}
-                logger.warning("HyperFrames requested but node/npx unavailable; using ASS captions")
-            elif hf_enabled:
-                try:
-                    hf_result = apply_hyperframes(
-                        project_dir=config.build_dir / "hyperframes",
-                        source_video=config.output_dir / "final_short.mp4",
-                        final_video=config.output_dir / "final_short.mp4",
-                        story=story.dict(),
-                        storyboard=storyboard.dict() if storyboard else {},
-                        words_payload=words or {},
-                        shot_plan=shot_plan if shot_plan else None,
-                        width=config.render.width,
-                        height=config.render.height,
-                        fps=config.render.fps,
-                        duration_override=effective_duration if args.preview_seconds else None,
-                    )
-                    manifest["stages"]["hyperframes"] = {"status": "ok", **hf_result}
-                    logger.info("HyperFrames overlays applied: %s captions, %s chips", hf_result.get("captions"), hf_result.get("prop_chips"))
-                except Exception as hf_exc:
-                    logger.warning("HyperFrames stage failed (%s); falling back to ASS assembly", hf_exc)
-                    manifest["stages"]["hyperframes"] = {"status": "fallback_ass", "error": str(hf_exc)[:300]}
-                    result = assemble(
-                        story=story,
-                        build_dir=config.build_dir,
-                        output_dir=config.output_dir,
-                        voice_manifest=voice_manifest,
-                        ass_result=_Ass(),
-                        config=config,
-                        audio_timeline=audio_timeline if audio_timeline else None,
-                        burn_subtitles=True,
-                        duration_override=effective_duration if args.preview_seconds else None,
-                    )
-            manifest["stages"]["assemble"] = {"status": "ok", **result}
+                hf_requested = bool(getattr(args, "hyperframes", "none") == "full")
+                hf_available = hyperframes_available()
+                hf_enabled = hf_requested and hf_available
+                result = assemble(
+                    story=story,
+                    build_dir=config.build_dir,
+                    output_dir=config.output_dir,
+                    voice_manifest=voice_manifest,
+                    ass_result=_Ass(),
+                    config=config,
+                    audio_timeline=audio_timeline if audio_timeline else None,
+                    burn_subtitles=not hf_enabled,
+                    duration_override=effective_duration if args.preview_seconds else None,
+                )
+                if hf_requested and not hf_available:
+                    manifest["stages"]["hyperframes"] = {"status": "unavailable_fallback_ass", "reason": "node/npx not found"}
+                    logger.warning("HyperFrames requested but node/npx unavailable; using ASS captions")
+                elif hf_enabled:
+                    try:
+                        hf_result = apply_hyperframes(
+                            project_dir=config.build_dir / "hyperframes",
+                            source_video=config.output_dir / "final_short.mp4",
+                            final_video=config.output_dir / "final_short.mp4",
+                            story=story.dict(),
+                            storyboard=storyboard.dict() if storyboard else {},
+                            words_payload=words or {},
+                            shot_plan=shot_plan if shot_plan else None,
+                            width=config.render.width,
+                            height=config.render.height,
+                            fps=config.render.fps,
+                            duration_override=effective_duration if args.preview_seconds else None,
+                        )
+                        manifest["stages"]["hyperframes"] = {"status": "ok", **hf_result}
+                        logger.info("HyperFrames overlays applied: %s captions, %s chips", hf_result.get("captions"), hf_result.get("prop_chips"))
+                    except Exception as hf_exc:
+                        logger.warning("HyperFrames stage failed (%s); falling back to ASS assembly", hf_exc)
+                        manifest["stages"]["hyperframes"] = {"status": "fallback_ass", "error": str(hf_exc)[:300]}
+                        result = assemble(
+                            story=story,
+                            build_dir=config.build_dir,
+                            output_dir=config.output_dir,
+                            voice_manifest=voice_manifest,
+                            ass_result=_Ass(),
+                            config=config,
+                            audio_timeline=audio_timeline if audio_timeline else None,
+                            burn_subtitles=True,
+                            duration_override=effective_duration if args.preview_seconds else None,
+                        )
+                manifest["stages"]["assemble"] = {"status": "ok", **result}
             _write_manifest(manifest_path, manifest)
             logger.info("Assembled: %s", result["video"])
         else:

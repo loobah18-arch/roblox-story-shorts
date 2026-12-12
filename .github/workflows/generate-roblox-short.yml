@@ -46,6 +46,14 @@ on:
           - "unlisted"
           - "private"
           - "public"
+      engine:
+        description: "3D renderer: blender (default) or threejs (code-only via HyperFrames)"
+        required: false
+        default: "blender"
+        type: choice
+        options:
+          - "blender"
+          - "threejs"
       preview_seconds:
         description: "Testing only: render just the first N seconds (0 = full video)"
         required: false
@@ -85,6 +93,7 @@ jobs:
       HYPERFRAMES: ${{ inputs.hyperframes }}
       STORY_NOVEL: "true"
       PREVIEW_SECONDS: ${{ inputs.preview_seconds }}
+      ENGINE: ${{ inputs.engine }}
       CLIENT_ID: ${{ secrets.CLIENT_ID }}
       CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
       REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
@@ -109,7 +118,7 @@ jobs:
           espeak-ng --version 2>&1 | head -n 1 || true
 
       - name: Set up Node (HyperFrames)
-        if: ${{ inputs.hyperframes == 'full' || inputs.mode == 'proto3d' }}
+        if: ${{ inputs.hyperframes == 'full' || inputs.mode == 'proto3d' || inputs.engine == 'threejs' }}
         uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -155,7 +164,7 @@ jobs:
           # (CI workspaces are fresh, so file-based rotation cannot persist).
           SEED_EFFECTIVE="${SEED:-$(( ${{ github.run_id }} % 1000000 ))}"
           echo "Effective seed: $SEED_EFFECTIVE"
-          python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --seed "$SEED_EFFECTIVE" --analyze-reference --upload "$YOUTUBE_UPLOAD" --hyperframes "$HYPERFRAMES" --preview-seconds "$PREVIEW_SECONDS"
+          python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --seed "$SEED_EFFECTIVE" --analyze-reference --upload "$YOUTUBE_UPLOAD" --hyperframes "$HYPERFRAMES" --preview-seconds "$PREVIEW_SECONDS" --engine "$ENGINE"
 
       - name: Verify artifacts
         run: |

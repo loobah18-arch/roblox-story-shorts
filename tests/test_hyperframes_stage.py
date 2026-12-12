@@ -114,3 +114,30 @@ def test_build_project_duration_override(tmp_path):
     document = (project / "index.html").read_text(encoding="utf-8")
     assert summary["duration"] == 10.0
     assert 'data-duration="10.000"' in document
+
+
+def test_threejs_project_builds(tmp_path):
+    from src.production import build_shot_plan
+    from src.threejs_stage import build_project as build_threejs_project
+
+    story, board, payload, source = _inputs(tmp_path)
+    plan = build_shot_plan(story, payload, board)
+    project = tmp_path / "tj"
+    summary = build_threejs_project(
+        project,
+        story=story.dict(),
+        storyboard=board.dict(),
+        shot_plan=plan,
+        words_payload=payload,
+        width=720,
+        height=1280,
+        fps=30,
+        duration_override=10.0,
+    )
+    document = (project / "index.html").read_text(encoding="utf-8")
+    assert summary["captions"] > 0
+    assert summary["duration"] == 10.0
+    assert (project / "engine.js").exists()
+    assert "window.__DATA__" in document
+    assert 'id="gl"' in document
+    assert "three.module.js" in document
