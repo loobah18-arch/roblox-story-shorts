@@ -104,9 +104,9 @@ def _draw_eye(
         return
 
     # Neutral default: big readable oval eyes.
-    draw.rounded_rectangle((cx - 84, cy - 96, cx + 84, cy + 104), radius=52, fill=black)
-    draw.ellipse((cx - 52, cy - 64, cx - 12, cy - 6), fill=white)
-    draw.ellipse((cx - 10, cy + 44, cx + 30, cy + 86), fill=(70, 70, 80))
+    draw.rounded_rectangle((cx - 104, cy - 118, cx + 104, cy + 128), radius=64, fill=black)
+    draw.ellipse((cx - 66, cy - 80, cx - 14, cy - 8), fill=white)
+    draw.ellipse((cx - 12, cy + 54, cx + 38, cy + 104), fill=(70, 70, 80))
 
 
 
@@ -200,14 +200,10 @@ def render_face(character: Character, expression: str, size: int = SIZE) -> Imag
     image = Image.new("RGB", (CANVAS, CANVAS), skin)
     draw = ImageDraw.Draw(image)
 
-    # Very subtle warm/cool cheek shading keeps the flat R6 look from feeling dead.
-    blush = _shade(skin, 1.06)
-    draw.ellipse((90, 300, 410, 610), fill=blush)
-    draw.rectangle((0, 0, CANVAS, 230), fill=skin)
-    draw.rectangle((0, 610, CANVAS, CANVAS), fill=skin)
+    # Flat clean skin (Roblox-style): no cheek blobs.
 
     eye_y = int(CANVAS * 0.41)
-    eye_dx = 330
+    eye_dx = 360
     for side, cx in ((-1, CANVAS // 2 - eye_dx), (1, CANVAS // 2 + eye_dx)):
         _draw_eye(draw, cx, eye_y, expression, side, skin)
         _draw_eyebrow(draw, cx, eye_y - 72, expression, side)
@@ -369,4 +365,32 @@ def generate_outfit_texture(character: Character, output_dir: Path) -> Path:
 def generate_all_outfits(characters: Iterable[Character], output_dir: Path) -> Dict[str, Path]:
     output_dir = Path(output_dir)
     return {character.id: generate_outfit_texture(character, output_dir) for character in characters}
+
+def render_pants(character: Character, size: int = OUTFIT_SIZE) -> Image.Image:
+    """Generated pants texture: seams/pockets/cuffs so legs are not flat."""
+    base = hex_to_rgb(character.pants)
+    dark = _shade(base, 0.62)
+    light = _shade(base, 1.22)
+    image = Image.new("RGB", (size, size), base)
+    draw = ImageDraw.Draw(image)
+    draw.line((size // 2, 0, size // 2, size), fill=dark, width=6)
+    for side in (-1, 1):
+        cx = size // 2 + side * int(size * 0.26)
+        draw.rounded_rectangle((cx - 26, 22, cx + 26, 74), radius=8, outline=light, width=5)
+    draw.rectangle((0, size - 26, size, size), fill=dark)
+    draw.line((0, size - 26, size, size - 26), fill=light, width=5)
+    return image
+
+
+def generate_pants_texture(character: Character, output_dir: Path) -> Path:
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    path = output_dir / f"{character.id}.png"
+    render_pants(character).save(path, format="PNG", optimize=True)
+    return path
+
+
+def generate_all_pants(characters: Iterable[Character], output_dir: Path) -> Dict[str, Path]:
+    output_dir = Path(output_dir)
+    return {character.id: generate_pants_texture(character, output_dir) for character in characters}
 

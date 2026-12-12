@@ -33,7 +33,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.assemble_video import assemble, mix_audio, render_video
 from src.config import PipelineConfig
-from src.face_generator import generate_all_faces, generate_all_outfits, generate_contact_sheet
+from src.face_generator import generate_all_faces, generate_all_outfits, generate_all_pants, generate_contact_sheet
 from src.models import Story
 from src.multimodal_analysis import analyze_reference, render_style_brief_markdown
 from src.quality_control import run_quality_checks, write_quality_report
@@ -101,6 +101,7 @@ def _run_blender(
     shot_plan_path: Optional[Path] = None,
     character_manifest_path: Optional[Path] = None,
     outfits_path: Optional[Path] = None,
+    pants_path: Optional[Path] = None,
     still_frames: Optional[List[int]] = None,
     camera_distance_scale: float = 1.0,
     width: Optional[int] = None,
@@ -148,6 +149,8 @@ def _run_blender(
         command.extend(["--character-manifest", str(character_manifest_path)])
     if outfits_path is not None and Path(outfits_path).exists():
         command.extend(["--outfits", str(outfits_path)])
+    if pants_path is not None and Path(pants_path).exists():
+        command.extend(["--pants", str(pants_path)])
     if float(camera_distance_scale or 1.0) != 1.0:
         command.extend(["--camera-distance-scale", str(camera_distance_scale)])
     if still_frames:
@@ -260,6 +263,7 @@ def _run_contact_gate(
             character_manifest_path=character_manifest_path,
             still_frames=frames,
             outfits_path=config.build_dir / "outfits.json",
+            pants_path=config.build_dir / "pants.json",
             camera_distance_scale=distance_scale,
             width=gate_w,
             height=gate_h,
@@ -402,6 +406,9 @@ def main() -> int:
             outfit_manifest = generate_all_outfits(story.characters, config.build_dir / "outfits")
             outfits_path = config.build_dir / "outfits.json"
             json_dump({cid: str(path) for cid, path in outfit_manifest.items()}, outfits_path)
+            pants_manifest = generate_all_pants(story.characters, config.build_dir / "pants")
+            pants_path = config.build_dir / "pants.json"
+            json_dump({cid: str(path) for cid, path in pants_manifest.items()}, pants_path)
             cover_sheet = generate_contact_sheet(story.characters[0], config.build_dir / "face_sheet.png")
             manifest["stages"]["faces"] = {
                 "status": "ok",
@@ -614,6 +621,7 @@ def main() -> int:
                 shot_plan_path=shot_plan_path,
                 character_manifest_path=character_manifest_path,
                 outfits_path=config.build_dir / "outfits.json",
+                pants_path=config.build_dir / "pants.json",
             )
             render_info["status"] = "ok"
             render_info["expected_frames"] = expected_frames

@@ -55,9 +55,10 @@ def _pose(action: Optional[str], time: float, start: float, duration: float) -> 
         swing = math.sin(phase * 1.15) * 0.5 * env
         pose["l_leg"][0] = swing
         pose["r_leg"][0] = -swing
-        pose["l_arm"][0] = -swing * 0.8
-        pose["r_arm"][0] = swing * 0.8
-        root_z = 0.035 * abs(math.sin(phase * 1.15)) * env
+        pose["l_arm"][0] = -swing * 1.05
+        pose["r_arm"][0] = swing * 1.05
+        pose["head"][0] = 0.05 * math.sin(phase * 1.15) * env + 0.06 * env
+        root_z = 0.045 * abs(math.sin(phase * 1.15)) * env
     elif action == "run":
         swing = math.sin(phase * 2.0) * 0.9 * env
         pose["l_leg"][0] = swing
@@ -182,8 +183,10 @@ def _pose(action: Optional[str], time: float, start: float, duration: float) -> 
         pose["head"][0] = 0.14 * env
     elif action == "react":
         progress = min(1.0, max(0.0, (time - start) / max(0.01, duration)))
-        pose["l_arm"][1] = -0.45 * env
-        pose["r_arm"][1] = 0.45 * env
+        pose["l_arm"][1] = -0.30 * env
+        pose["r_arm"][1] = 0.30 * env
+        pose["l_arm"][0] = -0.35 * env
+        pose["r_arm"][0] = -0.35 * env
         pose["head"][0] = -0.16 * env
         root_z = 0.10 * math.sin(math.pi * progress) * env
     elif action == "sit":
@@ -302,7 +305,8 @@ def animate_character_scene(
             pose, root_z = _pose(None, time, 0.0, 0.1)
 
         # Keep a gentle idle layer underneath active actions.
-        idle = math.sin(time * 1.3)
+        phase_offset = (sum(ord(c) for c in character_id) % 17) * 0.37
+        idle = math.sin(time * 1.3 + phase_offset)
         pose["head"] = (pose["head"][0], pose["head"][1], pose["head"][2] + 0.018 * idle)
         pose["torso"] = (pose["torso"][0], pose["torso"][1], pose["torso"][2] + 0.01 * idle)
 
@@ -431,7 +435,8 @@ def animate_character_scene_from_plan(
             )
         else:
             pose, root_z = _pose(None, time, 0.0, 0.1)
-        idle = math.sin(time * 1.3)
+        phase_offset = (sum(ord(c) for c in character_id) % 17) * 0.37
+        idle = math.sin(time * 1.3 + phase_offset)
         pose["head"] = (pose["head"][0], pose["head"][1], pose["head"][2] + 0.018 * idle)
         pose["torso"] = (pose["torso"][0], pose["torso"][1], pose["torso"][2] + 0.01 * idle)
         rig["left_arm"].rotation_euler = pose["l_arm"]

@@ -300,7 +300,9 @@ def _hair(character: Dict, head, height: float) -> List[object]:
         return objects
     if style == "short":
         objects.append(add_cube(f"{character['id']}_hair_top", (1.42 * height, 1.12 * height, 0.24 * height), (0.0, 0.02 * height, top + 0.08 * height), mat))
-        objects.append(add_cube(f"{character['id']}_hair_back", (1.36 * height, 0.24 * height, 0.9 * height), (0.0, 0.5 * height, head_center + 0.05 * height), mat))
+        objects.append(add_cube(f"{character['id']}_hair_back", (1.36 * height, 0.24 * height, 0.9 * height), (0.0, 0.5 * height, head_center + 0.05 * height), mat, bevel=0.04))
+        for side in (-1, 1):
+            objects.append(add_cube(f"{character['id']}_hair_side_{side}", (0.16 * height, 0.5 * height, 0.55 * height), (side * 0.68 * height, -0.18 * height, head_center + 0.28 * height), mat, bevel=0.03))
     elif style == "spiky":
         objects.append(add_cube(f"{character['id']}_hair_base", (1.4 * height, 1.12 * height, 0.2 * height), (0.0, 0.0, top + 0.05 * height), mat))
         positions = [(-0.38, -0.2), (-0.14, 0.15), (0.1, -0.18), (0.36, 0.12), (0.0, 0.38), (-0.28, 0.4)]
@@ -314,11 +316,11 @@ def _hair(character: Dict, head, height: float) -> List[object]:
     elif style == "bun":
         objects.append(add_cube(f"{character['id']}_hair_top", (1.96 * height, 1.04 * height, 0.24 * height), (0.0, 0.0, top + 0.06 * height), mat))
         objects.append(add_sphere(f"{character['id']}_bun", 0.34 * height, (0.0, 0.5 * height, top + 0.18 * height), mat))
-    else:  # curly
-        objects.append(add_cube(f"{character['id']}_hair_base", (1.96 * height, 1.04 * height, 0.22 * height), (0.0, 0.0, top + 0.06 * height), mat))
-        curls = [(-0.7, 0.0), (-0.35, -0.35), (0.0, -0.1), (0.35, -0.35), (0.7, 0.0), (-0.5, 0.4), (0.5, 0.4)]
-        for index, (dx, dy) in enumerate(curls):
-            objects.append(add_sphere(f"{character['id']}_curl_{index}", 0.28 * height, (dx * height, dy * height, top + 0.12 * height), mat))
+    else:  # curly: clustered beveled boxes read as sculpted curls, not blobs
+        objects.append(add_cube(f"{character['id']}_hair_base", (1.42 * height, 1.12 * height, 0.22 * height), (0.0, 0.0, top + 0.06 * height), mat, bevel=0.05))
+        curls = [(-0.42, -0.18, 0.42), (-0.14, -0.3, 0.38), (0.16, -0.28, 0.4), (0.44, -0.1, 0.36), (0.0, 0.08, 0.44), (-0.3, 0.3, 0.34), (0.32, 0.3, 0.34)]
+        for index, (dx, dy, size) in enumerate(curls):
+            objects.append(add_cube(f"{character['id']}_curl_{index}", (size * height, size * 0.85 * height, size * 0.8 * height), (dx * height, dy * height, top + 0.22 * height), mat, bevel=0.08))
 
     if style in {"short", "bob", "curly", "spiky"}:
         objects.append(add_cube(f"{character['id']}_hair_fringe", (1.34 * height, 0.16 * height, 0.3 * height), (0.0, -0.5 * height, top - 0.12 * height), mat))
@@ -384,7 +386,7 @@ class FaceRig:
         self.current = expression
 
 
-def build_character(character: Dict, faces: Dict[str, str], root_location: Tuple[float, float, float], outfit_texture: str = "") -> Dict:
+def build_character(character: Dict, faces: Dict[str, str], root_location: Tuple[float, float, float], outfit_texture: str = "", pants_texture: str = "") -> Dict:
     height = float(character.get("height", 1.0) or 1.0)
     root = bpy.data.objects.new(f"root_{character['id']}", None)
     root.empty_display_type = "PLAIN_AXES"
@@ -394,7 +396,7 @@ def build_character(character: Dict, faces: Dict[str, str], root_location: Tuple
 
     skin_mat = material(f"skin_{character['id']}", character["skin"], roughness=0.78)
     shirt_mat = textured_material(f"outfit_{character['id']}", outfit_texture, character["shirt"])
-    pants_mat = material(f"pants_{character['id']}", character["pants"], roughness=0.88)
+    pants_mat = textured_material(f"pants_{character['id']}", pants_texture, character["pants"])
     shoe_mat = material(f"shoe_{character['id']}", "#20242C", roughness=0.6)
 
     torso = add_cube(
