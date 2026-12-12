@@ -1,9 +1,9 @@
 name: Generate Roblox Story Short
 
 on:
-  # Daily automated generation (branch defaults: threejs engine, novel
-  # stories, uploads OFF). GitHub only fires schedules from the default
-  # branch — this cron activates after the branch is merged to main.
+  # Daily automated generation. GitHub only fires schedules from the default
+  # branch, so this cron goes live once this branch is merged to main.
+  # A scheduled run publishes PUBLIC; a manual run uploads only if you ask.
   schedule:
     - cron: "17 6 * * *"
   workflow_dispatch:
@@ -82,14 +82,15 @@ jobs:
     env:
       PYTHONUNBUFFERED: "1"
       TOPIC: ${{ inputs.topic || 'random' }}
-      MODE: ${{ inputs.mode || 'preview' }}
+      # a scheduled run is a finished episode, so it renders in full quality
+      MODE: ${{ github.event_name == 'schedule' && 'final' || inputs.mode || 'preview' }}
       DURATION: ${{ inputs.duration || '60' }}
       SEED: ${{ inputs.seed }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       GROQ_MODEL: ${{ vars.GROQ_MODEL || 'llama-3.3-70b-versatile' }}
       POLLINATIONS_ENABLED: "true"
       STRICT_QC: "true"
-      YOUTUBE_UPLOAD: ${{ inputs.upload || 'none' }}
+      YOUTUBE_UPLOAD: ${{ github.event_name == 'schedule' && 'public' || inputs.upload || 'none' }}
       HYPERFRAMES: ${{ inputs.hyperframes || 'none' }}
       STORY_NOVEL: "true"
       VOICE_PITCH_SEMITONES: "1.5"
