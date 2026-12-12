@@ -150,6 +150,7 @@ class PipelineConfig:
     pollinations_timeout: int = field(
         default_factory=lambda: _env_int("POLLINATIONS_TIMEOUT", 25)
     )
+    novel_stories: bool = field(default_factory=lambda: _env_bool("STORY_NOVEL", False))
     log_level: str = field(default_factory=lambda: _env("ROBLOX_STORY_LOG_LEVEL", "INFO"))
 
     @classmethod

@@ -49,6 +49,7 @@ from .narrative import (
     select_template,
     validate_narrative,
 )
+from .story_composer import compose_payload
 from .story_templates import NARRATIVE_CONTRACTS, TEMPLATES
 from .utils import clamp, count_words, json_dump, utc_now
 
@@ -912,6 +913,16 @@ def _strip_json_fences(text: str) -> str:
     return text
 
 
+def _loads_provider_json(content: str) -> Dict[str, Any]:
+    """Parse provider JSON tolerantly (fences, trailing commas, control chars)."""
+    text = _strip_json_fences(content)
+    try:
+        return json.loads(text, strict=False)
+    except Exception:
+        repaired = re.sub(r",\s*([}\]])", r"\1", text)
+        return json.loads(repaired, strict=False)
+
+
 def _story_prompt(
     topic: str,
     target_duration: int,
@@ -980,7 +991,7 @@ def _call_groq(prompt: str, config: PipelineConfig) -> Dict[str, Any]:
     response.raise_for_status()
     payload = response.json()
     content = payload["choices"][0]["message"]["content"]
-    return json.loads(_strip_json_fences(content))
+    return _loads_provider_json(content)
 
 
 def _call_pollinations(prompt: str, config: PipelineConfig) -> Dict[str, Any]:
@@ -1003,7 +1014,7 @@ def _call_pollinations(prompt: str, config: PipelineConfig) -> Dict[str, Any]:
     response.raise_for_status()
     payload = response.json()
     content = payload["choices"][0]["message"]["content"]
-    return json.loads(_strip_json_fences(content))
+    return _loads_provider_json(content)
 
 
 def generate_story(
@@ -1040,6 +1051,34 @@ def generate_story(
     )
     budget = policy.budget(target_duration)
     prompt = _story_prompt(topic, target_duration, selection.archetype, budget)
+
+    if getattr(config, "novel_stories", False) and archetype is None:
+        try:
+            LOG.info("Composing novel story (seed=%s)", actual_seed)
+            payload = compose_payload(
+                topic=topic,
+                target_duration=target_duration,
+                seed=actual_seed,
+                archetype=selection.archetype,
+                budget_words=budget.words,
+            )
+            story = _assemble_story(
+                payload,
+                topic=topic,
+                target_duration=target_duration,
+                seed=actual_seed,
+                provider="composer",
+                policy=policy,
+                recent_archetypes=recent,
+            )
+            remember_archetype(state_file, story.narrative_archetype)
+            return GenerationResult(
+                story=story,
+                provider="composer",
+                notes=f"novel seed={actual_seed} archetype={story.story_archetype} reason={selection.reason}",
+            )
+        except Exception as exc:  # noqa: BLE001 - fall through to providers/templates
+            LOG.warning("Novel composer failed, falling back: %s", exc)
 
     if allow_network and config.groq_api_key:
         try:
