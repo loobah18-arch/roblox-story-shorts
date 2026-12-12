@@ -178,6 +178,33 @@ async def _edge_stream(
     return words
 
 
+
+def pitch_factor(semitones: float) -> float:
+    return (2.0 ** (float(semitones) / 12.0))
+
+
+def _pitch_shift_mp3(path: Path, semitones: float) -> None:
+    """Kid-ify a TTS clip: asetrate up + atempo back (duration unchanged,
+    so Edge word timings stay aligned). No-op when semitones == 0."""
+    if not semitones:
+        return
+    import subprocess
+
+    factor = pitch_factor(semitones)
+    tmp = path.with_suffix(".pitch.mp3")
+    result = subprocess.run(
+        [
+            "ffmpeg", "-y", "-v", "error", "-i", str(path),
+            "-af", f"asetrate=24000*{factor:.6f},atempo={1.0 / factor:.6f},aresample=24000",
+            "-b:a", "128k", str(tmp),
+        ],
+        capture_output=True, text=True, timeout=120,
+    )
+    if result.returncode == 0 and tmp.exists() and tmp.stat().st_size > 0:
+        tmp.replace(path)
+    else:
+        LOG.warning("pitch shift failed for %s: %s", path, (result.stderr or "")[-200:])
+
 def _edge_tts(
     text: str,
     voice: str,
@@ -209,6 +236,7 @@ def _edge_tts(
             )
             if not mp3_path.exists() or mp3_path.stat().st_size < 1200:
                 raise RuntimeError("edge-tts returned no audio")
+            _pitch_shift_mp3(mp3_path, float(getattr(config.voice, "pitch_semitones", 0.0) or 0.0))
             _to_standard_wav(mp3_path, output_wav)
             duration = _read_wav_duration(output_wav)
             words = _normalise_edge_words(raw_words, duration)

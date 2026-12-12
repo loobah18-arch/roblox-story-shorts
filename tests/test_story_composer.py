@@ -48,3 +48,10 @@ def test_novel_flag_off_keeps_template_path():
     assert config.novel_stories is False
     result = generate_story("random", 60, seed=104, config=config, allow_network=False)
     assert result.provider == "template"
+
+
+def test_pitch_factor_positive_semitones():
+    from src.voice_and_timing import pitch_factor
+
+    assert pitch_factor(0) == 1.0
+    assert abs(pitch_factor(1.5) - 1.0905) < 0.001

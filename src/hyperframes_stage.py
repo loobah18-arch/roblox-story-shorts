@@ -339,7 +339,7 @@ def mux_audio(video_only: Path, source_with_audio: Path, output_path: Path, enco
     """
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    audio_args = ["-c:a", "aac", "-b:a", "256k"] if encode_audio else ["-c:a", "copy"]
+    audio_args = ["-c:a", "aac", "-b:a", "256k", "-ar", "48000"] if encode_audio else ["-c:a", "copy"]
     command = [
         "ffmpeg", "-y", "-v", "error",
         "-i", str(video_only), "-i", str(source_with_audio),

@@ -785,17 +785,39 @@ function applyTime(t) {
   if (camInfo.move === "pull_out") dist *= 1 + 0.12 * p01;
   const sideSign = (shots.indexOf(shot) % 2 === 0) ? 1 : -1;
   const sideFactor = framing === "tracking" ? 0.34 : framing === "insert" ? 0.5 : 0.16;
-  let off = new THREE.Vector3(sideSign * sideFactor * dist, (frameZ(camInfo, framing)) * focusH, dist);
+  // Front-biased camera: blend audience direction with the focus character's
+  // front quadrant so faces are visible instead of backs, clamped inside
+  // the current environment's bounds (never through walls/buildings).
+  let audienceDir = new THREE.Vector3(sideSign * sideFactor, 0, 1).normalize();
+  const focusRigForCam = rigs[camInfo.focus_id] || rigs[(shot.primary_action || {}).actor];
+  if (focusRigForCam) {
+    const fy = focusRigForCam.root.rotation.y;
+    const front = new THREE.Vector3(Math.sin(fy), 0, Math.cos(fy));
+    const desired = front.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), sideSign * 0.85);
+    const blended = audienceDir.clone().multiplyScalar(0.45).add(desired.multiplyScalar(0.75));
+    if (blended.lengthSq() > 0.001) audienceDir = blended.normalize();
+  }
+  let off = new THREE.Vector3(audienceDir.x * dist, (frameZ(camInfo, framing)) * focusH, audienceDir.z * dist);
   if (camInfo.move === "orbit") {
     const ang = 0.35 * sideSign * p01;
     const cs = Math.cos(ang), sn = Math.sin(ang);
     off = new THREE.Vector3(off.x * cs + off.z * sn, off.y, -off.x * sn + off.z * cs);
   }
   camera.position.copy(look).add(off);
-  // Keep the camera inside the set (never inside walls/buildings).
-  camera.position.x = THREE.MathUtils.clamp(camera.position.x, -7.2, 7.2);
+  // Keep the camera inside the set (never inside walls/buildings), with
+  // enough remaining distance to the look point to keep the framing.
+  const envTypeNow = ((DATA.story.environments || []).find(e => e.id === envId) || {}).type || "town";
+  const BOUNDS = {
+    classroom: { x: [-7, 7], z: [-4.2, 6.8] }, kitchen: { x: [-7, 7], z: [-4.2, 6.8] },
+    bedroom: { x: [-7, 7], z: [-4.2, 6.8] }, shop: { x: [-7, 7], z: [-4.2, 6.8] },
+    town: { x: [-16, 16], z: [-6, 12] }, street: { x: [-16, 16], z: [-6, 12] },
+    park: { x: [-16, 16], z: [-6, 14] }, house: { x: [-12, 12], z: [-4, 12] },
+    school: { x: [-12, 12], z: [-4, 13] }, town_square: { x: [-13, 13], z: [-6, 13] },
+  };
+  const bounds = BOUNDS[envTypeNow] || BOUNDS.town;
+  camera.position.x = THREE.MathUtils.clamp(camera.position.x, bounds.x[0], bounds.x[1]);
   camera.position.y = THREE.MathUtils.clamp(camera.position.y, 0.6, 9.0);
-  camera.position.z = THREE.MathUtils.clamp(camera.position.z, -4.2, 14.0);
+  camera.position.z = THREE.MathUtils.clamp(camera.position.z, bounds.z[0], bounds.z[1]);
   if (camInfo.move === "pan_left") look.x -= 0.8 * p01;
   if (camInfo.move === "pan_right") look.x += 0.8 * p01;
   camera.lookAt(look);

@@ -72,6 +72,7 @@ class VoiceSettings:
     piper_model: str = ""
     espeak_bin: str = "espeak-ng"
     edge_enabled: bool = True
+    pitch_semitones: float = 0.0  # >0 kid-ifies narration (duration preserved)
 
 
 @dataclass
@@ -204,6 +205,7 @@ class PipelineConfig:
             piper_model=_env("PIPER_MODEL", ""),
             espeak_bin=_env("ESPEAK_BIN", "espeak-ng"),
             edge_enabled=_env_bool("EDGE_TTS_ENABLED", True),
+            pitch_semitones=_env_float("VOICE_PITCH_SEMITONES", 0.0),
         )
 
         narration = NarrationSettings(

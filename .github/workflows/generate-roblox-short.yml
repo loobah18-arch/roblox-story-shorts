@@ -1,11 +1,11 @@
 name: Generate Roblox Story Short
 
-# Scheduled generation is intentionally disabled; use workflow_dispatch from
-# the Actions tab or `gh workflow run` from a phone terminal.
-# schedule:
-#   - cron: "17 6 * * *"
-
 on:
+  # Daily automated generation (branch defaults: threejs engine, novel
+  # stories, uploads OFF). GitHub only fires schedules from the default
+  # branch — this cron activates after the branch is merged to main.
+  schedule:
+    - cron: "17 6 * * *"
   workflow_dispatch:
     inputs:
       topic:
@@ -81,19 +81,20 @@ jobs:
     timeout-minutes: 350
     env:
       PYTHONUNBUFFERED: "1"
-      TOPIC: ${{ inputs.topic }}
-      MODE: ${{ inputs.mode }}
-      DURATION: ${{ inputs.duration }}
+      TOPIC: ${{ inputs.topic || 'random' }}
+      MODE: ${{ inputs.mode || 'preview' }}
+      DURATION: ${{ inputs.duration || '60' }}
       SEED: ${{ inputs.seed }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       GROQ_MODEL: ${{ vars.GROQ_MODEL || 'llama-3.3-70b-versatile' }}
       POLLINATIONS_ENABLED: "true"
       STRICT_QC: "true"
-      YOUTUBE_UPLOAD: ${{ inputs.upload }}
-      HYPERFRAMES: ${{ inputs.hyperframes }}
+      YOUTUBE_UPLOAD: ${{ inputs.upload || 'none' }}
+      HYPERFRAMES: ${{ inputs.hyperframes || 'none' }}
       STORY_NOVEL: "true"
-      PREVIEW_SECONDS: ${{ inputs.preview_seconds }}
-      ENGINE: ${{ inputs.engine }}
+      VOICE_PITCH_SEMITONES: "1.5"
+      PREVIEW_SECONDS: ${{ inputs.preview_seconds || '0' }}
+      ENGINE: ${{ inputs.engine || 'threejs' }}
       CLIENT_ID: ${{ secrets.CLIENT_ID }}
       CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
       REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
