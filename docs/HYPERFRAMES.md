@@ -51,6 +51,11 @@ hook titles, punch-in zooms and graphic inserts.
   twist reveal card at the reveal scene. Known minor issues: hook title
   overlaps the top of the head in shot 0; reveal card overlaps the caption
   line and LETTER chip for ~2s at the reveal.
+- Branch final render (run 48893227735, success ~3h incl. HF render):
+  true 720x1280@24, 50.958s, 79.8MB; gate 0/25 extreme; characterised QC
+  all pass (prop visibility warn/uncertain); motion 25/25 moving; HF stage
+  `ok` (68 captions, 4 chips). Extracted frames confirm hook title,
+  karaoke captions, chips and reveal card at final resolution.
 - Visual upgrade pass (commits `305aad3`, `409f5fd`, `2dacdc0`): corrected
   limb/head cube origins (arms hang, legs visible), cube-like heads,
   beveled parts, hands, fringe hair, outfit textures with name tags,
