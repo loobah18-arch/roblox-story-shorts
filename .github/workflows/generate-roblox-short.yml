@@ -22,6 +22,7 @@ on:
           - gate
           - preview
           - final
+          - proto3d
       duration:
         description: "Target duration in seconds"
         required: false
@@ -108,7 +109,7 @@ jobs:
           espeak-ng --version 2>&1 | head -n 1 || true
 
       - name: Set up Node (HyperFrames)
-        if: ${{ inputs.hyperframes == 'full' }}
+        if: ${{ inputs.hyperframes == 'full' || inputs.mode == 'proto3d' }}
         uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -139,6 +140,16 @@ jobs:
       - name: Generate short
         run: |
           set -euxo pipefail
+          if [ "$MODE" = "proto3d" ]; then
+            echo "Three.js/HyperFrames code-only prototype (10s, no Blender)"
+            cd proto_threejs
+            npx --yes hyperframes render --output ../threejs_proto.mp4 --fps 30 2>&1 | tee ../threejs_proto_render.log
+            cd ..
+            mkdir -p proto_frames
+            for t in 0.5 2 4.5 6 8 9.5; do ffmpeg -y -v error -ss "$t" -i threejs_proto.mp4 -frames:v 1 -vf scale=270:480 -q:v 3 proto_frames/f_$t.jpg; done
+            ffmpeg -y -v error -i proto_frames/f_0.5.jpg -i proto_frames/f_2.jpg -i proto_frames/f_4.5.jpg -i proto_frames/f_6.jpg -i proto_frames/f_8.jpg -i proto_frames/f_9.5.jpg -filter_complex "[0:v][1:v][2:v]hstack=inputs=3[top];[3:v][4:v][5:v]hstack=inputs=3[bottom];[top][bottom]vstack=inputs=2" proto_contact_sheet.jpg
+            exit 0
+          fi
           # No seed given -> derive one from the unique run id so consecutive
           # runs rotate stories instead of repeating the same template pick
           # (CI workspaces are fresh, so file-based rotation cannot persist).
@@ -149,6 +160,13 @@ jobs:
       - name: Verify artifacts
         run: |
           set -euxo pipefail
+          if [ "$MODE" = "proto3d" ]; then
+            test -s threejs_proto.mp4
+            test -s proto_contact_sheet.jpg
+            ffprobe -v error -show_entries format=duration,size -of default=nw=1 threejs_proto.mp4
+            echo "proto3d mode: code-only render verified"
+            exit 0
+          fi
           if [ "$MODE" = "gate" ]; then
             test -s output/contact_sheet.jpg
             test -s output/shot_plan.json
@@ -217,6 +235,9 @@ jobs:
             output/build/hyperframes/index.html
             output/build/hyperframes/hyperframes_project.json
             output/build/hyperframes/hyperframes_render.log
+            threejs_proto.mp4
+            proto_contact_sheet.jpg
+            threejs_proto_render.log
             output/build/youtube_metadata.json
             build/youtube_metadata.json
             output/build/youtube_upload.json
