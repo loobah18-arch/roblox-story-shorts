@@ -95,3 +95,22 @@ def test_outfit_has_name_tag():
     # Tag background near its left edge should be near-white.
     pixel = image.getpixel((84, 98))
     assert all(channel > 235 for channel in pixel), pixel
+
+
+def test_build_project_duration_override(tmp_path):
+    story, board, payload, source = _inputs(tmp_path)
+    project = tmp_path / "hf10"
+    summary = build_project(
+        project,
+        source_video=source,
+        story=story.dict(),
+        storyboard=board.dict(),
+        words_payload=payload,
+        width=480,
+        height=854,
+        fps=15,
+        duration_override=10.0,
+    )
+    document = (project / "index.html").read_text(encoding="utf-8")
+    assert summary["duration"] == 10.0
+    assert 'data-duration="10.000"' in document

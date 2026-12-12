@@ -56,6 +56,7 @@ def parse_args():
     parser.add_argument("--pants", default="")
     parser.add_argument("--still-frames", default="", help="Comma-separated frame numbers to render as stills instead of the full animation")
     parser.add_argument("--camera-distance-scale", type=float, default=1.0)
+    parser.add_argument("--end-frame", type=int, default=0, help="Render only up to this frame (0 = full timeline)")
     return parser.parse_args(argv)
 
 
@@ -221,6 +222,8 @@ def main() -> int:
 
     bounds = scene_bounds(story, fps)
     total_frames = bounds[-1][1]
+    if int(args.end_frame or 0) > 0:
+        total_frames = min(total_frames, int(args.end_frame))
     scene.frame_end = total_frames
     print(f"[scene] {len(story['scenes'])} scenes, {total_frames} frames at {fps} fps")
 

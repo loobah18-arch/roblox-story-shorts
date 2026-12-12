@@ -78,6 +78,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--upload", default=os.environ.get("YOUTUBE_UPLOAD", "none"), choices=["none", "unlisted", "private", "public"], help="YouTube privacy if uploading after QC (default: none). Credentials come from YOUTUBE_* env vars; never from flags.")
     parser.add_argument("--no-contact-gate", action="store_true", help="Skip the pre-render contact-sheet visual gate")
     parser.add_argument("--hyperframes", default=os.environ.get("HYPERFRAMES", "none"), choices=["none", "full"], help="Render code-generated caption/title overlays with HyperFrames over the Blender footage (ASS burn becomes fallback)")
+    parser.add_argument("--preview-seconds", type=int, default=0, help="Testing only: render/assemble just the first N seconds (0 = full)")
     return parser.parse_args()
 
 
@@ -103,6 +104,7 @@ def _run_blender(
     outfits_path: Optional[Path] = None,
     pants_path: Optional[Path] = None,
     still_frames: Optional[List[int]] = None,
+    end_frame: Optional[int] = None,
     camera_distance_scale: float = 1.0,
     width: Optional[int] = None,
     height: Optional[int] = None,
@@ -155,6 +157,8 @@ def _run_blender(
         command.extend(["--camera-distance-scale", str(camera_distance_scale)])
     if still_frames:
         command.extend(["--still-frames", ",".join(str(int(frame)) for frame in still_frames)])
+    if end_frame:
+        command.extend(["--end-frame", str(int(end_frame))])
     log_file.parent.mkdir(parents=True, exist_ok=True)
     with open(log_file, "w", encoding="utf-8") as handle:
         handle.write("$ " + " ".join(command) + "\n\n")
@@ -231,6 +235,7 @@ def _run_contact_gate(
     character_manifest_path: Path,
     shot_plan: Dict[str, Any],
     logger,
+    preview_seconds: int = 0,
 ) -> Dict[str, Any]:
     """Render representative stills, build a contact sheet and judge pixels.
 
@@ -239,6 +244,8 @@ def _run_contact_gate(
     pulled back (distance scale 1.35); a second failure stops production.
     """
     frames = representative_shot_frames(shot_plan, config.render.fps, max_frames=28)
+    if preview_seconds:
+        frames = [f for f in frames if f <= int(preview_seconds * config.render.fps)] or frames[:5]
     if not frames:
         raise RuntimeError("contact-sheet gate: shot plan produced no representative frames")
     gate_dir = config.build_dir / "contact_sheet_frames"
@@ -585,7 +592,8 @@ def main() -> int:
         # 6) Render
         frames_dir = config.build_dir / "render" / "frames"
         render_manifest_path = config.build_dir / "render_manifest.json"
-        expected_frames = _expected_frame_count(story.duration, config.render.fps)
+        effective_duration = float(args.preview_seconds) if args.preview_seconds else float(story.duration)
+        expected_frames = _expected_frame_count(effective_duration, config.render.fps)
         existing_frames = [p for p in sorted(frames_dir.glob("frame_*.png")) if p.stat().st_size > 0]
         needs_render = args.stage in {"all", "render"} or len(existing_frames) < max(1, expected_frames - 2)
         if args.skip_render:
@@ -602,6 +610,7 @@ def main() -> int:
                     character_manifest_path=character_manifest_path,
                     shot_plan=shot_plan,
                     logger=logger,
+                    preview_seconds=int(args.preview_seconds or 0),
                 )
                 manifest["stages"]["contact_sheet_gate"] = gate_result
                 _write_manifest(manifest_path, manifest)
@@ -622,6 +631,7 @@ def main() -> int:
                 character_manifest_path=character_manifest_path,
                 outfits_path=config.build_dir / "outfits.json",
                 pants_path=config.build_dir / "pants.json",
+                end_frame=int(effective_duration * config.render.fps) if args.preview_seconds else None,
             )
             render_info["status"] = "ok"
             render_info["expected_frames"] = expected_frames
@@ -665,6 +675,7 @@ def main() -> int:
                 config=config,
                 audio_timeline=audio_timeline if audio_timeline else None,
                 burn_subtitles=not hf_enabled,
+                duration_override=effective_duration if args.preview_seconds else None,
             )
             if hf_requested and not hf_available:
                 manifest["stages"]["hyperframes"] = {"status": "unavailable_fallback_ass", "reason": "node/npx not found"}
@@ -682,6 +693,7 @@ def main() -> int:
                         width=config.render.width,
                         height=config.render.height,
                         fps=config.render.fps,
+                        duration_override=effective_duration if args.preview_seconds else None,
                     )
                     manifest["stages"]["hyperframes"] = {"status": "ok", **hf_result}
                     logger.info("HyperFrames overlays applied: %s captions, %s chips", hf_result.get("captions"), hf_result.get("prop_chips"))
@@ -697,6 +709,7 @@ def main() -> int:
                         config=config,
                         audio_timeline=audio_timeline if audio_timeline else None,
                         burn_subtitles=True,
+                        duration_override=effective_duration if args.preview_seconds else None,
                     )
             manifest["stages"]["assemble"] = {"status": "ok", **result}
             _write_manifest(manifest_path, manifest)
@@ -708,7 +721,7 @@ def main() -> int:
         report = run_quality_checks(
             video_path,
             settings=config.qc,
-            expected_duration=story.duration,
+            expected_duration=effective_duration,
             expected_width=config.render.width,
             expected_height=config.render.height,
             expected_fps=config.render.fps,

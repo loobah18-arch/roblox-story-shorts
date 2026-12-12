@@ -45,6 +45,11 @@ on:
           - "unlisted"
           - "private"
           - "public"
+      preview_seconds:
+        description: "Testing only: render just the first N seconds (0 = full video)"
+        required: false
+        default: "0"
+        type: string
       hyperframes:
         description: "Code-rendered overlays via HyperFrames (none = ASS captions only)"
         required: false
@@ -77,6 +82,7 @@ jobs:
       STRICT_QC: "true"
       YOUTUBE_UPLOAD: ${{ inputs.upload }}
       HYPERFRAMES: ${{ inputs.hyperframes }}
+      PREVIEW_SECONDS: ${{ inputs.preview_seconds }}
       CLIENT_ID: ${{ secrets.CLIENT_ID }}
       CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
       REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
@@ -130,9 +136,9 @@ jobs:
         run: |
           set -euxo pipefail
           if [ -n "$SEED" ]; then
-            python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --seed "$SEED" --analyze-reference --upload "$YOUTUBE_UPLOAD" --hyperframes "$HYPERFRAMES"
+            python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --seed "$SEED" --analyze-reference --upload "$YOUTUBE_UPLOAD" --hyperframes "$HYPERFRAMES" --preview-seconds "$PREVIEW_SECONDS"
           else
-            python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --analyze-reference --upload "$YOUTUBE_UPLOAD" --hyperframes "$HYPERFRAMES"
+            python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --analyze-reference --upload "$YOUTUBE_UPLOAD" --hyperframes "$HYPERFRAMES" --preview-seconds "$PREVIEW_SECONDS"
           fi
 
       - name: Verify artifacts

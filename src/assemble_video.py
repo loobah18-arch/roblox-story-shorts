@@ -99,10 +99,11 @@ def mix_audio(
     build_dir: Path,
     config: PipelineConfig,
     audio_timeline: Optional[Dict[str, Any]] = None,
+    duration_override: Optional[float] = None,
 ) -> Dict[str, Any]:
     build_dir = Path(build_dir)
     sample_rate = config.audio.sample_rate
-    duration = max(1.0, float(story.duration))
+    duration = max(1.0, float(duration_override or story.duration))
     total_samples = int(math.ceil(duration * sample_rate))
     voice = np.zeros(total_samples, dtype=np.float64)
     effects = np.zeros((total_samples, 2), dtype=np.float64)
@@ -463,12 +464,13 @@ def assemble(
     config: PipelineConfig,
     audio_timeline: Optional[Dict[str, Any]] = None,
     burn_subtitles: bool = True,
+    duration_override: Optional[float] = None,
 ) -> Dict[str, Any]:
     build_dir = Path(build_dir)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    audio_report = mix_audio(story, voice_manifest, build_dir, config, audio_timeline=audio_timeline)
+    audio_report = mix_audio(story, voice_manifest, build_dir, config, audio_timeline=audio_timeline, duration_override=duration_override)
     frames_dir = build_dir / "render" / "frames"
     video_path = output_dir / "final_short.mp4"
     render_video(
@@ -477,11 +479,12 @@ def assemble(
         ass_path=ass_result.path if burn_subtitles else None,
         output_path=video_path,
         config=config,
-        duration=story.duration,
+        duration=float(duration_override or story.duration),
     )
 
     frames = _frame_files(frames_dir)
-    cover_frame = frames[min(len(frames) - 1, max(0, int(story.duration * 0.16 * config.render.fps)))]
+    effective_duration = float(duration_override or story.duration)
+    cover_frame = frames[min(len(frames) - 1, max(0, int(effective_duration * 0.16 * config.render.fps)))]
     cover_path = generate_cover(
         cover_frame,
         story,

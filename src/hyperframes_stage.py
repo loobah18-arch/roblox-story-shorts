@@ -122,6 +122,7 @@ def build_project(
     width: int = 720,
     height: int = 1280,
     fps: int = 24,
+    duration_override: Optional[float] = None,
     font_size: int = 104,
     margin_v: int = 300,
 ) -> Dict[str, Any]:
@@ -137,7 +138,7 @@ def build_project(
     if montserrat_src.exists():
         shutil.copy2(montserrat_src, assets / "Montserrat.ttf")
 
-    duration = float(story.get("duration", 0.0) or 0.0)
+    duration = float(duration_override or story.get("duration", 0.0) or 0.0)
     scale = height / 1280.0
     font_px = max(22, int(round(font_size * scale)))
     stroke_px = max(2, int(round(13 * scale)))
@@ -353,6 +354,7 @@ def apply_hyperframes(
     width: int = 720,
     height: int = 1280,
     fps: int = 24,
+    duration_override: Optional[float] = None,
 ) -> Dict[str, Any]:
     """Render HF overlays over ``source_video`` and write ``final_video``."""
     if not hyperframes_available():
@@ -367,6 +369,7 @@ def apply_hyperframes(
         width=width,
         height=height,
         fps=fps,
+        duration_override=duration_override,
     )
     rendered = render_project(project_dir, project_dir / "hyperframes_render.mp4", fps=fps)
     tmp_final = project_dir / "final_with_audio.mp4"
