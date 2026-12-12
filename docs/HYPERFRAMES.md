@@ -79,6 +79,36 @@ Known limitation: insert/closeup framing can crop heads when the holder
 stands between camera and prop — Blender framing remains the production
 reference; treat the Three.js engine as the fast-iteration path.
 
+Tuning toward the hand-composed prototype (`proto_threejs/`, run
+48966877102) — the proto looked better because one scene was art-directed
+by hand; the generic engine must reach the same quality automatically:
+
+- Stationary characters are turned to a 3/4-front audience pose
+  (lateral side preserved, `src/threejs_engine.js`) on
+  medium/closeup/reaction/reveal shots — faces instead of backs.
+  Wide, over-shoulder and insert shots keep planner facing (discovery
+  beats; a front-facing insert put raised arms across the face).
+  Moving characters keep travel direction (no moonwalking).
+- Insert framing widened (dist 8.8) with holder/prop midpoint focus and
+  a lower look height, so heads stay in frame.
+- Per-environment camera bounds (rooms vs outdoor) keep the camera
+  inside the set. A front-biased *camera* experiment was reverted: it
+  placed the camera beyond the prop, occluding the character.
+- Kid voice: `VOICE_PITCH_SEMITONES=1.5` (branch workflow env)
+  pitch-shifts narration duration-preservingly, so word timings stay
+  aligned; mux resamples audio to 48 kHz AAC.
+- Evidence (novel seed 777, "The Letter Picks You"): 10s sample run
+  48986945765 QC pass, heads in frame in inspected frames; full preview
+  run 48987213320 (480x854@15, 43.5s, ~2.5 min CI) QC pass, visual
+  extreme close-ups 1/24 (was 3/24). A 1080x1920@30 final (run
+  48984001181) also completed on the pre-tuning code.
+
+Daily automation: the branch workflow has a `17 6 * * *` UTC schedule
+with branch defaults (threejs engine, novel stories, kid voice,
+preview mode, uploads OFF). GitHub only fires schedules from the
+default branch, so the cron stays dormant until this branch is merged
+to `main` (not done — `main` untouched pending explicit approval).
+
 ## Enable (branch only)
 
 Workflow dispatch from branch `hyperframes` with `hyperframes=full`
