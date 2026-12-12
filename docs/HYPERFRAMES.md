@@ -68,6 +68,17 @@ hook titles, punch-in zooms and graphic inserts.
   pass the gate (extremes 0–6 warning-level) with recognisable characters,
   props and environments per scenario.
 
+## Generic Three.js engine (same branch)
+
+`src/threejs_engine.js` + `src/threejs_stage.py` render the whole scene
+code-only from the pipeline JSON contracts (characters with canvas
+face/outfit/pants textures, environments per type, storyboard props,
+shot-plan camera/animation, puffs). Verified end-to-end: novel seed-777
+story ("The Letter Picks You") rendered 10s in ~2 min CI time, QC pass.
+Known limitation: insert/closeup framing can crop heads when the holder
+stands between camera and prop — Blender framing remains the production
+reference; treat the Three.js engine as the fast-iteration path.
+
 ## Enable (branch only)
 
 Workflow dispatch from branch `hyperframes` with `hyperframes=full`
