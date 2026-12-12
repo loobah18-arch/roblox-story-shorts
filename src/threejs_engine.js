@@ -770,7 +770,7 @@ function applyTime(t) {
       focus.divideScalar(chars.length); focus.y = 2.6; focusH = chars[0].height;
     }
   }
-  const distBase = (FRAMING_DIST[framing] || 7.6) * 1.25; // widened: Blender sensor-fit framing cropped heads in three.js fov
+  const distBase = FRAMING_DIST[framing] || 7.6; // same stud scale as Blender (character ~5.1 units)
   const lookFrac = FRAMING_HEIGHT[framing] || 0.58;
   const look = new THREE.Vector3(focus.x, lookFrac * 5.12 * focusH, focus.z);
   if (framing === "insert") look.y = 2.6;
@@ -787,6 +787,10 @@ function applyTime(t) {
     off = new THREE.Vector3(off.x * cs + off.z * sn, off.y, -off.x * sn + off.z * cs);
   }
   camera.position.copy(look).add(off);
+  // Keep the camera inside the set (never inside walls/buildings).
+  camera.position.x = THREE.MathUtils.clamp(camera.position.x, -7.2, 7.2);
+  camera.position.y = THREE.MathUtils.clamp(camera.position.y, 0.6, 9.0);
+  camera.position.z = THREE.MathUtils.clamp(camera.position.z, -4.2, 7.5);
   if (camInfo.move === "pan_left") look.x -= 0.8 * p01;
   if (camInfo.move === "pan_right") look.x += 0.8 * p01;
   camera.lookAt(look);
