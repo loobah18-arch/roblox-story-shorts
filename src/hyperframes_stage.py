@@ -331,15 +331,20 @@ def render_project(project_dir: Path, output_path: Path, fps: int = 24, timeout:
     return output_path
 
 
-def mux_audio(video_only: Path, source_with_audio: Path, output_path: Path) -> Path:
-    """Stream-copy video from the HF render + audio from the assembled MP4."""
+def mux_audio(video_only: Path, source_with_audio: Path, output_path: Path, encode_audio: bool = False) -> Path:
+    """Mux HF/Three.js video with audio from a second source.
+
+    Default stream-copies (source already AAC from assembly). With
+    ``encode_audio=True`` (WAV mix sources) audio is re-encoded to AAC.
+    """
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    audio_args = ["-c:a", "aac", "-b:a", "256k"] if encode_audio else ["-c:a", "copy"]
     command = [
         "ffmpeg", "-y", "-v", "error",
         "-i", str(video_only), "-i", str(source_with_audio),
         "-map", "0:v:0", "-map", "1:a:0",
-        "-c:v", "copy", "-c:a", "copy",
+        "-c:v", "copy", *audio_args,
         "-movflags", "+faststart",
         str(output_path),
     ]

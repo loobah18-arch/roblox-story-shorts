@@ -710,7 +710,7 @@ def main() -> int:
                 )
                 hf_video_path = Path(manifest["stages"]["render"].get("threejs_video", ""))
                 tmp_muxed = config.build_dir / "threejs_muxed.mp4"
-                mux_audio(hf_video_path, Path(audio_report["path"]), tmp_muxed)
+                mux_audio(hf_video_path, Path(audio_report["path"]), tmp_muxed, encode_audio=True)
                 shutil.copy2(tmp_muxed, video_path)
                 frame_list = [p for p in sorted(frames_dir.glob("frame_*.png")) if p.stat().st_size > 0]
                 cover_frame = frame_list[min(len(frame_list) - 1, max(0, int(effective_duration * 0.16 * config.render.fps)))] if frame_list else cover_path
