@@ -785,19 +785,11 @@ function applyTime(t) {
   if (camInfo.move === "pull_out") dist *= 1 + 0.12 * p01;
   const sideSign = (shots.indexOf(shot) % 2 === 0) ? 1 : -1;
   const sideFactor = framing === "tracking" ? 0.34 : framing === "insert" ? 0.5 : 0.16;
-  // Front-biased camera: blend audience direction with the focus character's
-  // front quadrant so faces are visible instead of backs, clamped inside
-  // the current environment's bounds (never through walls/buildings).
-  let audienceDir = new THREE.Vector3(sideSign * sideFactor, 0, 1).normalize();
-  const focusRigForCam = rigs[camInfo.focus_id] || rigs[(shot.primary_action || {}).actor];
-  if (focusRigForCam) {
-    const fy = focusRigForCam.root.rotation.y;
-    const front = new THREE.Vector3(Math.sin(fy), 0, Math.cos(fy));
-    const desired = front.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), sideSign * 0.85);
-    const blended = audienceDir.clone().multiplyScalar(0.45).add(desired.multiplyScalar(0.75));
-    if (blended.lengthSq() > 0.001) audienceDir = blended.normalize();
-  }
-  let off = new THREE.Vector3(audienceDir.x * dist, (frameZ(camInfo, framing)) * focusH, audienceDir.z * dist);
+  // Audience-side camera (proven framing): slight side offset only.
+  // Front-biased placement puts the camera beyond the prop the character
+  // faces, occluding them — refs also use back/over-shoulder discovery shots.
+  let off = new THREE.Vector3(sideSign * sideFactor * dist, (frameZ(camInfo, framing)) * focusH, dist);
+
   if (camInfo.move === "orbit") {
     const ang = 0.35 * sideSign * p01;
     const cs = Math.cos(ang), sn = Math.sin(ang);
