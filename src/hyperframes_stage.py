@@ -147,7 +147,7 @@ def build_project(
     margin_px = max(40, int(round(margin_v * scale)))
     title_font_px = max(28, int(round(font_px * 0.85)))
     chip_font_px = max(20, int(round(font_px * 0.62)))
-    chip_bottom = margin_px + int(round(92 * scale))
+    chip_bottom = margin_px + int(round(230 * scale))  # clears the 64% caption line
 
     words_by_scene: Dict[int, List[Dict[str, Any]]] = {}
     for word in words_payload.get("words", []):
@@ -177,11 +177,15 @@ def build_project(
             else:
                 end = float(word.get("end", group["end"])) + 0.25
             dur = max(0.12, end - start)
+            word_text = str(word.get("word", "")).strip(".,!?;:\"\'()[]")
+            fit_factor = max(0.62, min(1.0, 7.5 / max(1, len(word_text))))
+            caption_font_px = max(18, int(round(font_px * fit_factor)))
+            caption_stroke_px = max(2, int(round(stroke_px * fit_factor)))
             caption_sections.append(
                 f'<div id="cap-{caption_count}" class="clip caption" data-start="{start:.3f}" '
                 f'data-duration="{dur:.3f}" data-track-index="2" '
-                f'style="top:64%;transform:translateY(-50%);font-size:{font_px}px;line-height:1.05;'
-                f'-webkit-text-stroke:{stroke_px}px #000;paint-order:stroke fill;'
+                f'style="top:64%;transform:translateY(-50%);font-size:{caption_font_px}px;line-height:1.05;'
+                f'-webkit-text-stroke:{caption_stroke_px}px #000;paint-order:stroke fill;'
                 f'text-shadow:{shadow_x}px {shadow_y}px 0 rgba(0,0,0,0.6);">{group["html"]}</div>'
             )
             caption_count += 1

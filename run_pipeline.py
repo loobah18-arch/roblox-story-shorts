@@ -632,6 +632,7 @@ def main() -> int:
                 outfits_path=config.build_dir / "outfits.json",
                 pants_path=config.build_dir / "pants.json",
                 end_frame=int(effective_duration * config.render.fps) if args.preview_seconds else None,
+                engine="eevee" if args.preview_seconds else None,
             )
             render_info["status"] = "ok"
             render_info["expected_frames"] = expected_frames
