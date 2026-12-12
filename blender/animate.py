@@ -24,11 +24,19 @@ def _smoothstep(edge0: float, edge1: float, value: float) -> float:
     return x * x * (3.0 - 2.0 * x)
 
 
+def _ease_out_back(t: float) -> float:
+    """Back ease with overshoot (snap poses overshoot ~10% then settle)."""
+    t = max(0.0, min(1.0, t))
+    c1 = 2.2
+    c3 = c1 + 1.0
+    return 1.0 + c3 * ((t - 1.0) ** 3) + c1 * ((t - 1.0) ** 2)
+
+
 def _envelope(time: float, start: float, duration: float, fade: float = 0.16) -> float:
     if time < start or time > start + duration:
         return 0.0
     local = time - start
-    attack = _smoothstep(0.0, fade, local)
+    attack = _ease_out_back(local / fade) if fade > 0 else 1.0
     release = 1.0 - _smoothstep(duration - fade, duration, local)
     return max(0.0, min(1.0, attack * release))
 
@@ -60,13 +68,13 @@ def _pose(action: Optional[str], time: float, start: float, duration: float) -> 
         pose["head"][0] = 0.05 * math.sin(phase * 1.15) * env + 0.06 * env
         root_z = 0.045 * abs(math.sin(phase * 1.15)) * env
     elif action == "run":
-        swing = math.sin(phase * 2.0) * 0.9 * env
+        swing = math.sin(phase * 2.6) * 0.91 * env
         pose["l_leg"][0] = swing
         pose["r_leg"][0] = -swing
-        pose["l_arm"][0] = -swing * 0.9
-        pose["r_arm"][0] = swing * 0.9
-        pose["torso"][0] = 0.24 * env
-        root_z = 0.11 * abs(math.sin(phase * 2.0)) * env
+        pose["l_arm"][0] = -swing * 1.12
+        pose["r_arm"][0] = swing * 1.12
+        pose["torso"][0] = 0.16 * env
+        root_z = 0.16 * abs(math.sin(phase * 2.6)) * env
     elif action == "sad_walk":
         swing = math.sin(phase * 1.05) * 0.32 * env
         pose["l_leg"][0] = swing
@@ -279,7 +287,7 @@ def animate_character_scene(
     fps: int,
     base_position: Tuple[float, float],
 ) -> None:
-    step = max(1, int(round(fps / 12.0)))
+    step = 1  # one key per frame: snap/Roblox-style holds
     frames = list(range(scene_start_frame, scene_end_frame + 1, step))
     if frames[-1] != scene_end_frame:
         frames.append(scene_end_frame)
@@ -417,7 +425,7 @@ def animate_character_scene_from_plan(
     end_xy = stage_to_blender(blocking.get("end", blocking.get("start", {"x": 0.0, "y": 0.0})))
     facing_deg = float(blocking.get("facing", 0.0) or 0.0)
     root = rig["root"]
-    step = max(1, int(round(fps / 12.0)))
+    step = 1  # one key per frame: snap/Roblox-style holds
     frames = list(range(scene_start_frame, scene_end_frame + 1, step))
     if frames[-1] != scene_end_frame:
         frames.append(scene_end_frame)
@@ -495,6 +503,7 @@ def finalise_interpolation() -> None:
                 "hide_render" in fcurve.data_path
                 or "hide_viewport" in fcurve.data_path
                 or fcurve.data_path == "scale"
+                or fcurve.data_path == "rotation_euler"
             )
             interpolation = "CONSTANT" if constant else "LINEAR"
             for point in fcurve.keyframe_points:

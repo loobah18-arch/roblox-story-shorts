@@ -53,7 +53,8 @@ def test_hyperframes_project_structure(tmp_path):
     assert 'id="hook-title"' in document
     assert 'src="./assets/source.mp4"' in document
     assert "muted" in document
-    assert summary["captions"] > 0
+    assert summary["captions"] > 20  # one clip per spoken word in v3
+    assert "top:64%" in document and "#EC1C24" in document and "Montserrat" in document
     assert summary["prop_chips"] >= 1
     assert (project / "assets" / "source.mp4").exists()
     assert (project / "assets" / "Bangers-Regular.ttf").exists()

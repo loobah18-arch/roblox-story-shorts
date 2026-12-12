@@ -14,7 +14,7 @@ from typing import Dict, List, Tuple
 
 import bpy
 
-from r6 import add_cone, add_cube, add_cylinder, add_sphere, darken, lighten, material
+from r6 import add_cone, add_cube, add_cylinder, add_sphere, darken, hex_rgba, lighten, material
 
 INTERIORS = {"classroom", "kitchen", "bedroom", "shop"}
 
@@ -28,6 +28,31 @@ def _colour(palette: List[str], index: int, fallback: str = "#8ED1FC") -> str:
         return fallback
     return palette[index % len(palette)]
 
+
+
+def _grass_material() -> bpy.types.Material:
+    """Two-tone noisy grass (#3D8C21 -> #4FA32B) via a noise ramp."""
+    mat = material("grass_noise", "#3D8C21", roughness=1.0)
+    try:
+        nodes = mat.node_tree.nodes
+        links = mat.node_tree.links
+        principled = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+        ramp = nodes.new("ShaderNodeValToRGB")
+        ramp.color_ramp.elements[0].color = hex_rgba("#3D8C21")
+        ramp.color_ramp.elements[1].color = hex_rgba("#4FA32B")
+        noise = nodes.new("ShaderNodeTexNoise")
+        noise.inputs["Scale"].default_value = 6.0
+        try:
+            noise.inputs["Detail"].default_value = 3.0
+        except Exception:
+            pass
+        texcoord = nodes.new("ShaderNodeTexCoord")
+        links.new(texcoord.outputs["Generated"], noise.inputs["Vector"])
+        links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+        links.new(ramp.outputs["Color"], principled.inputs["Base Color"])
+    except Exception:
+        pass
+    return mat
 
 def _room(env, geometry: List[object], materials: Dict[str, bpy.types.Material], palette: List[str], rng: random.Random):
     floor_mat = materials["floor"]
@@ -205,7 +230,7 @@ def _street(geometry, materials, palette, rng):
 
 
 def _park(geometry, materials, palette, rng):
-    add_cube("park_grass", (44.0, 30.0, 0.3), (0.0, 4.0, -0.1), material("grass", "#63B75A", roughness=0.95))
+    add_cube("park_grass", (44.0, 30.0, 0.3), (0.0, 4.0, -0.1), _grass_material())
     add_cube("park_path", (5.0, 24.0, 0.1), (0.0, 4.0, 0.06), material("path", "#E8D6B0", roughness=0.95))
     _fountain(geometry, materials)
     for index, (x, y) in enumerate(((-11.0, 7.0), (11.0, 7.0), (-14.0, 12.0), (14.0, 12.0), (-7.0, 14.0), (7.0, 14.0))):
@@ -218,7 +243,7 @@ def _park(geometry, materials, palette, rng):
 
 
 def _house(geometry, materials, palette, rng):
-    add_cube("house_lawn", (34.0, 24.0, 0.28), (0.0, 4.0, -0.1), material("house_lawn", "#6DBE63", roughness=0.95))
+    add_cube("house_lawn", (34.0, 24.0, 0.28), (0.0, 4.0, -0.1), _grass_material())
     add_cube("house_body", (14.0, 10.0, 7.0), (0.0, 9.0, 3.5), material("house_body", _colour(palette, 1), roughness=0.9))
     add_cone("house_roof", 10.4, 4.2, (0.0, 9.0, 8.8), material("house_roof", darken(_colour(palette, 3), 0.65), roughness=0.9), vertices=4)
     add_cube("front_door", (2.2, 0.2, 3.4), (0.0, 3.88, 1.7), materials["dark"])
@@ -317,12 +342,12 @@ def _light_rig(env, time_of_day: str) -> List[object]:
     interior = env["type"] in INTERIORS
 
     sun_data = bpy.data.lights.new(f"sun_{env['id']}", type="SUN")
-    sun_data.energy = 0.45 if night else (2.2 if sunset else 3.6)
+    sun_data.energy = 0.45 if night else (2.2 if sunset else 3.5)
     sun_data.angle = math.radians(18.0)
     sun_data.color = (1.0, 0.72, 0.5) if sunset else ((0.55, 0.66, 0.95) if night else (1.0, 0.96, 0.9))
     sun = bpy.data.objects.new(f"sun_{env['id']}", sun_data)
     bpy.context.collection.objects.link(sun)
-    sun.rotation_euler = (math.radians(52.0), 0.0, math.radians(35.0))
+    sun.rotation_euler = (math.radians(42.0), 0.0, math.radians(35.0))
     lights.append(sun)
 
     fill_data = bpy.data.lights.new(f"fill_{env['id']}", type="AREA")

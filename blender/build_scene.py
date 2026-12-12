@@ -122,9 +122,26 @@ def configure_scene(scene, width: int, height: int, fps: int, samples: int, fram
         scene.view_settings.look = "None"
     except Exception:
         pass
+    if str(scene.render.engine).startswith("BLENDER_EEVEE"):
+        try:
+            scene.eevee.taa_render_samples = max(1, int(samples))
+        except Exception:
+            pass
+        for _attr, _val in (("use_raytracing", True), ("use_shadows", True)):
+            try:
+                setattr(scene.eevee, _attr, _val)
+            except Exception:
+                pass
     scene.view_settings.exposure = 0.0
     scene.frame_start = 1
     scene.frame_end = max(1, int(round(float(scene.get("story_duration", 60.0)) * fps)))
+
+
+SKY_MOODS = {
+    "day": ("#B8D9FF", "#3378F7"),
+    "sunset": ("#FFD9A0", "#7A86C8"),
+    "night": ("#1B2A4A", "#0B1026"),
+}
 
 
 def configure_world(scene, first_colour: str):
@@ -136,7 +153,32 @@ def configure_world(scene, first_colour: str):
         background = world.node_tree.nodes.new("ShaderNodeBackground")
         output = world.node_tree.nodes.get("World Output")
         world.node_tree.links.new(background.outputs["Background"], output.inputs["Surface"])
-    background.inputs[0].default_value = hex_rgba(first_colour)
+    # Sky gradient: horizon colour at/below eye level -> zenith overhead,
+    # driven by world direction Z. Falls back to flat colour on any error.
+    try:
+        nodes = world.node_tree.nodes
+        links = world.node_tree.links
+        texcoord = nodes.new("ShaderNodeTexCoord")
+        separate = nodes.new("ShaderNodeSeparateXYZ")
+        maprange = nodes.new("ShaderNodeMapRange")
+        maprange.inputs["From Min"].default_value = -0.05
+        maprange.inputs["From Max"].default_value = 0.55
+        maprange.inputs["To Min"].default_value = 0.0
+        maprange.inputs["To Max"].default_value = 1.0
+        ramp = nodes.new("ShaderNodeValToRGB")
+        ramp.name = "SkyRamp"
+        horizon_hex, zenith_hex = SKY_MOODS["day"]
+        ramp.color_ramp.elements[0].position = 0.0
+        ramp.color_ramp.elements[0].color = hex_rgba(horizon_hex)
+        ramp.color_ramp.elements[1].position = 1.0
+        ramp.color_ramp.elements[1].color = hex_rgba(zenith_hex)
+        links.new(texcoord.outputs["Normal"], separate.inputs["Vector"])
+        links.new(separate.outputs["Z"], maprange.inputs["Value"])
+        links.new(maprange.outputs["Result"], ramp.inputs["Fac"])
+        links.new(ramp.outputs["Color"], background.inputs["Color"])
+    except Exception as exc:
+        print(f"[world] sky gradient unavailable, using flat colour ({exc})")
+        background.inputs[0].default_value = hex_rgba(first_colour)
     background.inputs[1].default_value = 0.55
     return world
 
@@ -312,15 +354,25 @@ def main() -> int:
         animate_camera(story, camera, camera_target, rigs, bounds, fps)
         print("[camera] legacy story camera keyed")
 
-    # World mood per scene.
+    # World mood per scene: sky-ramp colours (gradient) + strength.
     background = world.node_tree.nodes.get("Background")
+    sky_ramp = world.node_tree.nodes.get("SkyRamp") if world and world.node_tree else None
     for scene_data, (start_frame, _) in zip(story["scenes"], bounds):
         env = environments_by_id.get(scene_data["environment"]) or first_env
         colour = env["palette"][0]
-        background.inputs[0].default_value = hex_rgba(colour)
         background.inputs[1].default_value = MOOD_STRENGTH.get(env.get("time_of_day", "day"), 0.55)
-        background.inputs[0].keyframe_insert(data_path="default_value", frame=start_frame)
         background.inputs[1].keyframe_insert(data_path="default_value", frame=start_frame)
+        if sky_ramp is not None:
+            horizon_hex, zenith_hex = SKY_MOODS.get(env.get("time_of_day", "day"), SKY_MOODS["day"])
+            for element, hex_colour in ((sky_ramp.color_ramp.elements[0], horizon_hex), (sky_ramp.color_ramp.elements[1], zenith_hex)):
+                element.color = hex_rgba(hex_colour)
+                try:
+                    element.keyframe_insert(data_path="color", frame=start_frame)
+                except Exception:
+                    pass
+        else:
+            background.inputs[0].default_value = hex_rgba(colour)
+            background.inputs[0].keyframe_insert(data_path="default_value", frame=start_frame)
 
     finalise_interpolation()
     # World background should snap at scene cuts, not blend across the short.

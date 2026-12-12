@@ -168,11 +168,11 @@ class PipelineConfig:
         if mode == "final":
             render = RenderSettings(
                 mode="final",
-                width=_env_int("ROBLOX_STORY_WIDTH", 720),
-                height=_env_int("ROBLOX_STORY_HEIGHT", 1280),
-                fps=_env_int("ROBLOX_STORY_FPS", 24),
-                samples=_env_int("ROBLOX_STORY_SAMPLES", 8),
-                engine=_env("ROBLOX_STORY_ENGINE", "cycles"),
+                width=_env_int("ROBLOX_STORY_WIDTH", 1080),
+                height=_env_int("ROBLOX_STORY_HEIGHT", 1920),
+                fps=_env_int("ROBLOX_STORY_FPS", 30),
+                samples=_env_int("ROBLOX_STORY_SAMPLES", 32),
+                engine=_env("ROBLOX_STORY_ENGINE", "eevee-full" if False else "eevee"),
                 max_bounces=_env_int("ROBLOX_STORY_MAX_BOUNCES", 4),
             )
         else:

@@ -267,6 +267,13 @@ def animate_camera_from_plan(camera, target, rigs, prop_roots, shot_plan, story,
         distance = FRAMING_DISTANCE.get(framing, 7.2) * float(distance_scale or 1.0)
         look_fraction = FRAMING_LOOK_HEIGHT.get(framing, 0.58)
         side = 1.0 if shot_index % 2 == 0 else -1.0
+        lens_mm = {"wide": 24.0, "medium": 32.0, "closeup": 48.0, "insert": 42.0, "reaction": 44.0, "reveal": 40.0, "tracking": 34.0}.get(framing, 34.0)
+        try:
+            camera.data.lens = lens_mm
+            camera.data.keyframe_insert(data_path="lens", frame=start_frame)
+            camera.data.keyframe_insert(data_path="lens", frame=end_frame)
+        except Exception:
+            pass
         frames = list(range(start_frame, end_frame + 1, 3))
         if frames[-1] != end_frame:
             frames.append(end_frame)

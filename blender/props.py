@@ -283,6 +283,66 @@ def _key_visibility(objects: List, frame: int, visible: bool) -> None:
         obj.keyframe_insert(data_path="hide_viewport", frame=frame)
 
 
+
+def _puff_at(position, start_frame: int, fps: int, objects_out: List):
+    """White puff + spinning stars marking a transformation (direction spec)."""
+    x, y = position
+    group = bpy.data.objects.new("puff_group", None)
+    bpy.context.collection.objects.link(group)
+    group.location = (x, y, 0.0)
+    created = [group]
+    objects_out.append(group)
+    puff_mat = material("puff_white", "#FFFFFF", roughness=0.4, emission=1.3)
+    try:
+        principled = next(n for n in puff_mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        principled.inputs["Alpha"].default_value = 0.72
+        puff_mat.blend_method = "BLEND"
+    except Exception:
+        pass
+    star_mat = material("puff_star", "#FFD23F", roughness=0.35, emission=0.9)
+    centre_z = 1.5
+    for index in range(9):
+        angle = index * (2.0 * math.pi / 9.0)
+        px = x + 0.55 * math.cos(angle)
+        py = y + 0.55 * math.sin(angle)
+        puff = _sph(f"puff_{start_frame}_{index}", 0.34, (px, py, centre_z + 0.18 * math.sin(angle * 2)), puff_mat, group)
+        created.append(puff)
+        objects_out.append(puff)
+    star_group = bpy.data.objects.new("puff_stars", None)
+    bpy.context.collection.objects.link(star_group)
+    star_group.location = (x, y, centre_z)
+    parent_keep(star_group, group)
+    created.append(star_group)
+    objects_out.append(star_group)
+    for index in range(7):
+        angle = index * (2.0 * math.pi / 7.0)
+        sx = x + 0.95 * math.cos(angle)
+        sy = y + 0.95 * math.sin(angle)
+        star = _cone(f"puff_star_{start_frame}_{index}", 0.13, 0.34, (sx, sy, centre_z), star_mat, star_group, vertices=5)
+        created.append(star)
+        objects_out.append(star)
+    grow_end = start_frame + max(1, int(round(0.14 * fps)))
+    gone_frame = start_frame + max(2, int(round(0.55 * fps)))
+    group.scale = (0.01, 0.01, 0.01)
+    group.keyframe_insert(data_path="scale", frame=start_frame)
+    group.scale = (1.0, 1.0, 1.0)
+    group.keyframe_insert(data_path="scale", frame=grow_end)
+    group.scale = (2.6, 2.6, 2.6)
+    group.keyframe_insert(data_path="scale", frame=gone_frame)
+    star_group.rotation_euler = (0.0, 0.0, 0.0)
+    star_group.keyframe_insert(data_path="rotation_euler", frame=start_frame)
+    star_group.rotation_euler = (0.0, 0.0, 6.2832)
+    star_group.keyframe_insert(data_path="rotation_euler", frame=start_frame + max(2, int(round(0.6 * fps))))
+    for obj in created:
+        if start_frame > 1:
+            obj.hide_render = True
+            obj.hide_viewport = True
+            obj.keyframe_insert(data_path="hide_render", frame=start_frame - 1)
+        obj.hide_render = False
+        obj.keyframe_insert(data_path="hide_render", frame=start_frame)
+        obj.hide_render = True
+        obj.keyframe_insert(data_path="hide_render", frame=gone_frame + 1)
+
 def build_props(storyboard: Dict, scene_bounds: List[Tuple[int, int]], fps: int):
     """Build all storyboard props and key their visibility/state.
 
@@ -363,4 +423,40 @@ def build_props(storyboard: Dict, scene_bounds: List[Tuple[int, int]], fps: int)
             root.keyframe_insert(data_path="scale", frame=frame + pulse)
             root.scale = (1.0, 1.0, 1.0)
             root.keyframe_insert(data_path="scale", frame=frame + pulse * 2)
+    # Transformation puffs: environment transforms + reveal-scene state changes.
+    try:
+        reveal_scenes = {int(c.get("payoff_scene", -1)) for c in storyboard.get("twist_clues", [])}
+        puff_seen = set()
+        for prop in props:
+            appearances = {int(a.get("scene", -1)): a for a in prop.get("appearances", [])}
+            for change in prop.get("state_changes", []) or []:
+                scene_idx = int(change.get("scene", -1))
+                state_text = str(change.get("state", "")).lower()
+                transformative = scene_idx in reveal_scenes or any(
+                    word in state_text for word in ("gone", "disappear", "vanish", "transform", "payoff")
+                )
+                if not transformative or scene_idx not in appearances or not (0 <= scene_idx < len(scene_bounds)):
+                    continue
+                pos = stage_to_blender(appearances[scene_idx].get("position", {"x": 0, "y": 0}))
+                key = (scene_idx, round(pos[0], 1), round(pos[1], 1))
+                if key in puff_seen:
+                    continue
+                puff_seen.add(key)
+                _puff_at(pos, scene_bounds[scene_idx][0] + max(1, int(fps * 0.3)), fps, all_objects)
+        for event in storyboard.get("environment_events", []):
+            if event.get("type") != "environment_transform":
+                continue
+            scene_idx = int(event.get("scene", -1))
+            if not (0 <= scene_idx < len(scene_bounds)):
+                continue
+            pos = stage_to_blender({"x": 0.0, "y": 0.0})
+            key = (scene_idx, round(pos[0], 1), round(pos[1], 1))
+            if key in puff_seen:
+                continue
+            puff_seen.add(key)
+            _puff_at(pos, scene_bounds[scene_idx][0] + max(1, int(fps * 0.3)), fps, all_objects)
+    except Exception as exc:
+        print(f"[props] WARNING puff FX failed: {exc}")
+
     return roots, all_objects
+

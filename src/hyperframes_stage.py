@@ -24,6 +24,7 @@ from __future__ import annotations
 import html
 import json
 import logging
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -32,6 +33,11 @@ from typing import Any, Dict, List, Optional
 LOG = logging.getLogger("roblox_story.hyperframes")
 
 _CSS = """
+@font-face {
+  font-family: "Montserrat";
+  src: url("./assets/Montserrat.ttf") format("truetype");
+  font-weight: 800;
+}
 @font-face {
   font-family: "Bangers";
   src: url("./assets/Bangers-Regular.ttf") format("truetype");
@@ -49,17 +55,16 @@ html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
 .clip { position: absolute; }
 #hook-title {
   left: 6%; right: 6%; top: 12%; text-align: center;
-  font-family: "Bangers", sans-serif; color: #ffffff;
+  font-family: "Montserrat", "Bangers", sans-serif; font-weight: 800; color: #ffffff;
   text-shadow: 0 4px 0 rgba(0,0,0,0.85), 0 0 22px rgba(0,0,0,0.55);
   z-index: 30;
 }
 .caption {
   left: 4%; right: 4%; text-align: center;
-  font-family: "Bangers", sans-serif; color: #ffffff;
-  text-shadow: 2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000, 0 3px 8px rgba(0,0,0,0.8);
+  font-family: "Montserrat", "Bangers", sans-serif; font-weight: 800; color: #ffffff;
   z-index: 20;
 }
-.caption .kw { color: #ffd23f; }
+.caption .kw { color: #EC1C24; }
 .prop-chip {
   left: 5%; font-family: "Bangers", sans-serif; color: #111318;
   background: #ffd23f; border: 4px solid #111318; border-radius: 14px;
@@ -79,39 +84,28 @@ def _scene_starts(story: Dict[str, Any]) -> List[float]:
 
 
 def _caption_groups(words: List[Dict[str, Any]], keywords: List[str]) -> List[Dict[str, Any]]:
-    """Group timed words into 1–3 word caption clips ending at sentence ends."""
-    ordered = sorted(words, key=lambda w: float(w.get("start", 0.0)))
+    """One caption clip per spoken word (direction spec): Title Case display,
+    punctuation stripped, keywords flagged for red highlighting."""
     keyword_set = {str(k).lower().strip(".,!?") for k in keywords or []}
-    groups: List[Dict[str, Any]] = []
-    current: List[Dict[str, Any]] = []
-    for word in ordered:
-        current.append(word)
-        text = str(word.get("word", "")).rstrip("\"'”’)")
-        sentence_end = text.endswith((".", "!", "?", "…"))
-        speaker_change = False  # grouping is per-scene via caller slices
-        if len(current) >= 2 or sentence_end or speaker_change:
-            groups.append(current)
-            current = []
-    if current:
-        groups.append(current)
     result: List[Dict[str, Any]] = []
-    for group in groups:
-        parts = []
-        for word in group:
-            token = str(word.get("word", ""))
-            clean = token.strip(".,!?;:\"'()[]").lower()
-            word_id = int(word.get("_hf_index", -1))
-            span_open = f'<span id="w{word_id}"' if word_id >= 0 else "<span"
-            if clean in keyword_set:
-                parts.append(f'{span_open} class="kw">{html.escape(token)}</span>')
-            else:
-                parts.append(f"{span_open}>{html.escape(token)}</span>")
+    for word in sorted(words, key=lambda w: float(w.get("start", 0.0))):
+        raw = str(word.get("word", ""))
+        clean = re.sub(r"^[\"\'“”‘”]+|[.!?,:;]+$", "", raw).strip()
+        if not clean:
+            continue
+        display = clean[:1].upper() + clean[1:].lower() if len(clean) > 1 else clean.upper()
+        word_id = int(word.get("_hf_index", -1))
+        span_open = f'<span id="w{word_id}"' if word_id >= 0 else "<span"
+        if clean.lower() in keyword_set:
+            inner = f'{span_open} class="kw">{html.escape(display)}</span>'
+        else:
+            inner = f"{span_open}>{html.escape(display)}</span>"
         result.append(
             {
-                "start": float(group[0].get("start", 0.0)),
-                "end": float(group[-1].get("end", group[0].get("start", 0.0))),
-                "html": " ".join(parts),
-                "words": group,
+                "start": float(word.get("start", 0.0)),
+                "end": float(word.get("end", word.get("start", 0.0))),
+                "html": inner,
+                "words": [word],
             }
         )
     return result
@@ -128,7 +122,7 @@ def build_project(
     width: int = 720,
     height: int = 1280,
     fps: int = 24,
-    font_size: int = 84,
+    font_size: int = 104,
     margin_v: int = 300,
 ) -> Dict[str, Any]:
     """Write a deterministic HyperFrames project into ``project_dir``."""
@@ -139,10 +133,16 @@ def build_project(
     font_src = Path(__file__).resolve().parents[1] / "assets" / "fonts" / "Bangers-Regular.ttf"
     if font_src.exists():
         shutil.copy2(font_src, assets / "Bangers-Regular.ttf")
+    montserrat_src = Path(__file__).resolve().parents[1] / "assets" / "fonts" / "Montserrat.ttf"
+    if montserrat_src.exists():
+        shutil.copy2(montserrat_src, assets / "Montserrat.ttf")
 
     duration = float(story.get("duration", 0.0) or 0.0)
     scale = height / 1280.0
     font_px = max(22, int(round(font_size * scale)))
+    stroke_px = max(2, int(round(13 * scale)))
+    shadow_x = max(1, int(round(4 * scale)))
+    shadow_y = max(2, int(round(7 * scale)))
     margin_px = max(40, int(round(margin_v * scale)))
     title_font_px = max(30, int(round(font_px * 1.15)))
     chip_font_px = max(20, int(round(font_px * 0.62)))
@@ -167,26 +167,30 @@ def build_project(
     tween_lines: List[str] = []
     for scene in story.get("scenes", []):
         scene_words = words_by_indexed_scene.get(int(scene.get("index", 0)), [])
-        for group in _caption_groups(scene_words, list(story.get("keywords") or [])):
-            start = max(0.0, group["start"])
-            dur = max(0.12, group["end"] - start)
+        groups = _caption_groups(scene_words, list(story.get("keywords") or []))
+        for group_index, group in enumerate(groups):
+            word = group["words"][0]
+            start = max(0.0, float(word.get("start", 0.0)) - 0.03)
+            if group_index + 1 < len(groups):
+                end = max(0.0, float(groups[group_index + 1]["words"][0].get("start", group["end"])) - 0.03)
+            else:
+                end = float(word.get("end", group["end"])) + 0.25
+            dur = max(0.12, end - start)
             caption_sections.append(
                 f'<div id="cap-{caption_count}" class="clip caption" data-start="{start:.3f}" '
                 f'data-duration="{dur:.3f}" data-track-index="2" '
-                f'style="bottom:{margin_px}px;font-size:{font_px}px;line-height:1.05;">{group["html"]}</div>'
+                f'style="top:64%;transform:translateY(-50%);font-size:{font_px}px;line-height:1.05;'
+                f'-webkit-text-stroke:{stroke_px}px #000;paint-order:stroke fill;'
+                f'text-shadow:{shadow_x}px {shadow_y}px 0 rgba(0,0,0,0.6);">{group["html"]}</div>'
             )
             caption_count += 1
-            for word in group.get("words", []):
-                wid = int(word.get("_hf_index", -1))
-                if wid < 0:
-                    continue
-                w_start = float(word.get("start", start))
-                w_end = float(word.get("end", w_start + 0.1))
+            wid = int(word.get("_hf_index", -1))
+            if wid >= 0:
                 tween_lines.append(
-                    f'tl.to("#w{wid}", {{color:"#ffd23f", scale:1.22, duration:0.07, ease:"power2.out"}}, {w_start:.3f});'
+                    f'tl.fromTo("#w{wid}", {{scale:0.7}}, {{scale:1.18, duration:0.09, ease:"back.out(2.2)"}}, {start:.3f});'
                 )
                 tween_lines.append(
-                    f'tl.to("#w{wid}", {{scale:1.0, duration:0.12, ease:"power1.out"}}, {max(w_start + 0.07, w_end - 0.05):.3f});'
+                    f'tl.to("#w{wid}", {{scale:1.0, duration:0.14, ease:"power1.out"}}, {start + 0.16:.3f});'
                 )
 
     starts = _scene_starts(story)
