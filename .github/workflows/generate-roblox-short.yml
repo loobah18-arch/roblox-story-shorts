@@ -135,11 +135,12 @@ jobs:
       - name: Generate short
         run: |
           set -euxo pipefail
-          if [ -n "$SEED" ]; then
-            python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --seed "$SEED" --analyze-reference --upload "$YOUTUBE_UPLOAD" --hyperframes "$HYPERFRAMES" --preview-seconds "$PREVIEW_SECONDS"
-          else
-            python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --analyze-reference --upload "$YOUTUBE_UPLOAD" --hyperframes "$HYPERFRAMES" --preview-seconds "$PREVIEW_SECONDS"
-          fi
+          # No seed given -> derive one from the unique run id so consecutive
+          # runs rotate stories instead of repeating the same template pick
+          # (CI workspaces are fresh, so file-based rotation cannot persist).
+          SEED_EFFECTIVE="${SEED:-$(( ${{ github.run_id }} % 1000000 ))}"
+          echo "Effective seed: $SEED_EFFECTIVE"
+          python run_pipeline.py --topic "$TOPIC" --mode "$MODE" --duration "$DURATION" --seed "$SEED_EFFECTIVE" --analyze-reference --upload "$YOUTUBE_UPLOAD" --hyperframes "$HYPERFRAMES" --preview-seconds "$PREVIEW_SECONDS"
 
       - name: Verify artifacts
         run: |
