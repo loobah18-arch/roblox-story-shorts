@@ -461,10 +461,12 @@ def build_character(character: Dict, faces: Dict[str, str], root_location: Tuple
             origin="top",
         )
         parent_local(sleeve, arm)
+        # NOTE: children inherit the arm's non-uniform scale, so local
+        # offsets/sizes are pre-divided by it (world = parent_scale * local).
         hand = add_cube(
             f"{character['id']}_hand_{name}",
-            (0.92 * height, 0.92 * height, 0.38 * height),
-            (0.0, -0.04 * height, -LEG_HEIGHT * height + 0.19 * height),
+            (1.02, 1.02, 0.19),
+            (0.0, -0.04, -0.90),
             material(f"hand_{character['id']}", darken(character["skin"], 0.85), roughness=0.8),
             origin="top",
         )
@@ -489,10 +491,11 @@ def build_character(character: Dict, faces: Dict[str, str], root_location: Tuple
         bevel=0.04,
     )
     for name, leg in (("l", left_leg), ("r", right_leg)):
+        # Leg children inherit leg scale (see hand note): pre-divide locals.
         shoe = add_cube(
             f"{character['id']}_shoe_{name}",
-            (0.98 * height, 1.16 * height, 0.24 * height),
-            (0.0, -0.1 * height, -LEG_HEIGHT * height + 0.12 * height),
+            (1.04, 1.23, 0.12),
+            (0.0, -0.1, -0.94),
             shoe_mat,
             origin="bottom",
         )
