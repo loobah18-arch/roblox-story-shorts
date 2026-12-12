@@ -100,7 +100,7 @@ jobs:
         run: |
           set -euxo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng fonts-dejavu-core blender
+          sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng fonts-dejavu-core blender libegl1 libgles2 libgl1
           ffmpeg -version | head -n 1
           ffprobe -version | head -n 1
           blender --version | head -n 2
