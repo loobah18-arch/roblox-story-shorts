@@ -145,7 +145,7 @@ def build_project(
     shadow_x = max(1, int(round(4 * scale)))
     shadow_y = max(2, int(round(7 * scale)))
     margin_px = max(40, int(round(margin_v * scale)))
-    title_font_px = max(30, int(round(font_px * 1.15)))
+    title_font_px = max(28, int(round(font_px * 0.85)))
     chip_font_px = max(20, int(round(font_px * 0.62)))
     chip_bottom = margin_px + int(round(92 * scale))
 
@@ -248,8 +248,11 @@ def build_project(
             reveal_tweens.append(
                 f'tl.fromTo("#reveal-card", {{scale:0.7, opacity:0}}, {{scale:1.0, opacity:1, duration:0.45, ease:"back.out(1.8)"}}, {reveal_start:.3f});'
             )
-    hook_text = html.escape(str(story.get("title") or "A Roblox Story").upper())
-    hook_dur = min(2.2, max(0.8, duration * 0.04)) if duration else 2.0
+    raw_hook = str(story.get("title") or "A Roblox Story").upper()
+    if len(raw_hook) > 44:
+        raw_hook = raw_hook[:44].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    hook_text = html.escape(raw_hook)
+    hook_dur = min(1.6, max(0.9, duration * 0.03)) if duration else 1.4
     document = f"""<!doctype html>
 <html lang="en">
 <head>
