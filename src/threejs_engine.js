@@ -708,7 +708,7 @@ function applyTime(t) {
     // audience pose (lateral side preserved) instead of showing their back
     // to the camera, except wide/over-shoulder shots where backs read fine.
     const framingEarly = (shot.camera || {}).framing || "medium";
-    if (sx === ex && sy === ey && !["wide", "over_shoulder"].includes(framingEarly)) {
+    if (sx === ex && sy === ey && !["wide", "over_shoulder", "insert"].includes(framingEarly)) {
       const fr = THREE.MathUtils.degToRad(facingDeg);
       facingDeg = THREE.MathUtils.radToDeg(Math.atan2(Math.sin(fr), Math.max(Math.cos(fr), 0.45)));
     }
