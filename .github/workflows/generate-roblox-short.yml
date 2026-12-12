@@ -121,6 +121,9 @@ jobs:
       - name: Unit tests
         env:
           ROBLOX_STORY_TEST_OFFLINE: "1"
+          # Novel-story generation is for the Generate step on this branch;
+          # provider-fallback tests must see the default template path.
+          STORY_NOVEL: "false"
         run: python -m pytest -q
 
       - name: Analyze reference metadata (non-blocking)
