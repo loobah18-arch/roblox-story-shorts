@@ -638,7 +638,7 @@ function poseFor(action, t, start, dur) {
 const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 
 // ---------------- camera ----------------
-const FRAMING_DIST = { wide: 10.8, medium: 7.6, closeup: 5.4, insert: 7.6, reaction: 7.2, reveal: 6.4, tracking: 6.8, over_shoulder: 5.8, low_angle: 6.4, high_angle: 7.6, orbit: 7.4 };
+const FRAMING_DIST = { wide: 10.8, medium: 7.6, closeup: 8.5, insert: 11.0, reaction: 7.2, reveal: 6.4, tracking: 6.8, over_shoulder: 5.8, low_angle: 6.4, high_angle: 7.6, orbit: 7.4 };
 const FRAMING_HEIGHT = { wide: 0.52, medium: 0.58, closeup: 0.78, insert: 0.45, reaction: 0.62, reveal: 0.55, tracking: 0.62, over_shoulder: 0.66, low_angle: 0.7, high_angle: 0.45, orbit: 0.6 };
 const FRAMING_LENS = { wide: 24, medium: 32, closeup: 48, insert: 42, reaction: 44, reveal: 40, tracking: 34, over_shoulder: 36, low_angle: 34, high_angle: 30, orbit: 32 };
 let lastLens = null;
