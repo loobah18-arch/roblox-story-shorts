@@ -319,3 +319,30 @@ def test_stored_token_decrypts_like_roblox_auto_shorts(tmp_path, monkeypatch):
     monkeypatch.setenv("IGNORE_STORED_TOKEN", "1")
     assert _stored_refresh_token("test-client-secret") is None
 
+
+
+def test_short_line_with_long_silence_tail_is_still_cut_to_the_pacing_cap():
+    """A 2.4 s line inside a 3.5 s scene used to stay one 3.5 s shot.
+
+    The splitter only measured the spoken words, but a shot runs to the end of
+    the scene, so the silence after the last word counted against the 3.4 s
+    pacing cap and the whole run failed validation.
+    """
+    from src.production import _segment_scene_words
+
+    scene_start = 10.0
+    scene_duration = 3.478
+    words = [
+        {"word": text, "start": scene_start + 0.1 + i * 0.3, "end": scene_start + 0.35 + i * 0.3}
+        for i, text in enumerate("On the desk is a diary in my handwriting".split())
+    ]
+    # deliberately trim the final word so the words end ~1 s before the scene
+    words[-1]["end"] = scene_start + 2.52
+    words[-1]["start"] = scene_start + 2.32
+
+    segments = _segment_scene_words(words, scene_duration, scene_start, [])
+    starts = [float(seg[0]["start"]) for seg in segments]
+    boundaries = [scene_start] + starts[1:] + [scene_start + scene_duration]
+    durations = [b - a for a, b in zip(boundaries, boundaries[1:])]
+    assert len(segments) >= 2
+    assert max(durations) <= 3.4

@@ -291,7 +291,7 @@ def _segment_scene_words(
     for segment in segments:
         start = float(segment[0].get("start", scene_start))
         end = float(segment[-1].get("end", start))
-        if merged and end - start < 0.9 and float(merged[-1][-1].get("end", start)) - float(merged[-1][0].get("start", start)) < 2.6:
+        if merged and end - start < 1.6 and float(merged[-1][-1].get("end", start)) - float(merged[-1][0].get("start", start)) < 3.0:
             merged[-1].extend(segment)
         else:
             merged.append(list(segment))
@@ -310,15 +310,22 @@ def _segment_scene_words(
             merged[-2].extend(last)
             del merged[-1]
 
+    # A shot runs to the next segment, and the last one runs to the end of the
+    # scene, so the silence after the final word counts towards its length.
+    # Leaving it out used to pass short lines to the pacing cap as long shots.
+    tail = max(0.0, scene_duration - (float(scene_words[-1].get("end", scene_start)) - scene_start))
     split: List[List[Dict[str, Any]]] = []
-    for segment in merged:
+    for index, segment in enumerate(merged):
         while segment:
             start = float(segment[0].get("start", scene_start))
             end = float(segment[-1].get("end", start))
-            if end - start <= 2.5 or len(segment) <= 1:
+            room = end - start + (tail if index == len(merged) - 1 else 0.0)
+            if room <= 3.2 or len(segment) <= 1:
                 split.append(segment)
                 break
-            midpoint = (start + end) / 2.0
+            # Cut at the middle of the shot the words will actually fill,
+            # including the trailing silence, so both halves are balanced.
+            midpoint = start + room / 2.0
             cut = min(range(1, len(segment)), key=lambda i: abs(float(segment[i].get("start", midpoint)) - midpoint))
             split.append(segment[:cut])
             segment = segment[cut:]
