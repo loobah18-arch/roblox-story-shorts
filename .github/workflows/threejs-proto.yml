@@ -1,0 +1,54 @@
+name: Three.js Prototype (branch experiment)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install system tools (FFmpeg + Chrome deps)
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libegl1 libgles2 libgl1 libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2t64 || true
+          ffmpeg -version | head -n 1
+
+      - name: Render Three.js prototype (10s)
+        working-directory: proto_threejs
+        run: |
+          set -euxo pipefail
+          npx --yes hyperframes render --output ../threejs_proto.mp4 --fps 30 2>&1 | tee ../threejs_proto_render.log
+          ls -lh ../threejs_proto.mp4
+
+      - name: Extract contact sheet
+        run: |
+          set -euxo pipefail
+          mkdir -p proto_frames
+          for t in 0.5 2 4.5 6 8 9.5; do ffmpeg -y -v error -ss "$t" -i threejs_proto.mp4 -frames:v 1 -vf scale=270:480 -q:v 3 proto_frames/f_$t.jpg; done
+          ffmpeg -y -v error -i proto_frames/f_0.5.jpg -i proto_frames/f_2.jpg -i proto_frames/f_4.5.jpg -i proto_frames/f_6.jpg -i proto_frames/f_8.jpg -i proto_frames/f_9.5.jpg -filter_complex "[0:v][1:v][2:v]hstack=inputs=3[top];[3:v][4:v][5:v]hstack=inputs=3[bottom];[top][bottom]vstack=inputs=2" proto_contact_sheet.jpg
+          ls -lh proto_contact_sheet.jpg
+
+      - name: Upload prototype outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: threejs-proto-${{ github.run_number }}
+          path: |
+            threejs_proto.mp4
+            proto_contact_sheet.jpg
+            threejs_proto_render.log
+          if-no-files-found: warn
+          retention-days: 14

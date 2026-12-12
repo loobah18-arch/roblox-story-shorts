@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=720, height=1280" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; background: #10131c; overflow: hidden; }
+  #root { position: relative; width: 720px; height: 1280px; overflow: hidden; isolation: isolate; }
+  #gl { position: absolute; inset: 0; z-index: 1; }
+  #gl canvas { display: block; width: 100%; height: 100%; }
+  .clip { position: absolute; }
+  #hook {
+    left: 6%; right: 6%; top: 7%; text-align: center; z-index: 30;
+    font-family: "Arial Black", Arial, sans-serif; font-weight: 900; color: #fff;
+    font-size: 62px; line-height: 1.04;
+    text-shadow: 4px 4px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
+  }
+  .caption {
+    left: 4%; right: 4%; top: 64%; transform: translateY(-50%); text-align: center; z-index: 20;
+    font-family: "Arial Black", Arial, sans-serif; font-weight: 900; color: #fff;
+    font-size: 92px; line-height: 1.05;
+    -webkit-text-stroke: 10px #000; paint-order: stroke fill;
+    text-shadow: 5px 8px 0 rgba(0,0,0,0.6);
+  }
+  .caption .kw { color: #EC1C24; }
+  #chip-door {
+    left: 5%; bottom: 460px; z-index: 25; font-family: "Arial Black", Arial, sans-serif; font-weight: 900;
+    font-size: 40px; color: #111318; background: #ffd23f; border: 4px solid #111318;
+    border-radius: 14px; padding: 8px 16px;
+  }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="720" data-height="1280" data-fps="30">
+  <div id="gl" class="clip" data-start="0" data-duration="10" data-track-index="0"></div>
+  <section id="hook" class="clip" data-start="0" data-duration="1.8" data-track-index="4">IN THIS TOWN, THE DOOR PICKED YOU</section>
+  <div id="chip-door" class="clip" data-start="3.2" data-duration="2.2" data-track-index="3">DOOR</div>
+  <!-- one-word captions injected by the script below -->
+  <div id="captions"></div>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+
+// ---------- deterministic pose state driven by the GSAP timeline ----------
+const state = { t: 0, walk: 0, doorOpen: 0, react: 0, expr: "surprised", camPush: 0 };
+
+// ---------- renderer / scene ----------
+const holder = document.getElementById("gl");
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(720, 1280, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+holder.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb8d9ff);
+
+const camera = new THREE.PerspectiveCamera(56, 720 / 1280, 0.1, 100);
+camera.position.set(0, 2.1, 6.4);
+
+const hemi = new THREE.HemisphereLight(0xd6ecff, 0x8a6a4a, 0.85);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffe3b3, 2.4);
+sun.position.set(4, 7, 5);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -6; sun.shadow.camera.right = 6;
+sun.shadow.camera.top = 7; sun.shadow.camera.bottom = -3;
+sun.shadow.camera.near = 1; sun.shadow.camera.far = 25;
+scene.add(sun);
+
+// ---------- helpers ----------
+function mat(color, rough = 0.9) {
+  return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0 });
+}
+function box(parent, w, h, d, x, y, z, material, cast = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  m.position.set(x, y, z);
+  m.castShadow = cast; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function canvasTexture(draw, w = 256, h = 256) {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  draw(c.getContext("2d"), w, h);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+const woodTex = canvasTexture((g, w, h) => {
+  g.fillStyle = "#b57e4e"; g.fillRect(0, 0, w, h);
+  g.strokeStyle = "#8a5a33"; g.lineWidth = 4;
+  for (let y = 0; y <= h; y += 42) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+});
+
+// ---------- room set ----------
+const room = new THREE.Group(); scene.add(room);
+const floor = new THREE.Mesh(new THREE.BoxGeometry(12, 0.2, 10), new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.95 }));
+floor.position.set(0, -0.1, 1); floor.receiveShadow = true; room.add(floor);
+box(room, 12, 5.2, 0.25, 0, 2.6, -3.2, mat(0xffc8dd));                 // back wall
+box(room, 0.25, 5.2, 10, -5.8, 2.6, 1, mat(0xffd6e8));                  // left wall
+box(room, 0.25, 5.2, 10, 5.8, 2.6, 1, mat(0xffd6e8));                  // right wall
+box(room, 12, 0.35, 0.3, 0, 0.18, -3.05, mat(0x8ed1fc));               // baseboard
+const winMat = new THREE.MeshStandardMaterial({ color: 0xbde0fe, emissive: 0x9fd0ff, emissiveIntensity: 0.7, roughness: 0.3 });
+box(room, 2.6, 2.0, 0.1, -3.4, 3.1, -3.05, winMat, false);
+box(room, 2.9, 0.16, 0.14, -3.4, 4.15, -3.02, mat(0x355c7d), false);
+box(room, 1.5, 1.9, 0.08, 3.6, 3.2, -3.05, mat(0xffd166), false);      // poster
+box(room, 1.3, 1.6, 0.08, 5.0, 2.9, -3.05, mat(0x06d6a0), false);      // poster 2
+// rug
+box(room, 4.6, 0.06, 3.2, 0.4, 0.03, 1.4, mat(0xef476f), false);
+// bed right
+box(room, 2.2, 0.5, 3.4, 3.1, 0.35, -1.2, mat(0x7a5230));
+box(room, 2.05, 0.4, 3.2, 3.1, 0.75, -1.2, mat(0xf7f3ee));
+box(room, 2.1, 0.18, 2.0, 3.1, 0.98, -0.7, mat(0x3a86ff));
+box(room, 1.3, 0.3, 0.7, 3.1, 1.05, -2.5, mat(0xffffff));
+box(room, 2.3, 1.8, 0.25, 3.1, 1.4, -2.95, mat(0x8a5a33));             // headboard
+// desk + lamp left
+box(room, 2.2, 0.14, 1.1, -3.6, 1.05, -2.2, mat(0x8a5a33));
+box(room, 0.18, 1.0, 0.18, -4.5, 0.5, -2.2, mat(0x2b2d42));
+box(room, 2.2, 0.14, 1.1, -3.6, 1.05, -2.2, mat(0x8a5a33));
+const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.5, 12),
+  new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0xffc94a, emissiveIntensity: 0.9 }));
+lampShade.position.set(-4.2, 1.75, -2.2); room.add(lampShade);
+
+// ---------- mystery door (centre back wall, hinged panel) ----------
+const doorGroup = new THREE.Group();
+doorGroup.position.set(-0.85, 0, -3.0);
+room.add(doorGroup);
+box(room, 0.22, 3.1, 0.3, -0.95, 1.55, -3.0, mat(0x6b4226));
+box(room, 0.22, 3.1, 0.3, 0.95, 1.55, -3.0, mat(0x6b4226));
+box(room, 2.15, 0.24, 0.3, 0, 3.2, -3.0, mat(0x6b4226));
+const doorPanel = box(doorGroup, 1.7, 2.95, 0.12, 0.85, 1.5, 0, mat(0x9c6a38));
+const knob = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), mat(0xffd166, 0.35));
+knob.position.set(1.45, 1.45, 0.16); doorGroup.add(knob);
+
+// ---------- character (R6-style pivots, faces from canvas) ----------
+function faceTexture(expr) {
+  return canvasTexture((g, w, h) => {
+    g.fillStyle = "#f1c27d"; g.fillRect(0, 0, w, h);
+    g.strokeStyle = "#14161c"; g.fillStyle = "#14161c"; g.lineWidth = 13; g.lineCap = "round";
+    const eye = (cx, cy) => {
+      if (expr === "happy") { g.beginPath(); g.arc(cx, cy + 16, 30, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
+      else if (expr === "crying") {
+        g.beginPath(); g.arc(cx, cy, 26, Math.PI * 0.15, Math.PI * 0.85, true); g.stroke();
+        g.fillStyle = "#78cdff"; g.beginPath(); g.ellipse(cx - 6, cy + 52, 9, 16, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = "#14161c";
+      } else {
+        g.beginPath(); g.ellipse(cx, cy, 17, 24, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#fff"; g.beginPath(); g.ellipse(cx - 6, cy - 8, 6, 8, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = "#14161c";
+      }
+    };
+    eye(88, 104); eye(168, 104);
+    // brows
+    g.lineWidth = 11;
+    const browY = expr === "angry" ? 62 : 56;
+    g.beginPath(); g.moveTo(62, browY + (expr === "angry" ? 10 : 0)); g.lineTo(114, browY - (expr === "angry" ? 8 : 0)); g.stroke();
+    g.beginPath(); g.moveTo(142, browY - (expr === "angry" ? 8 : 0)); g.lineTo(194, browY + (expr === "angry" ? 10 : 0)); g.stroke();
+    // mouth
+    g.lineWidth = 12;
+    if (expr === "happy" || expr === "smile") {
+      g.fillStyle = "#14161c"; g.beginPath(); g.ellipse(128, 172, 34, 24, 0, 0, Math.PI); g.fill();
+      g.fillStyle = "#e05a68"; g.beginPath(); g.ellipse(128, 184, 16, 9, 0, 0, Math.PI); g.fill();
+    } else if (expr === "shocked" || expr === "surprised") {
+      g.fillStyle = "#14161c"; g.beginPath(); g.ellipse(128, 178, 17, 26, 0, 0, Math.PI * 2); g.fill();
+    } else if (expr === "crying") {
+      g.fillStyle = "#14161c"; g.beginPath(); g.ellipse(128, 182, 26, 17, 0, 0, Math.PI * 2); g.fill();
+    } else if (expr === "angry") {
+      g.beginPath(); g.moveTo(102, 186); g.lineTo(154, 178); g.stroke();
+    } else {
+      g.beginPath(); g.arc(128, 158, 30, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+    }
+  });
+}
+const outfitTex = canvasTexture((g, w, h) => {
+  g.fillStyle = "#06d6a0"; g.fillRect(0, 0, w, h);
+  g.fillStyle = "#0aa67f";
+  for (let y = 18; y < h; y += 52) { g.beginPath(); g.ellipse(64, y, 26, 20, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(192, y + 26, 26, 20, 0, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = "#ffffff"; g.fillRect(118, 0, 20, h);
+});
+const skinMat = mat(0xf1c27d, 0.8);
+const shirtMat = new THREE.MeshStandardMaterial({ map: outfitTex, roughness: 0.85 });
+const pantsMat = mat(0x1d3557, 0.9);
+const hairMat = mat(0x54331d, 0.95);
+const shoeMat = mat(0x20242c, 0.6);
+
+const theo = new THREE.Group(); scene.add(theo);
+function limb(parent, x, y, z, w, h, d, material) {
+  const pivot = new THREE.Group(); pivot.position.set(x, y, z); parent.add(pivot);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  m.position.y = -h / 2; m.castShadow = true; m.receiveShadow = true; pivot.add(m);
+  return { pivot, mesh: m };
+}
+const legL = limb(theo, -0.19, 1.02, 0, 0.34, 0.95, 0.36, pantsMat);
+const legR = limb(theo, 0.19, 1.02, 0, 0.34, 0.95, 0.36, pantsMat);
+box(legL.pivot, 0.36, 0.16, 0.52, 0, -0.95, 0.06, shoeMat);
+box(legR.pivot, 0.36, 0.16, 0.52, 0, -0.95, 0.06, shoeMat);
+box(theo, 1.0, 1.05, 0.52, 0, 1.55, 0, shirtMat);                      // torso
+const armL = limb(theo, -0.68, 2.02, 0, 0.3, 0.92, 0.32, skinMat);
+const armR = limb(theo, 0.68, 2.02, 0, 0.3, 0.92, 0.32, skinMat);
+box(armL.pivot, 0.34, 0.34, 0.36, 0, -0.18, 0, shirtMat);              // sleeves
+box(armR.pivot, 0.34, 0.34, 0.36, 0, -0.18, 0, shirtMat);
+const headPivot = new THREE.Group(); headPivot.position.set(0, 2.12, 0); theo.add(headPivot);
+const headMesh = box(headPivot, 0.68, 0.62, 0.6, 0, 0.32, 0, skinMat);
+box(headPivot, 0.74, 0.18, 0.66, 0, 0.66, 0, hairMat);                 // hair top
+box(headPivot, 0.74, 0.5, 0.16, 0, 0.42, -0.26, hairMat);              // hair back
+box(headPivot, 0.7, 0.16, 0.14, 0, 0.56, 0.3, hairMat);                // fringe
+const faceMat = new THREE.MeshBasicMaterial({ map: faceTexture("surprised") });
+const face = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.56), faceMat);
+face.position.set(0, 0.3, 0.305); headPivot.add(face);
+theo.position.set(-0.9, 0, 1.6);
+theo.rotation.y = 0.35;
+
+// ---------- captions (one word at a time, from the script timings) ----------
+const WORDS = [
+  ["There's", 0.1], ["a", 0.55], ["door", 0.8], ["in", 1.25], ["my", 1.5],
+  ["bedroom", 1.75], ["that", 2.45], ["wasn't", 2.8], ["there", 3.3],
+  ["yesterday", 3.8], ["It", 4.6], ["opened", 4.95], ["into", 5.6],
+  ["my", 6.0], ["room", 6.3], ["but", 6.9], ["older", 7.3],
+];
+const capHost = document.getElementById("captions");
+const KEYWORDS = new Set(["door", "bedroom"]);
+WORDS.forEach(([word, start], i) => {
+  const end = i + 1 < WORDS.length ? WORDS[i + 1][1] : start + 1.1;
+  const div = document.createElement("div");
+  div.className = "clip caption";
+  div.id = "cap-" + i;
+  div.dataset.start = Math.max(0, start - 0.03).toFixed(3);
+  div.dataset.duration = Math.max(0.12, end - Math.max(0, start - 0.03)).toFixed(3);
+  div.dataset.trackIndex = "2";
+  const clean = word.replace(/^[^\w]+|[.!?,:;]+$/g, "");
+  const display = clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase();
+  div.innerHTML = KEYWORDS.has(clean.toLowerCase())
+    ? `<span id="w${i}" class="kw">${display}</span>`
+    : `<span id="w${i}">${display}</span>`;
+  capHost.appendChild(div);
+});
+
+// ---------- deterministic pose from timeline time ----------
+function applyTime(t) {
+  // walk window 0.8s..4.2s toward the door (z 1.6 -> -0.9), then stop and react
+  const walkP = THREE.MathUtils.clamp((t - 0.8) / 3.4, 0, 1);
+  const walking = t > 0.8 && t < 4.2;
+  theo.position.z = 1.6 - 2.5 * walkP;
+  theo.position.x = -0.9 + 0.55 * walkP;
+  theo.rotation.y = 0.35 - 0.35 * walkP;
+  const stride = walking ? Math.sin(t * Math.PI * 2 * 1.15) : 0;
+  const reactAmt = state.react;
+  legL.pivot.rotation.x = stride * 0.5;
+  legR.pivot.rotation.x = -stride * 0.5;
+  armL.pivot.rotation.x = -stride * 0.55 - reactAmt * 0.7;
+  armR.pivot.rotation.x = stride * 0.55 - reactAmt * 0.7;
+  armL.pivot.rotation.z = 0.12 + reactAmt * 0.5;
+  armR.pivot.rotation.z = -0.12 - reactAmt * 0.5;
+  const bob = walking ? Math.abs(Math.sin(t * Math.PI * 2 * 1.15)) * 0.07 : Math.sin(t * 1.4) * 0.015;
+  theo.position.y = bob;
+  headPivot.rotation.x = reactAmt * -0.18 + (walking ? 0.06 : 0);
+  headPivot.rotation.y = -0.3 * walkP;
+  doorPanel.rotation.y = -state.doorOpen * 1.85;
+  // camera: slow push-in 6.4 -> 5.2 (z), slight rise; locked-off otherwise
+  const push = THREE.MathUtils.clamp((t - 1.0) / 8.0, 0, 1);
+  camera.position.set(-0.4 + 0.5 * push, 2.05 + 0.25 * push, 6.4 - 1.2 * push);
+  camera.lookAt(theo.position.x * 0.5, 1.7, theo.position.z * 0.55);
+  const wanted = t < 4.2 ? "surprised" : t < 6.4 ? "shocked" : "happy";
+  if (wanted !== state.expr) {
+    state.expr = wanted;
+    faceMat.map = faceTexture(wanted);
+    faceMat.needsUpdate = true;
+  }
+  renderer.render(scene, camera);
+}
+
+// ---------- GSAP timeline (paused; HyperFrames seeks it) ----------
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true, onUpdate: () => applyTime(state.t) });
+tl.to(state, { t: 10, duration: 10, ease: "none" }, 0);
+tl.fromTo("#hook", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2.2)" }, 0.05);
+tl.fromTo("#chip-door", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(2)" }, 3.2);
+tl.to(state, { doorOpen: 1, duration: 1.1, ease: "power2.out" }, 4.0);
+tl.to(state, { react: 1, duration: 0.28, ease: "back.out(2.2)" }, 5.1);
+WORDS.forEach(([word, start], i) => {
+  tl.fromTo(`#w${i}`, { scale: 0.7 }, { scale: 1.18, duration: 0.09, ease: "back.out(2.2)" }, Math.max(0, start - 0.03));
+  tl.to(`#w${i}`, { scale: 1.0, duration: 0.14, ease: "power1.out" }, Math.max(0, start - 0.03) + 0.16);
+});
+window.__timelines.main = tl;
+applyTime(0);
+</script>
+</body>
+</html>
