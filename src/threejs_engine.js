@@ -759,7 +759,12 @@ function applyTime(t) {
       const d = r.root.position.distanceTo(p);
       if (d < bestD) { bestD = d; best = r; }
     }
-    if (best) { focus.lerp(new THREE.Vector3(best.root.position.x, 2.3, best.root.position.z), 0.3); focusH = best.height; }
+    if (best) {
+      // Focus the holder: looking past them at the prop crops their head.
+      // The prop (anchored beside the holder) shares the frame edge.
+      focus.set(best.root.position.x, 2.3, best.root.position.z);
+      focusH = best.height;
+    }
   } else if (rigs[focusId]) {
     focus.copy(rigs[focusId].root.position); focus.y = 3.0 * rigs[focusId].height; focusH = rigs[focusId].height;
   } else {
